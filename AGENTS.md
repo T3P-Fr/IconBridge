@@ -1,0 +1,71 @@
+# Projet : IconBridge
+
+## Objectif
+
+IconBridge applique les icones de themes d'IDE, notamment VSCode Icons, dans Windows Explorer sans casser le comportement du double-clic.
+
+## Sources principales
+
+- Les icones converties sont dans `C:\Dev\IconBridge\icons`.
+- Le mapping principal est `C:\Dev\IconBridge\windows-icon-mapping.json`.
+- L'extension VSCode source est `C:\Users\hopem\.vscode\extensions\vscode-icons-team.vscode-icons-12.18.0`.
+
+## Strategie abandonnee
+
+Ne jamais modifier cette cle :
+
+```powershell
+HKCU\Software\Classes\Applications\Code.exe\DefaultIcon
+```
+
+Cette approche applique la meme icone a tous les fichiers ouverts avec VS Code, par exemple `.ps1` et `.tsx`.
+
+## Strategie retenue
+
+Creer un ProgID dedie par extension :
+
+- `VSCodeIcons_tsx`
+- `VSCodeIcons_ts`
+- `VSCodeIcons_css`
+- `VSCodeIcons_py`
+
+Chaque ProgID doit contenir :
+
+- `DefaultIcon`
+- `shell\open\command`
+
+La commande d'ouverture VS Code est :
+
+```powershell
+"C:\Program Files\Microsoft VS Code\bin\code.cmd" "%1"
+```
+
+## Test valide
+
+Le test sur `.tsx` a valide :
+
+- icone React OK ;
+- double-clic VS Code OK.
+
+## Etat des extensions de test
+
+Le dossier `C:\Dev\IconBridge\Test` contient les fichiers temoins.
+
+Extensions validees dans Windows Explorer :
+
+- `.tsx`
+- `.jsx`
+- `.css`
+- `.scss`
+- `.py`
+- `.vue`
+- `.json`
+
+Extensions a reprendre :
+
+- `.js` : ProgID et DefaultIcon corrects, mais Explorer peut conserver une icone blanche via le cache.
+- `.ts` : conflit Windows historique avec les flux video MPEG transport stream ; HKLM declare encore des associations video.
+
+## Prochaine etape
+
+Recreer un generateur fiable de `windows-icon-mapping.json` depuis l'extension VSCode Icons source, puis generaliser les ProgID au-dela des extensions de test.
