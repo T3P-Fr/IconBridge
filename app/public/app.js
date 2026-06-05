@@ -52,8 +52,9 @@ function renderIcons() {
  */
 async function refreshState() {
     const response = await fetch("/api/state");
+    const previousSelection = state.selectedExtensions;
     state.data = await response.json();
-    state.selectedExtensions = new Set(state.data.extensions.slice(0, 5).map((item) => item.extension));
+    state.selectedExtensions = previousSelection.size > 0 ? previousSelection : new Set(state.data.extensions.slice(0, 5).map((item) => item.extension));
 
     renderMetrics();
     renderSystem();
@@ -188,7 +189,7 @@ function renderActivity(items) {
     document.getElementById("activityList").innerHTML = items.map((item) => `
         <div class="activity-row">
             <span data-icon="${item.kind}"></span>
-            <span>${escapeHtml(item.message)}</span>
+            <span>${escapeHtml(item.message)}${item.detail ? `<br /><span class="status-detail">${escapeHtml(item.detail)}</span>` : ""}</span>
             <span>${escapeHtml(item.time)}</span>
         </div>
     `).join("");

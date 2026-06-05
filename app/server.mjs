@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, readdir, stat } from "node:fs/promises";
+import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,6 +9,8 @@ const __filename = fileURLToPath(import.meta.url);
 const appDirectory = path.dirname(__filename);
 const projectRoot = path.resolve(appDirectory, "..");
 const publicDirectory = path.join(appDirectory, "public");
+const dataDirectory = path.join(appDirectory, "data");
+const activityLogPath = path.join(dataDirectory, "activity-log.json");
 const port = Number(process.env.ICONBRIDGE_PORT || process.env.PORT || 4173);
 
 const contentTypes = new Map([
@@ -52,6 +54,40 @@ async function readWatchedRoots() {
 async function readMapping() {
     const content = await readFile(path.join(projectRoot, "windows-icon-mapping.json"), "utf8");
     return JSON.parse(content);
+}
+
+/**
+ * Lit le journal d'activite persistant cree par les actions de l'interface.
+ * @returns {Promise<Array<{kind:string,message:string,time:string,detail?:string}>>} Entrees recentes.
+ */
+async function readActivityLog() {
+    try {
+        const content = await readFile(activityLogPath, "utf8");
+        const entries = JSON.parse(content);
+        return Array.isArray(entries) ? entries : [];
+    } catch {
+        return [];
+    }
+}
+
+/**
+ * Ajoute une entree au journal sans laisser le fichier grossir indefiniment.
+ * @param {{kind:string,message:string,detail?:string}} entry Entree metier a conserver.
+ * @returns {Promise<void>} Termine lorsque le fichier est ecrit.
+ */
+async function appendActivity(entry) {
+    const entries = await readActivityLog();
+    const nextEntries = [
+        {
+            ...entry,
+            time: new Date().toLocaleTimeString("fr-FR"),
+            createdAt: new Date().toISOString()
+        },
+        ...entries
+    ].slice(0, 80);
+
+    await mkdir(dataDirectory, { recursive: true });
+    await writeFile(activityLogPath, JSON.stringify(nextEntries, null, 4), "utf8");
 }
 
 /**
@@ -150,12 +186,13 @@ function getExtensionLabel(extension) {
  * @returns {Promise<object>} Donnees consommees par le front.
  */
 async function buildState() {
-    const [mapping, extensionList, folderList, watchedRoots, watcher] = await Promise.all([
+    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog] = await Promise.all([
         readMapping(),
         readListFile("config/programming-extensions.txt"),
         readListFile("config/programming-folder-names.txt"),
         readWatchedRoots(),
-        getWatcherState()
+        getWatcherState(),
+        readActivityLog()
     ]);
 
     const fileExtensions = mapping.fileExtensions || {};
@@ -196,7 +233,7 @@ async function buildState() {
         roots,
         extensions,
         folders: folderList.map((name) => ({ name, iconUrl: `/icons/${encodeURIComponent(getFolderIconName(name))}` })),
-        activity: [
+        activity: activityLog.length > 0 ? activityLog.slice(0, 8) : [
             { kind: "folder", message: "Interface locale initialisee", time: new Date().toLocaleTimeString("fr-FR") },
             { kind: "code", message: `Mapping charge : ${extensionList.length} extensions programmation`, time: new Date().toLocaleTimeString("fr-FR") },
             { kind: "alert", message: "Le .ts reste signale comme conflit Windows connu", time: new Date().toLocaleTimeString("fr-FR") }
@@ -320,39 +357,82 @@ async function runAction(actionName, payload = {}) {
             results.push({ root, ...result });
         }
 
-        return {
+        const response = {
             ok: results.every((result) => result.code === 0),
             message: "Scan des racines termine.",
             output: results.map((result) => `[${result.root}]\n${[result.stdout, result.stderr].filter(Boolean).join("\n")}`).join("\n\n")
         };
+
+        await appendActivity({
+            kind: response.ok ? "folder" : "alert",
+            message: response.ok ? "Scan des dossiers termine" : "Scan des dossiers termine avec erreur",
+            detail: `${roots.length} racine(s)`
+        });
+
+        return response;
     }
 
     if (actionName === "install-agent") {
         const roots = await readWatchedRoots();
         const result = await runPowerShell(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Install-FolderIconWatcher.ps1"), "-Roots", ...roots, "-RunNow", "-ConfirmationText", "OUI"]);
-        return {
+        const response = {
             ok: result.code === 0,
             message: result.code === 0 ? "Agent installe." : "Installation de l'agent terminee avec erreur.",
             output: [result.stdout, result.stderr].filter(Boolean).join("\n")
         };
+
+        await appendActivity({
+            kind: response.ok ? "eye" : "alert",
+            message: response.message,
+            detail: `${roots.length} racine(s)`
+        });
+
+        return response;
     }
 
     if (!actions[actionName]) {
+        await appendActivity({ kind: "alert", message: `Action inconnue : ${actionName}` });
         return { ok: false, message: "Action inconnue." };
     }
 
     const args = [...actions[actionName]];
+    const selectedExtensions = Array.isArray(payload.extensions) ? payload.extensions : [];
     if (actionName === "apply-icons" && Array.isArray(payload.extensions) && payload.extensions.length > 0) {
         // Le script sait filtrer par extension ; on evite ainsi de promettre une selection fictive.
         args.push("-Extensions", ...payload.extensions);
     }
 
     const result = await runPowerShell(args);
-    return {
+    const response = {
         ok: result.code === 0,
         message: result.code === 0 ? "Action terminee." : "Action terminee avec erreur.",
         output: [result.stdout, result.stderr].filter(Boolean).join("\n")
     };
+
+    await appendActivity({
+        kind: response.ok ? "code" : "alert",
+        message: getActionLabel(actionName, response.ok),
+        detail: selectedExtensions.length > 0 ? selectedExtensions.join(", ") : "Perimetre complet"
+    });
+
+    return response;
+}
+
+/**
+ * Produit un libelle journalise stable pour une action serveur.
+ * @param {string} actionName Identifiant interne.
+ * @param {boolean} ok Statut final de l'action.
+ * @returns {string} Message court pour l'activite recente.
+ */
+function getActionLabel(actionName, ok) {
+    const labels = new Map([
+        ["apply-icons", "Associations d'extensions appliquees"],
+        ["repair-cache", "Cache Explorer repare"],
+        ["uninstall-agent", "Agent de dossiers desinstalle"]
+    ]);
+
+    const label = labels.get(actionName) || actionName;
+    return ok ? label : `${label} avec erreur`;
 }
 
 /**
