@@ -27,7 +27,8 @@
 body {
     margin: 0;
     min-width: 1180px;
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
     background: radial-gradient(circle at 38% 8%, rgba(50, 92, 116, 0.18), transparent 28%), var(--bg);
     color: var(--text);
 }
@@ -44,12 +45,14 @@ button {
 .app-shell {
     display: grid;
     grid-template-columns: 224px minmax(940px, 1fr);
-    min-height: 100vh;
+    height: 100vh;
+    overflow: hidden;
 }
 
 .sidebar {
     display: flex;
     flex-direction: column;
+    min-height: 0;
     padding: 28px 16px;
     border-right: 1px solid var(--line);
     background: linear-gradient(180deg, rgba(18, 27, 34, 0.94), rgba(9, 14, 18, 0.98));
@@ -129,13 +132,18 @@ button {
     display: grid;
     grid-template-columns: minmax(620px, 1fr) 630px;
     gap: 18px;
+    min-height: 0;
+    height: 100vh;
     padding: 30px 10px 30px 26px;
+    overflow: hidden;
 }
 
 .main-column {
     display: grid;
     align-content: start;
-    gap: 18px;
+    gap: 14px;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .hero {
@@ -147,7 +155,7 @@ button {
 
 .hero h1 {
     margin: 0 0 6px;
-    font-size: 36px;
+    font-size: 34px;
     line-height: 1.05;
     letter-spacing: 0;
 }
@@ -251,7 +259,7 @@ button {
 
 .system-row {
     grid-template-columns: 40px 1fr 170px 230px;
-    min-height: 46px;
+    min-height: 42px;
     padding: 0 16px;
 }
 
@@ -291,7 +299,7 @@ button {
     display: grid;
     grid-template-columns: 42px 1fr;
     align-items: center;
-    min-height: 78px;
+    min-height: 68px;
     padding: 12px 14px;
     background: linear-gradient(180deg, rgba(24, 34, 42, 0.96), rgba(17, 24, 30, 0.96));
     cursor: pointer;
@@ -353,9 +361,11 @@ button {
 
 .right-panel {
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr) auto;
-    min-height: calc(100vh - 60px);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    min-height: 0;
+    height: calc(100vh - 60px);
     padding: 24px 18px 18px;
+    overflow: hidden;
 }
 
 .panel-header.large {
@@ -370,7 +380,7 @@ button {
     display: grid;
     grid-template-columns: 1fr 52px 42px;
     gap: 10px;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
 }
 
 .toolbar input {
@@ -401,6 +411,7 @@ button {
     overflow: auto;
     border: 1px solid var(--line);
     border-radius: 6px;
+    min-height: 0;
 }
 
 .extension-row {
@@ -441,7 +452,9 @@ button {
     grid-template-columns: 1fr 230px 132px;
     align-items: center;
     gap: 10px;
-    padding-top: 16px;
+    margin-bottom: 12px;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--line);
     color: var(--muted);
 }
 
