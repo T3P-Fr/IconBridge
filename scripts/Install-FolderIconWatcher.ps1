@@ -3,6 +3,7 @@ param(
     [string[]]$Roots = @("C:\Dev\IconBridge"),
     [string]$WatcherScriptPath = "C:\Dev\IconBridge\scripts\Watch-FolderIcons.ps1",
     [string]$MappingPath = "C:\Dev\IconBridge\windows-icon-mapping.json",
+    [string]$FolderNameListPath = "C:\Dev\IconBridge\config\programming-folder-names.txt",
     [string]$PwshPath = "",
     [switch]$RunNow,
     [string]$ConfirmationText = ""
@@ -71,6 +72,9 @@ Racines a surveiller.
 .PARAMETER MappingPath
 Chemin du mapping IconBridge.
 
+.PARAMETER FolderNameListPath
+Chemin de la liste des noms de dossiers a surveiller.
+
 .OUTPUTS
 Retourne la chaine d'arguments pour New-ScheduledTaskAction.
 #>
@@ -83,7 +87,10 @@ function New-WatcherArgumentString {
         [string[]]$Roots,
 
         [Parameter(Mandatory = $true)]
-        [string]$MappingPath
+        [string]$MappingPath,
+
+        [Parameter(Mandatory = $true)]
+        [string]$FolderNameListPath
     )
 
     $quotedRoots = $Roots | ForEach-Object { Quote-CommandArgument -Value $_ }
@@ -97,6 +104,8 @@ function New-WatcherArgumentString {
     ) + $quotedRoots + @(
         "-MappingPath",
         (Quote-CommandArgument -Value $MappingPath),
+        "-FolderNameListPath",
+        (Quote-CommandArgument -Value $FolderNameListPath),
         "-ScanExisting",
         "-ConfirmationText",
         "OUI"
@@ -127,6 +136,11 @@ if (!(Test-Path -LiteralPath $MappingPath)) {
     exit 1
 }
 
+if (!(Test-Path -LiteralPath $FolderNameListPath)) {
+    Write-Error "Liste de dossiers introuvable : $FolderNameListPath"
+    exit 1
+}
+
 $validRoots = @()
 foreach ($root in $Roots) {
     if (Test-Path -LiteralPath $root -PathType Container) {
@@ -145,7 +159,12 @@ try {
     $resolvedPwshPath = Resolve-PwshPath -ExplicitPwshPath $PwshPath
     $resolvedWatcherPath = (Resolve-Path -LiteralPath $WatcherScriptPath).Path
     $resolvedMappingPath = (Resolve-Path -LiteralPath $MappingPath).Path
-    $arguments = New-WatcherArgumentString -ScriptPath $resolvedWatcherPath -Roots $validRoots -MappingPath $resolvedMappingPath
+    $resolvedFolderNameListPath = (Resolve-Path -LiteralPath $FolderNameListPath).Path
+    $arguments = New-WatcherArgumentString `
+        -ScriptPath $resolvedWatcherPath `
+        -Roots $validRoots `
+        -MappingPath $resolvedMappingPath `
+        -FolderNameListPath $resolvedFolderNameListPath
 
     $action = New-ScheduledTaskAction -Execute $resolvedPwshPath -Argument $arguments
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"

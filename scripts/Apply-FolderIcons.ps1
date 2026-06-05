@@ -2,6 +2,8 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$Root,
     [string]$MappingPath = "C:\Dev\IconBridge\windows-icon-mapping.json",
+    [string]$FolderNameListPath = "C:\Dev\IconBridge\config\programming-folder-names.txt",
+    [string[]]$ExcludedFolderNames = @(".git", ".hg", ".svn"),
     [switch]$Apply,
     [string]$ConfirmationText = ""
 )
@@ -35,6 +37,113 @@ function Get-FolderIconMap {
     }
 
     return $folderMap
+}
+
+<#
+.SYNOPSIS
+Lit les noms de dossiers autorises depuis un fichier texte.
+
+.PARAMETER Path
+Chemin du fichier contenant un nom de dossier par ligne.
+
+.OUTPUTS
+Retourne une hashtable de noms normalises en minuscules.
+#>
+function Get-FolderNameFilter {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    if (!(Test-Path -LiteralPath $Path)) {
+        Write-Error "Liste de dossiers introuvable : $Path"
+        exit 1
+    }
+
+    $folderNameFilter = @{}
+
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        $trimmedLine = $line.Trim()
+        if ([string]::IsNullOrWhiteSpace($trimmedLine) -or $trimmedLine.StartsWith("#")) {
+            continue
+        }
+
+        # Les comparaisons de noms de dossiers doivent rester insensibles a la casse.
+        $folderNameFilter[$trimmedLine.ToLowerInvariant()] = $true
+    }
+
+    return $folderNameFilter
+}
+
+<#
+.SYNOPSIS
+Limite le mapping de dossiers aux noms autorises.
+
+.PARAMETER FolderMap
+Mapping complet issu de windows-icon-mapping.json.
+
+.PARAMETER FolderNameFilter
+Noms de dossiers autorises.
+
+.OUTPUTS
+Retourne un mapping filtre.
+#>
+function Select-FolderIconMap {
+    param(
+        [Parameter(Mandatory = $true)]
+        [hashtable]$FolderMap,
+
+        [Parameter(Mandatory = $true)]
+        [hashtable]$FolderNameFilter
+    )
+
+    $filteredMap = @{}
+
+    foreach ($folderName in $FolderNameFilter.Keys) {
+        if ($FolderMap.ContainsKey($folderName)) {
+            $filteredMap[$folderName] = $FolderMap[$folderName]
+        }
+    }
+
+    return $filteredMap
+}
+
+<#
+.SYNOPSIS
+Indique si un chemin traverse un dossier exclu.
+
+.PARAMETER FolderPath
+Chemin du dossier a verifier.
+
+.PARAMETER ExcludedFolderNames
+Noms de dossiers a ignorer avec leurs enfants.
+
+.OUTPUTS
+Retourne $true si le chemin doit etre ignore.
+#>
+function Test-IsExcludedFolderPath {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$FolderPath,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$ExcludedFolderNames
+    )
+
+    $pathParts = $FolderPath -split '[\\/]'
+    $excludedSet = @{}
+
+    foreach ($folderName in $ExcludedFolderNames) {
+        $excludedSet[$folderName.ToLowerInvariant()] = $true
+    }
+
+    foreach ($pathPart in $pathParts) {
+        if ($excludedSet.ContainsKey($pathPart.ToLowerInvariant())) {
+            return $true
+        }
+    }
+
+    return $false
 }
 
 <#
@@ -123,7 +232,8 @@ if ($mappingText -notmatch '"folderNames"\s*:') {
     exit 1
 }
 
-$folderMap = Get-FolderIconMap -MappingText $mappingText
+$folderNameFilter = Get-FolderNameFilter -Path $FolderNameListPath
+$folderMap = Select-FolderIconMap -FolderMap (Get-FolderIconMap -MappingText $mappingText) -FolderNameFilter $folderNameFilter
 $folders = Get-ChildItem $Root -Directory -Recurse -Force -ErrorAction SilentlyContinue
 $changed = 0
 
@@ -142,6 +252,10 @@ if ($Apply) {
 }
 
 foreach ($folder in $folders) {
+    if (Test-IsExcludedFolderPath -FolderPath $folder.FullName -ExcludedFolderNames $ExcludedFolderNames) {
+        continue
+    }
+
     $key = $folder.Name.ToLowerInvariant()
     if (!$folderMap.ContainsKey($key)) {
         continue

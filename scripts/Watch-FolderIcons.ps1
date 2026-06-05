@@ -2,6 +2,8 @@ param(
     [Parameter(Mandatory = $true)]
     [string[]]$Roots,
     [string]$MappingPath = "C:\Dev\IconBridge\windows-icon-mapping.json",
+    [string]$FolderNameListPath = "C:\Dev\IconBridge\config\programming-folder-names.txt",
+    [string[]]$ExcludedFolderNames = @(".git", ".hg", ".svn"),
     [switch]$ScanExisting,
     [int]$DebounceMilliseconds = 500,
     [string]$ConfirmationText = ""
@@ -36,6 +38,113 @@ function Get-FolderIconMap {
     }
 
     return $folderMap
+}
+
+<#
+.SYNOPSIS
+Lit les noms de dossiers autorises depuis un fichier texte.
+
+.PARAMETER Path
+Chemin du fichier contenant un nom de dossier par ligne.
+
+.OUTPUTS
+Retourne une hashtable de noms normalises en minuscules.
+#>
+function Get-FolderNameFilter {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    if (!(Test-Path -LiteralPath $Path)) {
+        Write-Error "Liste de dossiers introuvable : $Path"
+        exit 1
+    }
+
+    $folderNameFilter = @{}
+
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        $trimmedLine = $line.Trim()
+        if ([string]::IsNullOrWhiteSpace($trimmedLine) -or $trimmedLine.StartsWith("#")) {
+            continue
+        }
+
+        # Les evenements du watcher ne garantissent pas la casse du chemin final.
+        $folderNameFilter[$trimmedLine.ToLowerInvariant()] = $true
+    }
+
+    return $folderNameFilter
+}
+
+<#
+.SYNOPSIS
+Limite le mapping de dossiers aux noms autorises.
+
+.PARAMETER FolderMap
+Mapping complet issu de windows-icon-mapping.json.
+
+.PARAMETER FolderNameFilter
+Noms de dossiers autorises.
+
+.OUTPUTS
+Retourne un mapping filtre.
+#>
+function Select-FolderIconMap {
+    param(
+        [Parameter(Mandatory = $true)]
+        [hashtable]$FolderMap,
+
+        [Parameter(Mandatory = $true)]
+        [hashtable]$FolderNameFilter
+    )
+
+    $filteredMap = @{}
+
+    foreach ($folderName in $FolderNameFilter.Keys) {
+        if ($FolderMap.ContainsKey($folderName)) {
+            $filteredMap[$folderName] = $FolderMap[$folderName]
+        }
+    }
+
+    return $filteredMap
+}
+
+<#
+.SYNOPSIS
+Indique si un chemin traverse un dossier exclu.
+
+.PARAMETER FolderPath
+Chemin du dossier a verifier.
+
+.PARAMETER ExcludedFolderNames
+Noms de dossiers a ignorer avec leurs enfants.
+
+.OUTPUTS
+Retourne $true si le chemin doit etre ignore.
+#>
+function Test-IsExcludedFolderPath {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$FolderPath,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$ExcludedFolderNames
+    )
+
+    $pathParts = $FolderPath -split '[\\/]'
+    $excludedSet = @{}
+
+    foreach ($folderName in $ExcludedFolderNames) {
+        $excludedSet[$folderName.ToLowerInvariant()] = $true
+    }
+
+    foreach ($pathPart in $pathParts) {
+        if ($excludedSet.ContainsKey($pathPart.ToLowerInvariant())) {
+            return $true
+        }
+    }
+
+    return $false
 }
 
 <#
@@ -81,10 +190,17 @@ function Set-MappedFolderIcon {
         [string]$FolderPath,
 
         [Parameter(Mandatory = $true)]
-        [hashtable]$FolderMap
+        [hashtable]$FolderMap,
+
+        [Parameter(Mandatory = $true)]
+        [string[]]$ExcludedFolderNames
     )
 
     if (!(Test-Path -LiteralPath $FolderPath -PathType Container)) {
+        return $false
+    }
+
+    if (Test-IsExcludedFolderPath -FolderPath $FolderPath -ExcludedFolderNames $ExcludedFolderNames) {
         return $false
     }
 
@@ -140,6 +256,11 @@ if (!(Test-Path -LiteralPath $MappingPath)) {
     exit 1
 }
 
+if (!(Test-Path -LiteralPath $FolderNameListPath)) {
+    Write-Error "Liste de dossiers introuvable : $FolderNameListPath"
+    exit 1
+}
+
 if ([string]::IsNullOrWhiteSpace($ConfirmationText)) {
     $answer = Read-Host "Ce watcher va modifier des desktop.ini sous les racines ciblees. Tapez OUI pour continuer"
 } else {
@@ -153,7 +274,8 @@ if ($answer -ne "OUI") {
 }
 
 $mappingText = Get-Content -LiteralPath $MappingPath -Raw
-$folderMap = Get-FolderIconMap -MappingText $mappingText
+$folderNameFilter = Get-FolderNameFilter -Path $FolderNameListPath
+$folderMap = Select-FolderIconMap -FolderMap (Get-FolderIconMap -MappingText $mappingText) -FolderNameFilter $folderNameFilter
 $watchers = @()
 $subscriptions = @()
 
@@ -166,7 +288,7 @@ try {
 
         if ($ScanExisting) {
             Get-ChildItem -LiteralPath $root -Directory -Recurse -Force -ErrorAction SilentlyContinue |
-                ForEach-Object { [void](Set-MappedFolderIcon -FolderPath $_.FullName -FolderMap $folderMap) }
+                ForEach-Object { [void](Set-MappedFolderIcon -FolderPath $_.FullName -FolderMap $folderMap -ExcludedFolderNames $ExcludedFolderNames) }
             Update-ExplorerIcons
         }
 
@@ -204,7 +326,7 @@ try {
         $candidatePath = $eventArgs.FullPath
 
         if (Test-Path -LiteralPath $candidatePath -PathType Container) {
-            $changed = Set-MappedFolderIcon -FolderPath $candidatePath -FolderMap $folderMap
+            $changed = Set-MappedFolderIcon -FolderPath $candidatePath -FolderMap $folderMap -ExcludedFolderNames $ExcludedFolderNames
             if ($changed) {
                 Update-ExplorerIcons
             }

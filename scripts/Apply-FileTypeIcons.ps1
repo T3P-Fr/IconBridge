@@ -1,7 +1,8 @@
 param(
     [string]$MappingPath = "C:\Dev\IconBridge\windows-icon-mapping.json",
+    [string]$ExtensionListPath = "C:\Dev\IconBridge\config\programming-extensions.txt",
     [string]$CodeCommandPath = "C:\Program Files\Microsoft VS Code\bin\code.cmd",
-    [string[]]$Extensions = @(".tsx", ".ts", ".js", ".jsx", ".css", ".scss", ".py", ".vue", ".json"),
+    [string[]]$Extensions = @(),
     [switch]$Apply,
     [switch]$ResetUserChoice,
     [string]$ConfirmationText = ""
@@ -28,6 +29,43 @@ function Normalize-Extension {
     }
 
     return ".$Extension"
+}
+
+<#
+.SYNOPSIS
+Lit une liste d'extensions depuis un fichier texte.
+
+.PARAMETER Path
+Chemin du fichier contenant une extension par ligne.
+
+.OUTPUTS
+Retourne les extensions normalisees, sans doublon.
+#>
+function Get-ExtensionList {
+    param(
+        [Parameter(Mandatory = $true)]
+        [string]$Path
+    )
+
+    if (!(Test-Path -LiteralPath $Path)) {
+        Write-Error "Liste d'extensions introuvable : $Path"
+        exit 1
+    }
+
+    $extensionSet = [ordered]@{}
+
+    foreach ($line in Get-Content -LiteralPath $Path) {
+        $trimmedLine = $line.Trim()
+        if ([string]::IsNullOrWhiteSpace($trimmedLine) -or $trimmedLine.StartsWith("#")) {
+            continue
+        }
+
+        # La liste reste humaine, mais le registre a besoin d'extensions au format .ext.
+        $extension = Normalize-Extension -Extension $trimmedLine
+        $extensionSet[$extension] = $true
+    }
+
+    return @($extensionSet.Keys)
 }
 
 <#
@@ -314,6 +352,10 @@ $mappingText = Get-Content $MappingPath -Raw
 if ($mappingText -notmatch '"fileExtensions"\s*:') {
     Write-Error "Section fileExtensions introuvable dans le mapping."
     exit 1
+}
+
+if ($Extensions.Count -eq 0) {
+    $Extensions = Get-ExtensionList -Path $ExtensionListPath
 }
 
 $fileExtensionIconMap = Get-RequestedIconMap -MappingText $mappingText -Extensions $Extensions
