@@ -4,6 +4,23 @@ IconBridge synchronise les icones de themes d'IDE, notamment VSCode Icons, avec 
 
 Le projet prepare un mapping entre les extensions, noms de fichiers et dossiers Windows et les icones converties en ICO. La strategie retenue est d'utiliser des ProgID dedies par extension afin de conserver l'ouverture normale dans VS Code.
 
+## Interface locale
+
+Une premiere interface locale est disponible dans `app/`. Elle lit le mapping, affiche l'etat du watcher et lance les scripts existants depuis des actions explicites.
+
+```powershell
+cd C:\Dev\IconBridge
+npm --prefix app start
+```
+
+Ouvrir ensuite :
+
+```text
+http://localhost:4173
+```
+
+Le bouton `Appliquer la selection` transmet uniquement les extensions cochees a `scripts\Apply-FileTypeIcons.ps1`. Les actions rapides `Appliquer les icones` et `Scanner les dossiers` ciblent le perimetre programmation complet.
+
 ## Perimetre programmation
 
 IconBridge n'applique pas tous les mappings disponibles. Les associations fichier sont limitees aux extensions de developpement listees dans `config\programming-extensions.txt`, afin d'eviter de rediriger des formats non-code comme video, archive ou documents vers VS Code.

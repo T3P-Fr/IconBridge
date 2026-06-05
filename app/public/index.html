@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>IconBridge</title>
+        <link rel="stylesheet" href="/styles.css" />
+    </head>
+    <body>
+        <div class="app-shell">
+            <aside class="sidebar" aria-label="Navigation principale">
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true"></div>
+                    <span>IconBridge</span>
+                </div>
+
+                <nav class="nav-list">
+                    <button class="nav-item active" data-view="home" type="button"><span data-icon="home"></span>Accueil</button>
+                    <button class="nav-item" data-view="extensions" type="button"><span data-icon="code"></span>Extensions</button>
+                    <button class="nav-item" data-view="folders" type="button"><span data-icon="folder"></span>Dossiers</button>
+                    <button class="nav-item" data-view="maintenance" type="button"><span data-icon="wrench"></span>Maintenance</button>
+                    <button class="nav-item" data-view="journal" type="button"><span data-icon="file"></span>Journal</button>
+                </nav>
+
+                <div class="sidebar-footer">
+                    <button class="nav-item" data-view="settings" type="button"><span data-icon="settings"></span>Parametres</button>
+                    <button class="nav-item" data-view="about" type="button"><span data-icon="info"></span>A propos</button>
+                    <span class="version">v0.1.0</span>
+                </div>
+            </aside>
+
+            <main class="workspace">
+                <section class="main-column" aria-label="Tableau de bord">
+                    <header class="hero">
+                        <div>
+                            <h1>IconBridge</h1>
+                            <p>Synchronise les icones de developpement avec Windows Explorer.</p>
+                        </div>
+                        <span class="agent-pill"><span class="status-dot ok"></span><span id="agentState">Agent actif</span></span>
+                    </header>
+
+                    <div class="metric-row" id="metricRow"></div>
+
+                    <section class="panel">
+                        <h2>Etat du systeme</h2>
+                        <div class="system-list" id="systemList"></div>
+                    </section>
+
+                    <section class="quick-actions">
+                        <h2>Actions rapides</h2>
+                        <div class="action-grid">
+                            <button class="action-card" data-action="apply-icons" type="button"><span data-icon="download"></span><strong>Appliquer<br />les icones</strong></button>
+                            <button class="action-card" data-action="scan-folders" type="button"><span data-icon="scan"></span><strong>Scanner<br />les dossiers</strong></button>
+                            <button class="action-card warning" data-action="repair-cache" type="button"><span data-icon="refresh"></span><strong>Reparer le cache<br />Explorer</strong></button>
+                            <button class="action-card purple" data-action="install-agent" type="button"><span data-icon="restore"></span><strong>Installer<br />l'agent</strong></button>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>Racines surveillees</h2>
+                        <div class="table compact-table" id="rootsTable"></div>
+                    </section>
+
+                    <section class="panel">
+                        <div class="panel-header">
+                            <h2>Activite recente</h2>
+                            <button class="link-button" data-view-jump="journal" type="button">Voir tout le journal</button>
+                        </div>
+                        <div class="activity-list" id="activityList"></div>
+                    </section>
+                </section>
+
+                <aside class="right-panel" aria-label="Extensions">
+                    <div class="panel-header large">
+                        <h2>Extensions</h2>
+                    </div>
+                    <div class="toolbar">
+                        <input id="extensionSearch" type="search" placeholder="Rechercher une extension..." />
+                        <button class="icon-button" title="Filtrer" type="button"><span data-icon="filter"></span></button>
+                        <button class="icon-button" title="Options" type="button"><span data-icon="more"></span></button>
+                    </div>
+                    <div class="extensions-table" id="extensionsTable"></div>
+                    <div class="right-footer">
+                        <span id="selectionCount">0 selectionnee sur 0</span>
+                        <button class="primary-button" data-action="apply-icons" data-selected-only="true" type="button"><span data-icon="check"></span>Appliquer la selection</button>
+                        <button class="secondary-button" id="exportButton" type="button"><span data-icon="download-small"></span>Exporter</button>
+                    </div>
+                </aside>
+            </main>
+        </div>
+
+        <script src="/app.js" type="module"></script>
+    </body>
+</html>
