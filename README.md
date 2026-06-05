@@ -21,6 +21,8 @@ http://localhost:4173
 
 Le bouton `Appliquer la selection` transmet uniquement les extensions cochees a `scripts\Apply-FileTypeIcons.ps1`. Les actions rapides `Appliquer les icones` et `Scanner les dossiers` ciblent le perimetre programmation complet.
 
+Les racines affichees et scannees par l'interface sont listees dans `config\iconbridge-roots.txt`.
+
 ## Perimetre programmation
 
 IconBridge n'applique pas tous les mappings disponibles. Les associations fichier sont limitees aux extensions de developpement listees dans `config\programming-extensions.txt`, afin d'eviter de rediriger des formats non-code comme video, archive ou documents vers VS Code.

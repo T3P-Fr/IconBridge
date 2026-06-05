@@ -36,6 +36,16 @@ async function readListFile(relativePath) {
 }
 
 /**
+ * Lit les racines surveillees avec repli sur la racine du projet.
+ * @returns {Promise<string[]>} Chemins absolus que l'application peut scanner.
+ */
+async function readWatchedRoots() {
+    const configuredRoots = await readListFile("config/iconbridge-roots.txt").catch(() => []);
+    const roots = configuredRoots.length > 0 ? configuredRoots : [projectRoot];
+    return roots.map((root) => path.resolve(root));
+}
+
+/**
  * Charge le mapping central utilise par les scripts PowerShell.
  * @returns {Promise<object>} Mapping JSON parse.
  */
@@ -140,17 +150,18 @@ function getExtensionLabel(extension) {
  * @returns {Promise<object>} Donnees consommees par le front.
  */
 async function buildState() {
-    const [mapping, extensionList, folderList, watcher] = await Promise.all([
+    const [mapping, extensionList, folderList, watchedRoots, watcher] = await Promise.all([
         readMapping(),
         readListFile("config/programming-extensions.txt"),
         readListFile("config/programming-folder-names.txt"),
+        readWatchedRoots(),
         getWatcherState()
     ]);
 
     const fileExtensions = mapping.fileExtensions || {};
-    const roots = [
-        { path: projectRoot, folders: await countKnownFolders(projectRoot, folderList), activity: "A l'instant", state: "Actif" }
-    ];
+    const roots = await Promise.all(watchedRoots.map(async (root) => {
+        return { path: root, folders: await countKnownFolders(root, folderList), activity: "A l'instant", state: existsSync(root) ? "Actif" : "Introuvable" };
+    }));
 
     const extensions = extensionList.map((extension) => {
         const iconPath = fileExtensions[extension] || "";
@@ -295,11 +306,36 @@ function readJsonBody(request) {
 async function runAction(actionName, payload = {}) {
     const actions = {
         "apply-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1"), "-Apply", "-ResetUserChoice", "-ConfirmationText", "OUI"],
-        "scan-folders": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FolderIcons.ps1"), "-Root", projectRoot, "-Apply", "-ConfirmationText", "OUI"],
         "repair-cache": ["-NoProfile", "-Command", "ie4uinit.exe -show; Stop-Process -Name explorer -Force; Start-Process explorer.exe"],
-        "install-agent": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Install-FolderIconWatcher.ps1"), "-Roots", projectRoot, "-RunNow", "-ConfirmationText", "OUI"],
         "uninstall-agent": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Uninstall-FolderIconWatcher.ps1"), "-ConfirmationText", "OUI"]
     };
+
+    if (actionName === "scan-folders") {
+        const roots = await readWatchedRoots();
+        const results = [];
+
+        for (const root of roots) {
+            // Chaque racine garde sa confirmation script afin de ne jamais ecrire silencieusement.
+            const result = await runPowerShell(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FolderIcons.ps1"), "-Root", root, "-Apply", "-ConfirmationText", "OUI"]);
+            results.push({ root, ...result });
+        }
+
+        return {
+            ok: results.every((result) => result.code === 0),
+            message: "Scan des racines termine.",
+            output: results.map((result) => `[${result.root}]\n${[result.stdout, result.stderr].filter(Boolean).join("\n")}`).join("\n\n")
+        };
+    }
+
+    if (actionName === "install-agent") {
+        const roots = await readWatchedRoots();
+        const result = await runPowerShell(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Install-FolderIconWatcher.ps1"), "-Roots", ...roots, "-RunNow", "-ConfirmationText", "OUI"]);
+        return {
+            ok: result.code === 0,
+            message: result.code === 0 ? "Agent installe." : "Installation de l'agent terminee avec erreur.",
+            output: [result.stdout, result.stderr].filter(Boolean).join("\n")
+        };
+    }
 
     if (!actions[actionName]) {
         return { ok: false, message: "Action inconnue." };

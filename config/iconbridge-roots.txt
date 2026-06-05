@@ -1,0 +1,3 @@
+# Racines surveillees par l'interface locale et l'agent de dossiers.
+# Une racine par ligne. Les lignes vides et les commentaires sont ignores.
+C:\Dev\IconBridge
