@@ -21,3 +21,15 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File C:\Dev\IconBridge\scripts\Watch-Fo
 ```
 
 Le watcher utilise `desktop.ini`, le mecanisme natif de Windows Explorer pour les icones de dossiers.
+
+Installer l'agent au demarrage de session :
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File C:\Dev\IconBridge\scripts\Install-FolderIconWatcher.ps1 -Roots C:\Dev\IconBridge -ConfirmationText OUI
+```
+
+Desinstaller l'agent :
+
+```powershell
+pwsh -NoProfile -ExecutionPolicy Bypass -File C:\Dev\IconBridge\scripts\Uninstall-FolderIconWatcher.ps1 -StopRunningTask -ConfirmationText OUI
+```
