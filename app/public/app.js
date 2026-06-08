@@ -770,22 +770,21 @@ function renderFilterGroup(group) {
 }
 
 /**
- * Rend une case a cocher de sous-filtre.
+ * Rend un sous-filtre comme une ligne cliquable, sans case a cocher.
  * @param {{id:string}} group Groupe parent.
  * @param {{id:string,label:string}} subfilter Sous-filtre.
- * @returns {string} HTML de la case.
+ * @returns {string} HTML du sous-filtre.
  */
 function renderSubfilter(group, subfilter) {
     const filterKey = getFilterKey(group.id, subfilter.id);
-    const isChecked = state.selectedFilterKeys.has(filterKey);
+    const isSelected = state.selectedFilterKeys.has(filterKey);
     const count = getSubfilterCount(filterKey);
 
     return `
-        <label class="subfilter-option">
-            <input data-subfilter="${filterKey}" type="checkbox" ${isChecked ? "checked" : ""} />
+        <button class="subfilter-option ${isSelected ? "active" : ""}" data-subfilter="${filterKey}" type="button">
             <span>${escapeHtml(subfilter.label)}</span>
             <strong>${count}</strong>
-        </label>
+        </button>
     `;
 }
 
@@ -1183,15 +1182,16 @@ function bindExtensionControls() {
         });
     });
 
-    document.querySelectorAll("[data-subfilter]").forEach((checkbox) => {
-        checkbox.addEventListener("change", () => {
+    document.querySelectorAll("[data-subfilter]").forEach((button) => {
+        button.addEventListener("click", () => {
             state.useAdvancedFilter = false;
             state.advancedFilterText = "";
+            const filterKey = button.dataset.subfilter;
 
-            if (checkbox.checked) {
-                state.selectedFilterKeys.add(checkbox.dataset.subfilter);
+            if (state.selectedFilterKeys.has(filterKey)) {
+                state.selectedFilterKeys.delete(filterKey);
             } else {
-                state.selectedFilterKeys.delete(checkbox.dataset.subfilter);
+                state.selectedFilterKeys.add(filterKey);
             }
 
             renderActiveView();

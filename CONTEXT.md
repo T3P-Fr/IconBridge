@@ -120,7 +120,7 @@ Panneau extensions :
 - filtre en haut ;
 - categories principales : Developpement, Bureautique, Artistique, Dossiers, Data, DevOps, IA, A risque ;
 - raccourcis : Tout dev, Conflits, Selection, Vider ;
-- filtres detailles en accordeon avec cases a cocher par sous-famille ;
+- filtres detailles en accordeon avec sous-filtres cliquables par sous-famille, sans cases a cocher ;
 - mode avance avec liste pre-remplie editable, separee par antislash ;
 - bloc selection/actions sous le filtre ;
 - liste d'extensions scrollable ;
