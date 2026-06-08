@@ -1,0 +1,43 @@
+import { filterGroups, filterLabels } from "../lib/filters.js";
+
+/**
+ * Accordéon de filtres sans cases a cocher.
+ * Les sous-filtres sont des boutons actifs/inactifs pour garder l'interface dense.
+ * @param {{resources:object[], counts:Map<string, number>, openGroups:Set<string>, selectedKeys:Set<string>, onToggleGroup:Function, onToggleKey:Function}} props Etat de filtrage.
+ * @returns {JSX.Element} Accordéon partage entre fichiers et dossiers.
+ */
+export function FilterAccordion({ resources, counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }) {
+    return (
+        <div className="filter-accordion">
+            {filterGroups.map((group) => {
+                const groupCount = group.keys.reduce((total, key) => total + (counts.get(key) || 0), 0);
+                const selectedCount = group.keys.filter((key) => selectedKeys.has(key)).length;
+                const isOpen = openGroups.has(group.id);
+
+                return (
+                    <section className={`filter-group ${isOpen ? "open" : ""}`} key={group.id}>
+                        <button className="filter-group-header" type="button" onClick={() => onToggleGroup(group.id)}>
+                            <span>{group.label}</span>
+                            <strong>{selectedCount}/{groupCount}</strong>
+                        </button>
+
+                        <div className="filter-group-body">
+                            {group.keys.map((key) => (
+                                <button
+                                    className={`subfilter-option ${selectedKeys.has(key) ? "active" : ""}`}
+                                    key={key}
+                                    type="button"
+                                    onClick={() => onToggleKey(key)}
+                                >
+                                    <span>{filterLabels.get(key) || key}</span>
+                                    <strong>{counts.get(key) || 0}</strong>
+                                </button>
+                            ))}
+                        </div>
+                    </section>
+                );
+            })}
+            {resources.length === 0 ? <div className="empty-row">Aucune ressource a filtrer.</div> : null}
+        </div>
+    );
+}

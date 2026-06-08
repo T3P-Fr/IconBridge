@@ -4,3 +4,5 @@ IconCache*.db
 thumbcache*.db
 app/data/*
 app/.logs/
+app/node_modules/
+app/dist/

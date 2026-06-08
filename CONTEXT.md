@@ -67,9 +67,13 @@ App locale dans `app/`.
 Fichiers :
 
 - `app/server.mjs`
-- `app/public/index.html`
-- `app/public/styles.css`
-- `app/public/app.js`
+- `app/index.html`
+- `app/src/main.jsx`
+- `app/src/App.jsx`
+- `app/src/components/`
+- `app/src/lib/`
+- `app/src/styles.css`
+- `app/vite.config.js`
 - `app/package.json`
 
 URL locale :
@@ -80,6 +84,7 @@ http://localhost:4173
 
 Le serveur Node :
 
+- sert le build React `app/dist` si disponible, puis retombe sur `app/public` ;
 - lit le mapping ;
 - lit les listes config ;
 - detecte l'etat du watcher ;
@@ -90,7 +95,9 @@ Le serveur Node :
 - cree des sauvegardes rollback dans `app/data/rollback/` avant les actions d'ecriture ;
 - parse les apercus PowerShell pour afficher des listes structurees dans l'UI.
 
-`app/data/*` est ignore par Git.
+`app/data/*`, `app/dist/` et `app/node_modules/` sont ignores par Git.
+
+Le front est maintenant une app React/Vite. `npm --prefix app run build` compile l'interface ; `npm --prefix app start` build puis lance `app/server.mjs`.
 
 ## Etat UI actuel
 
@@ -115,15 +122,17 @@ Dashboard :
 - actions rapides ;
 - activite recente.
 
-Panneau extensions :
+Atelier ressources :
 
 - filtre en haut ;
 - categories principales : Developpement, Bureautique, Artistique, Dossiers, Data, DevOps, IA, A risque ;
-- raccourcis : Tout dev, Conflits, Selection, Vider ;
 - filtres detailles en accordeon avec sous-filtres cliquables par sous-famille, sans cases a cocher ;
-- mode avance avec liste pre-remplie editable, separee par antislash ;
-- bloc selection/actions sous le filtre ;
-- liste d'extensions scrollable ;
+- mode avance editable, separe par antislash ;
+- bloc selection/actions sous la recherche et avant les filtres ;
+- liste scrollable en mode dashboard ;
+- composant partage `ResourceWorkbench` pour fichiers et dossiers ;
+- table partagee `ResourceTable` ;
+- ProgID masque dans la table principale des fichiers, conserve dans les donnees exportees ;
 - pas de scroll global dashboard ;
 - parametres visibles en bas a gauche.
 
