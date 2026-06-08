@@ -1,8 +1,30 @@
+/*
+ * IconBridge - interface locale sans framework.
+ * Ce fichier joue trois roles :
+ * 1. conserver l'etat front minimal ;
+ * 2. rendre les pages de l'application ;
+ * 3. appeler les endpoints locaux exposes par app/server.mjs.
+ */
+
 const state = {
+    // Donnees fraiches exposees par /api/state.
     data: null,
-    selectedExtensions: new Set()
+
+    // Vue active dans la sidebar. Les cinq pages produit vivent ici.
+    activeView: "home",
+
+    // Selection persistante entre les changements de page et les refresh API.
+    selectedExtensions: new Set(),
+
+    // Filtres locaux : ils n'ont pas besoin de round-trip serveur.
+    extensionQuery: "",
+    folderQuery: ""
 };
 
+/*
+ * Pictogrammes inline. On garde cette petite banque SVG pour eviter une dependance
+ * front tant que l'app n'est pas encore migree vers Tauri/React.
+ */
 const iconPaths = {
     home: "M3 11l9-8 9 8 M5 10v10h14V10 M9 20v-6h6v6",
     code: "M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16",
@@ -15,27 +37,93 @@ const iconPaths = {
     alert: "M12 3l10 18H2z M12 9v5 M12 17h.01",
     restore: "M3 12a9 9 0 1 0 3-6.7 M3 4v7h7",
     download: "M12 3v12 M7 10l5 5 5-5 M5 21h14",
-    "download-small": "M12 3v12 M7 10l5 5 5-5 M5 21h14",
     scan: "M4 7V4h3 M17 4h3v3 M20 17v3h-3 M7 20H4v-3 M8 12h8 M12 8v8",
     refresh: "M21 12a9 9 0 0 1-15.4 6.4 M3 12A9 9 0 0 1 18.4 5.6 M18 2v4h-4 M6 22v-4h4",
     filter: "M4 5h16l-6 7v6l-4 2v-8z",
     more: "M12 6h.01 M12 12h.01 M12 18h.01",
-    check: "M20 6L9 17l-5-5"
+    check: "M20 6L9 17l-5-5",
+    plus: "M12 5v14 M5 12h14",
+    save: "M5 3h12l2 2v16H5z M8 3v6h8 M8 21v-7h8",
+    shield: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"
 };
 
 /**
- * Initialise l'interface apres le chargement du DOM.
- * @returns {Promise<void>} Termine lorsque les donnees initiales sont affichees.
+ * Point d'entree de l'interface.
+ * @returns {Promise<void>} Termine lorsque la premiere vue est affichee.
  */
 async function init() {
-    renderIcons();
     bindNavigation();
-    bindActions();
     await refreshState();
 }
 
 /**
- * Remplace les marqueurs data-icon par des SVG sobres et coherents.
+ * Recharge l'etat serveur puis redessine la vue active.
+ * @returns {Promise<void>} Termine quand le DOM est synchronise avec les donnees.
+ */
+async function refreshState() {
+    const response = await fetch("/api/state");
+    const previousSelection = state.selectedExtensions;
+    state.data = await response.json();
+
+    /*
+     * On selectionne quelques extensions au premier lancement pour rendre le bouton
+     * "Appliquer la selection" immediatement comprehensible.
+     */
+    state.selectedExtensions = previousSelection.size > 0
+        ? previousSelection
+        : new Set(state.data.extensions.slice(0, 5).map((item) => item.extension));
+
+    renderActiveView();
+}
+
+/**
+ * Branche la sidebar une seule fois.
+ * @returns {void}
+ */
+function bindNavigation() {
+    document.querySelectorAll("[data-view]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.activeView = button.dataset.view;
+            renderActiveView();
+        });
+    });
+}
+
+/**
+ * Met a jour l'etat visuel de la sidebar.
+ * @returns {void}
+ */
+function syncNavigation() {
+    document.querySelectorAll("[data-view]").forEach((item) => {
+        item.classList.toggle("active", item.dataset.view === state.activeView);
+    });
+}
+
+/**
+ * Redessine la vue courante dans #viewHost.
+ * @returns {void}
+ */
+function renderActiveView() {
+    syncNavigation();
+
+    const host = document.getElementById("viewHost");
+    const renderers = {
+        home: renderHomePage,
+        extensions: renderExtensionsPage,
+        folders: renderFoldersPage,
+        maintenance: renderMaintenancePage,
+        journal: renderJournalPage,
+        settings: renderSettingsPage,
+        about: renderAboutPage
+    };
+
+    host.innerHTML = (renderers[state.activeView] || renderHomePage)();
+    renderIcons();
+    bindViewEvents();
+}
+
+/**
+ * Remplace les marqueurs data-icon par leurs SVG.
  * @returns {void}
  */
 function renderIcons() {
@@ -47,48 +135,608 @@ function renderIcons() {
 }
 
 /**
- * Recharge les donnees exposees par le serveur local.
- * @returns {Promise<void>} Met a jour tous les panneaux principaux.
- */
-async function refreshState() {
-    const response = await fetch("/api/state");
-    const previousSelection = state.selectedExtensions;
-    state.data = await response.json();
-    state.selectedExtensions = previousSelection.size > 0 ? previousSelection : new Set(state.data.extensions.slice(0, 5).map((item) => item.extension));
-
-    renderMetrics();
-    renderSystem();
-    renderRoots();
-    renderActivity(state.data.activity);
-    renderExtensions();
-    updateAgentState();
-}
-
-/**
- * Active une navigation visuelle legere pour la premiere version de l'app.
+ * Branche les controles presents dans la vue fraichement rendue.
  * @returns {void}
  */
-function bindNavigation() {
-    document.querySelectorAll("[data-view], [data-view-jump]").forEach((button) => {
-        button.addEventListener("click", () => {
-            const view = button.dataset.view || button.dataset.viewJump;
-            document.querySelectorAll("[data-view]").forEach((item) => item.classList.toggle("active", item.dataset.view === view));
-            showToast(`Vue "${view}" prete pour la prochaine iteration.\nLe tableau de bord reste l'ecran de controle principal.`);
-        });
-    });
-}
-
-/**
- * Branche les boutons applicatifs sur les endpoints locaux.
- * @returns {void}
- */
-function bindActions() {
+function bindViewEvents() {
+    // Toutes les actions PowerShell passent par le meme canal controle.
     document.querySelectorAll("[data-action]").forEach((button) => {
         button.addEventListener("click", () => runAction(button.dataset.action, button));
     });
 
-    document.getElementById("extensionSearch").addEventListener("input", renderExtensions);
-    document.getElementById("exportButton").addEventListener("click", exportSelection);
+    // Les liens internes reutilisent le mini-routeur au lieu de dupliquer du HTML.
+    document.querySelectorAll("[data-view-jump]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.activeView = button.dataset.viewJump;
+            renderActiveView();
+        });
+    });
+
+    bindExtensionControls();
+    bindFolderControls();
+    bindSettingsControls();
+}
+
+/**
+ * Construit le cockpit Accueil : vision globale, etat et raccourcis.
+ * @returns {string} HTML de la page Accueil.
+ */
+function renderHomePage() {
+    const watcher = state.data.system.find((item) => item.title === "Watcher dossiers");
+    const agentLabel = watcher?.value === "Actif" ? "Agent actif" : "Agent a verifier";
+
+    return `
+        <section class="page page-dashboard">
+            ${renderPageHeader("IconBridge", "Synchronise les icones de developpement avec Windows Explorer.", agentLabel, watcher?.kind || "warning")}
+            ${renderMetrics()}
+
+            <section class="panel">
+                <h2>Etat du systeme</h2>
+                <div class="system-list">${state.data.system.map(renderSystemRow).join("")}</div>
+            </section>
+
+            <section class="quick-actions">
+                <h2>Actions rapides</h2>
+                <div class="action-grid">
+                    ${renderActionCard("preview-icons", "scan", "Apercu", "extensions")}
+                    ${renderActionCard("apply-icons", "download", "Appliquer", "les icones")}
+                    ${renderActionCard("preview-folders", "eye", "Apercu", "dossiers")}
+                    ${renderActionCard("scan-folders", "folder", "Scanner", "les dossiers")}
+                </div>
+            </section>
+
+            <section class="panel">
+                <h2>Racines surveillees</h2>
+                ${renderRootsTable()}
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h2>Activite recente</h2>
+                    <button class="link-button" data-view-jump="journal" type="button">Voir tout le journal</button>
+                </div>
+                <div class="activity-list">${renderActivityRows(state.data.activity)}</div>
+            </section>
+        </section>
+
+        <aside class="side-workbench">
+            ${renderExtensionWorkbench("compact")}
+        </aside>
+    `;
+}
+
+/**
+ * Page Extensions : selection, recherche, apercu et application selective.
+ * @returns {string} HTML de la page Extensions.
+ */
+function renderExtensionsPage() {
+    return `
+        <section class="page page-full">
+            ${renderPageHeader("Extensions", "Controle les ProgID dedies et les icones de fichiers de programmation.", "54 mappings", "ok")}
+            ${renderExtensionWorkbench("wide")}
+        </section>
+    `;
+}
+
+/**
+ * Page Dossiers : racines, watcher et catalogue des noms reconnus.
+ * @returns {string} HTML de la page Dossiers.
+ */
+function renderFoldersPage() {
+    const folders = getFilteredFolders();
+
+    return `
+        <section class="page page-full">
+            ${renderPageHeader("Dossiers", "Pilote les icones desktop.ini pour les dossiers de developpement.", `${state.data.counts.folders} noms`, "ok")}
+
+            <section class="split-layout">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Racines surveillees</h2>
+                        <button class="secondary-button" data-view-jump="settings" type="button"><span data-icon="settings"></span>Configurer</button>
+                    </div>
+                    ${renderRootsTable()}
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Actions dossiers</h2>
+                    </div>
+                    <div class="stack-actions">
+                        ${renderInlineAction("preview-folders", "eye", "Apercu sans ecriture", "Verifie ce qui serait prepare par les scripts.")}
+                        ${renderInlineAction("scan-folders", "folder", "Scanner les racines", "Applique les desktop.ini aux dossiers reconnus.")}
+                        ${renderInlineAction("install-agent", "shield", "Installer l'agent", "Relance la tache planifiee du watcher.")}
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel fill-panel">
+                <div class="panel-header">
+                    <h2>Noms de dossiers reconnus</h2>
+                    <input class="panel-search" id="folderSearch" type="search" value="${escapeHtml(state.folderQuery)}" placeholder="Filtrer un nom de dossier..." />
+                </div>
+                <div class="folder-grid scroll-area">
+                    ${folders.map(renderFolderTile).join("")}
+                </div>
+            </section>
+        </section>
+    `;
+}
+
+/**
+ * Page Maintenance : operations sensibles, previews et etat systeme.
+ * @returns {string} HTML de la page Maintenance.
+ */
+function renderMaintenancePage() {
+    return `
+        <section class="page page-full">
+            ${renderPageHeader("Maintenance", "Regroupe les operations qui touchent Windows Explorer ou l'agent.", "Mode controle", "warning")}
+
+            <section class="panel notice-panel">
+                <span data-icon="shield"></span>
+                <div>
+                    <strong>Flux recommande</strong>
+                    <p>Lancer un apercu avant toute operation qui ecrit dans le registre ou dans les desktop.ini.</p>
+                </div>
+            </section>
+
+            <section class="maintenance-grid">
+                ${renderMaintenanceCard("preview-icons", "scan", "Apercu extensions", "Prepare la liste des ProgID sans ecriture registre.")}
+                ${renderMaintenanceCard("apply-icons", "download", "Appliquer extensions", "Ecrit les ProgID dedies et garde VS Code en commande d'ouverture.")}
+                ${renderMaintenanceCard("preview-folders", "eye", "Apercu dossiers", "Scanne les racines sans modifier les dossiers.")}
+                ${renderMaintenanceCard("scan-folders", "folder", "Appliquer dossiers", "Cree ou met a jour les desktop.ini des dossiers reconnus.")}
+                ${renderMaintenanceCard("repair-cache", "refresh", "Reparer cache Explorer", "Force Windows Explorer a relire les icones.")}
+                ${renderMaintenanceCard("uninstall-agent", "restore", "Desinstaller agent", "Retire la tache planifiee du watcher.")}
+            </section>
+
+            <section class="panel">
+                <h2>Etat detaille</h2>
+                <div class="system-list">${state.data.system.map(renderSystemRow).join("")}</div>
+            </section>
+        </section>
+    `;
+}
+
+/**
+ * Page Journal : historique complet des actions connues par le serveur local.
+ * @returns {string} HTML de la page Journal.
+ */
+function renderJournalPage() {
+    const log = state.data.activityLog.length > 0 ? state.data.activityLog : state.data.activity;
+
+    return `
+        <section class="page page-full">
+            ${renderPageHeader("Journal", "Suit les actions lancees depuis l'interface locale.", `${log.length} entree(s)`, "ok")}
+
+            <section class="panel fill-panel">
+                <div class="panel-header">
+                    <h2>Historique</h2>
+                    <button class="secondary-button" id="refreshJournalButton" type="button"><span data-icon="refresh"></span>Rafraichir</button>
+                </div>
+                <div class="journal-list scroll-area">
+                    ${log.map(renderJournalRow).join("")}
+                </div>
+            </section>
+        </section>
+    `;
+}
+
+/**
+ * Page Parametres : chemins projet et racines surveillees editables.
+ * @returns {string} HTML de la page Parametres.
+ */
+function renderSettingsPage() {
+    const rootsText = state.data.roots.map((root) => root.path).join("\n");
+
+    return `
+        <section class="page page-full">
+            ${renderPageHeader("Parametres", "Configure les racines et verifie les fichiers source d'IconBridge.", "Local", "ok")}
+
+            <section class="split-layout settings-layout">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Racines surveillees</h2>
+                        <button class="primary-button" id="saveRootsButton" type="button"><span data-icon="save"></span>Enregistrer</button>
+                    </div>
+                    <textarea class="roots-editor" id="rootsEditor" spellcheck="false">${escapeHtml(rootsText)}</textarea>
+                </div>
+
+                <div class="panel">
+                    <h2>Fichiers utilises</h2>
+                    <div class="path-list">
+                        ${renderPathItem("Mapping", state.data.configPaths.mapping)}
+                        ${renderPathItem("Extensions", state.data.configPaths.extensions)}
+                        ${renderPathItem("Dossiers", state.data.configPaths.folders)}
+                        ${renderPathItem("Racines", state.data.configPaths.roots)}
+                        ${renderPathItem("Journal", state.data.configPaths.log)}
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel notice-panel">
+                <span data-icon="info"></span>
+                <div>
+                    <strong>Politique de securite</strong>
+                    <p>IconBridge ne modifie jamais la cle Applications\\Code.exe\\DefaultIcon. Les extensions passent par des ProgID dedies.</p>
+                </div>
+            </section>
+        </section>
+    `;
+}
+
+/**
+ * Page A propos : recap utile pour ne pas perdre le cap produit.
+ * @returns {string} HTML de la page A propos.
+ */
+function renderAboutPage() {
+    return `
+        <section class="page page-full">
+            ${renderPageHeader("A propos", "IconBridge rapproche les themes d'IDE et Windows Explorer.", "Prototype local", "ok")}
+            <section class="panel about-panel">
+                <h2>Vision</h2>
+                <p>Construire une app Windows sobre qui applique les icones de developpement sans casser les associations utilisateur.</p>
+                <p>La prochaine grande marche sera le packaging natif, probablement avec Tauri.</p>
+            </section>
+        </section>
+    `;
+}
+
+/**
+ * Rend l'en-tete standard de page.
+ * @param {string} title Titre principal.
+ * @param {string} subtitle Sous-titre operationnel.
+ * @param {string} badge Texte du badge d'etat.
+ * @param {string} kind Type visuel du badge.
+ * @returns {string} HTML de l'en-tete.
+ */
+function renderPageHeader(title, subtitle, badge, kind) {
+    return `
+        <header class="hero">
+            <div>
+                <h1>${escapeHtml(title)}</h1>
+                <p>${escapeHtml(subtitle)}</p>
+            </div>
+            <span class="agent-pill"><span class="status-dot ${kind}"></span><span>${escapeHtml(badge)}</span></span>
+        </header>
+    `;
+}
+
+/**
+ * Rend les trois compteurs principaux du cockpit.
+ * @returns {string} HTML des compteurs.
+ */
+function renderMetrics() {
+    const metrics = [
+        ["code", state.data.counts.extensions, "extensions"],
+        ["folder", state.data.counts.folders, "dossiers"],
+        ["eye", state.data.counts.roots, "racines surveillees"]
+    ];
+
+    return `<div class="metric-row">${metrics.map(([icon, value, label]) => `
+        <div class="metric"><span data-icon="${icon}"></span><strong>${value}</strong><span>${label}</span></div>
+    `).join("")}</div>`;
+}
+
+/**
+ * Rend une ligne d'etat systeme.
+ * @param {{icon:string,title:string,value:string,detail:string,kind:string}} item Etat serveur.
+ * @returns {string} HTML de ligne.
+ */
+function renderSystemRow(item) {
+    return `
+        <div class="system-row">
+            <span data-icon="${item.icon}"></span>
+            <span>${escapeHtml(item.title)}</span>
+            <span class="state-badge ${item.kind}"><span class="status-dot ${item.kind}"></span>${escapeHtml(item.value)}</span>
+            <span class="status-detail">${escapeHtml(item.detail)}</span>
+        </div>
+    `;
+}
+
+/**
+ * Rend la table des racines surveillees.
+ * @returns {string} HTML de table.
+ */
+function renderRootsTable() {
+    return `
+        <div class="table compact-table">
+            <div class="table-row header"><span>Chemin</span><span>Dossiers reconnus</span><span>Derniere activite</span><span>Statut</span></div>
+            ${state.data.roots.map((root) => `
+                <div class="table-row">
+                    <span>${escapeHtml(root.path)}</span>
+                    <span>${root.folders}</span>
+                    <span>${escapeHtml(root.activity)}</span>
+                    <span class="state-badge ${root.state === "Actif" ? "ok" : "warning"}"><span class="status-dot ${root.state === "Actif" ? "ok" : "warning"}"></span>${escapeHtml(root.state)}</span>
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+/**
+ * Rend les lignes d'activite courte.
+ * @param {Array<{kind:string,message:string,time:string,detail?:string}>} items Entrees d'activite.
+ * @returns {string} HTML des lignes.
+ */
+function renderActivityRows(items) {
+    return items.map((item) => `
+        <div class="activity-row">
+            <span data-icon="${item.kind}"></span>
+            <span>${escapeHtml(item.message)}${item.detail ? `<br /><span class="status-detail">${escapeHtml(item.detail)}</span>` : ""}</span>
+            <span>${escapeHtml(item.time)}</span>
+        </div>
+    `).join("");
+}
+
+/**
+ * Rend le panneau de travail extensions, partage entre Accueil et page dediee.
+ * @param {"compact"|"wide"} mode Densite visuelle souhaitee.
+ * @returns {string} HTML du panneau extensions.
+ */
+function renderExtensionWorkbench(mode) {
+    const extensions = getFilteredExtensions();
+
+    return `
+        <section class="right-panel ${mode === "wide" ? "wide-panel" : ""}">
+            <div class="panel-header large">
+                <h2>Extensions</h2>
+            </div>
+            <div class="toolbar">
+                <input id="extensionSearch" type="search" value="${escapeHtml(state.extensionQuery)}" placeholder="Rechercher une extension..." />
+                <button class="icon-button" title="Filtrer" type="button"><span data-icon="filter"></span></button>
+                <button class="icon-button" title="Options" type="button"><span data-icon="more"></span></button>
+            </div>
+            <div class="right-footer">
+                <span id="selectionCount">${state.selectedExtensions.size} selectionnee${state.selectedExtensions.size > 1 ? "s" : ""} sur ${state.data.extensions.length}</span>
+                <button class="secondary-button" data-action="preview-icons" data-selected-only="true" type="button"><span data-icon="scan"></span>Apercu</button>
+                <button class="primary-button" data-action="apply-icons" data-selected-only="true" type="button"><span data-icon="check"></span>Appliquer</button>
+                <button class="secondary-button" id="exportButton" type="button"><span data-icon="download"></span>Exporter</button>
+            </div>
+            <div class="extensions-table">
+                <div class="extension-row header">
+                    <span class="check-cell"><input id="toggleAll" type="checkbox" ${extensions.every((item) => state.selectedExtensions.has(item.extension)) ? "checked" : ""} /></span>
+                    <span>Extension</span>
+                    <span>Icone</span>
+                    <span>ProgID</span>
+                    <span>Statut</span>
+                </div>
+                ${extensions.map(renderExtensionRow).join("")}
+            </div>
+        </section>
+    `;
+}
+
+/**
+ * Rend une ligne extension.
+ * @param {object} item Extension enrichie par le serveur.
+ * @returns {string} HTML de ligne.
+ */
+function renderExtensionRow(item) {
+    return `
+        <div class="extension-row">
+            <span class="check-cell"><input data-extension="${item.extension}" type="checkbox" ${state.selectedExtensions.has(item.extension) ? "checked" : ""} /></span>
+            <span class="extension-name"><strong>${escapeHtml(item.extension)}</strong><span>${escapeHtml(item.label)}</span></span>
+            <span><img class="icon-preview" src="${item.iconUrl}" alt="" /></span>
+            <span>${escapeHtml(item.progId)}</span>
+            <span class="state-badge ${item.statusKind}"><span class="status-dot ${item.statusKind}"></span><span>${escapeHtml(item.status)}<br /><span class="status-detail">${escapeHtml(item.detail)}</span></span></span>
+        </div>
+    `;
+}
+
+/**
+ * Rend une tuile de dossier reconnu.
+ * @param {{name:string,iconUrl:string}} folder Dossier issu de la config.
+ * @returns {string} HTML de tuile.
+ */
+function renderFolderTile(folder) {
+    return `
+        <div class="folder-tile">
+            <img src="${folder.iconUrl}" alt="" />
+            <strong>${escapeHtml(folder.name)}</strong>
+        </div>
+    `;
+}
+
+/**
+ * Rend une carte action compacte pour le dashboard.
+ * @param {string} action Action API.
+ * @param {string} icon Icone.
+ * @param {string} lineOne Premiere ligne.
+ * @param {string} lineTwo Deuxieme ligne.
+ * @returns {string} HTML de bouton.
+ */
+function renderActionCard(action, icon, lineOne, lineTwo) {
+    return `
+        <button class="action-card" data-action="${action}" type="button">
+            <span data-icon="${icon}"></span>
+            <strong>${escapeHtml(lineOne)}<br />${escapeHtml(lineTwo)}</strong>
+        </button>
+    `;
+}
+
+/**
+ * Rend une action horizontale avec description.
+ * @param {string} action Action API.
+ * @param {string} icon Icone.
+ * @param {string} title Titre.
+ * @param {string} detail Detail.
+ * @returns {string} HTML de bouton.
+ */
+function renderInlineAction(action, icon, title, detail) {
+    return `
+        <button class="inline-action" data-action="${action}" type="button">
+            <span data-icon="${icon}"></span>
+            <span><strong>${escapeHtml(title)}</strong><small>${escapeHtml(detail)}</small></span>
+        </button>
+    `;
+}
+
+/**
+ * Rend une carte maintenance.
+ * @param {string} action Action API.
+ * @param {string} icon Icone.
+ * @param {string} title Titre.
+ * @param {string} detail Detail.
+ * @returns {string} HTML de carte.
+ */
+function renderMaintenanceCard(action, icon, title, detail) {
+    return `
+        <button class="maintenance-card" data-action="${action}" type="button">
+            <span data-icon="${icon}"></span>
+            <strong>${escapeHtml(title)}</strong>
+            <small>${escapeHtml(detail)}</small>
+        </button>
+    `;
+}
+
+/**
+ * Rend une ligne du journal complet.
+ * @param {{kind:string,message:string,time:string,detail?:string,createdAt?:string}} item Entree journal.
+ * @returns {string} HTML de ligne.
+ */
+function renderJournalRow(item) {
+    return `
+        <div class="journal-row">
+            <span data-icon="${item.kind}"></span>
+            <span>
+                <strong>${escapeHtml(item.message)}</strong>
+                ${item.detail ? `<small>${escapeHtml(item.detail)}</small>` : ""}
+            </span>
+            <time>${escapeHtml(item.createdAt ? new Date(item.createdAt).toLocaleString("fr-FR") : item.time)}</time>
+        </div>
+    `;
+}
+
+/**
+ * Rend un chemin technique dans Parametres.
+ * @param {string} label Libelle.
+ * @param {string} value Chemin.
+ * @returns {string} HTML de ligne.
+ */
+function renderPathItem(label, value) {
+    return `
+        <div class="path-item">
+            <span>${escapeHtml(label)}</span>
+            <code>${escapeHtml(value)}</code>
+        </div>
+    `;
+}
+
+/**
+ * Filtre les extensions selon la recherche courante.
+ * @returns {object[]} Extensions visibles.
+ */
+function getFilteredExtensions() {
+    const query = state.extensionQuery.trim().toLowerCase();
+    return state.data.extensions.filter((item) => {
+        return item.extension.toLowerCase().includes(query)
+            || item.label.toLowerCase().includes(query)
+            || item.progId.toLowerCase().includes(query);
+    });
+}
+
+/**
+ * Filtre les dossiers selon la recherche courante.
+ * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
+ */
+function getFilteredFolders() {
+    const query = state.folderQuery.trim().toLowerCase();
+    return state.data.folders.filter((folder) => folder.name.toLowerCase().includes(query));
+}
+
+/**
+ * Branche les controles de la page Extensions.
+ * @returns {void}
+ */
+function bindExtensionControls() {
+    const search = document.getElementById("extensionSearch");
+    if (search) {
+        search.addEventListener("input", () => {
+            const cursorPosition = search.selectionStart || search.value.length;
+            state.extensionQuery = search.value;
+            renderActiveView();
+            restoreInputFocus("extensionSearch", cursorPosition);
+        });
+    }
+
+    document.querySelectorAll("[data-extension]").forEach((checkbox) => {
+        checkbox.addEventListener("change", () => {
+            if (checkbox.checked) {
+                state.selectedExtensions.add(checkbox.dataset.extension);
+            } else {
+                state.selectedExtensions.delete(checkbox.dataset.extension);
+            }
+            renderActiveView();
+        });
+    });
+
+    const toggleAll = document.getElementById("toggleAll");
+    if (toggleAll) {
+        toggleAll.addEventListener("change", () => {
+            const visibleExtensions = getFilteredExtensions().map((item) => item.extension);
+            visibleExtensions.forEach((extension) => {
+                if (toggleAll.checked) {
+                    state.selectedExtensions.add(extension);
+                } else {
+                    state.selectedExtensions.delete(extension);
+                }
+            });
+            renderActiveView();
+        });
+    }
+
+    const exportButton = document.getElementById("exportButton");
+    if (exportButton) {
+        exportButton.addEventListener("click", exportSelection);
+    }
+}
+
+/**
+ * Branche les controles de la page Dossiers.
+ * @returns {void}
+ */
+function bindFolderControls() {
+    const search = document.getElementById("folderSearch");
+    if (search) {
+        search.addEventListener("input", () => {
+            const cursorPosition = search.selectionStart || search.value.length;
+            state.folderQuery = search.value;
+            renderActiveView();
+            restoreInputFocus("folderSearch", cursorPosition);
+        });
+    }
+}
+
+/**
+ * Rend la recherche agreable malgre le rerender complet de la page.
+ * @param {string} inputId Identifiant du champ a refocaliser.
+ * @param {number} cursorPosition Position du curseur avant rerender.
+ * @returns {void}
+ */
+function restoreInputFocus(inputId, cursorPosition) {
+    const input = document.getElementById(inputId);
+    if (!input) {
+        return;
+    }
+
+    input.focus();
+    input.setSelectionRange(cursorPosition, cursorPosition);
+}
+
+/**
+ * Branche les controles de la page Parametres et Journal.
+ * @returns {void}
+ */
+function bindSettingsControls() {
+    const saveRootsButton = document.getElementById("saveRootsButton");
+    if (saveRootsButton) {
+        saveRootsButton.addEventListener("click", () => saveRoots(saveRootsButton));
+    }
+
+    const refreshJournalButton = document.getElementById("refreshJournalButton");
+    if (refreshJournalButton) {
+        refreshJournalButton.addEventListener("click", refreshState);
+    }
 }
 
 /**
@@ -103,9 +751,13 @@ async function runAction(actionName, button) {
 
     try {
         const payload = button.dataset.selectedOnly === "true" ? { extensions: Array.from(state.selectedExtensions) } : {};
-        const response = await fetch(`/api/actions/${actionName}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const response = await fetch(`/api/actions/${actionName}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+        });
         const result = await response.json();
-        const output = result.output ? `\n\n${result.output.slice(0, 1200)}` : "";
+        const output = result.output ? `\n\n${result.output.slice(0, 1400)}` : "";
         showToast(`${result.message}${output}`);
         await refreshState();
     } catch (error) {
@@ -117,157 +769,30 @@ async function runAction(actionName, button) {
 }
 
 /**
- * Met a jour le badge agent depuis la ligne systeme du watcher.
- * @returns {void}
+ * Sauvegarde les racines depuis la page Parametres.
+ * @param {HTMLButtonElement} button Bouton declencheur.
+ * @returns {Promise<void>} Termine apres ecriture config et refresh.
  */
-function updateAgentState() {
-    const watcher = state.data.system.find((item) => item.title === "Watcher dossiers");
-    const label = watcher?.value === "Actif" ? "Agent actif" : "Agent a verifier";
-    document.getElementById("agentState").textContent = label;
-    document.querySelector(".agent-pill .status-dot").className = `status-dot ${watcher?.kind || "warning"}`;
-}
+async function saveRoots(button) {
+    button.classList.add("loading");
+    button.setAttribute("disabled", "disabled");
 
-/**
- * Affiche les compteurs globaux de la configuration.
- * @returns {void}
- */
-function renderMetrics() {
-    const metrics = [
-        ["code", state.data.counts.extensions, "extensions"],
-        ["folder", state.data.counts.folders, "dossiers"],
-        ["eye", state.data.counts.roots, "racines surveillees"]
-    ];
-
-    document.getElementById("metricRow").innerHTML = metrics.map(([icon, value, label]) => `
-        <div class="metric"><span data-icon="${icon}"></span><strong>${value}</strong><span>${label}</span></div>
-    `).join("");
-    renderIcons();
-}
-
-/**
- * Affiche les lignes d'etat systeme du tableau de bord.
- * @returns {void}
- */
-function renderSystem() {
-    document.getElementById("systemList").innerHTML = state.data.system.map((item) => `
-        <div class="system-row">
-            <span data-icon="${item.icon}"></span>
-            <span>${item.title}</span>
-            <span class="state-badge ${item.kind}"><span class="status-dot ${item.kind}"></span>${item.value}</span>
-            <span class="status-detail">${item.detail}</span>
-        </div>
-    `).join("");
-    renderIcons();
-}
-
-/**
- * Affiche les racines scannees par IconBridge.
- * @returns {void}
- */
-function renderRoots() {
-    const rows = [
-        `<div class="table-row header"><span>Chemin</span><span>Dossiers reconnus</span><span>Derniere activite</span><span>Statut</span></div>`,
-        ...state.data.roots.map((root) => `
-            <div class="table-row">
-                <span>${escapeHtml(root.path)}</span>
-                <span>${root.folders}</span>
-                <span>${root.activity}</span>
-                <span class="state-badge ok"><span class="status-dot ok"></span>${root.state}</span>
-            </div>
-        `)
-    ];
-
-    document.getElementById("rootsTable").innerHTML = rows.join("");
-}
-
-/**
- * Affiche les evenements recents dans le tableau de bord.
- * @param {Array<{kind:string,message:string,time:string}>} items Evenements a rendre.
- * @returns {void}
- */
-function renderActivity(items) {
-    document.getElementById("activityList").innerHTML = items.map((item) => `
-        <div class="activity-row">
-            <span data-icon="${item.kind}"></span>
-            <span>${escapeHtml(item.message)}${item.detail ? `<br /><span class="status-detail">${escapeHtml(item.detail)}</span>` : ""}</span>
-            <span>${escapeHtml(item.time)}</span>
-        </div>
-    `).join("");
-    renderIcons();
-}
-
-/**
- * Affiche et filtre la table des extensions.
- * @returns {void}
- */
-function renderExtensions() {
-    const query = document.getElementById("extensionSearch").value.trim().toLowerCase();
-    const extensions = state.data.extensions.filter((item) => {
-        return item.extension.toLowerCase().includes(query) || item.label.toLowerCase().includes(query) || item.progId.toLowerCase().includes(query);
-    });
-
-    const rows = [
-        `<div class="extension-row header">
-            <span class="check-cell"><input id="toggleAll" type="checkbox" checked /></span>
-            <span>Extension</span>
-            <span>Icone</span>
-            <span>ProgID</span>
-            <span>Statut</span>
-        </div>`,
-        ...extensions.map((item) => `
-            <div class="extension-row">
-                <span class="check-cell"><input data-extension="${item.extension}" type="checkbox" ${state.selectedExtensions.has(item.extension) ? "checked" : ""} /></span>
-                <span class="extension-name"><strong>${item.extension}</strong><span>${escapeHtml(item.label)}</span></span>
-                <span><img class="icon-preview" src="${item.iconUrl}" alt="" /></span>
-                <span>${escapeHtml(item.progId)}</span>
-                <span class="state-badge ${item.statusKind}"><span class="status-dot ${item.statusKind}"></span><span>${item.status}<br /><span class="status-detail">${escapeHtml(item.detail)}</span></span></span>
-            </div>
-        `)
-    ];
-
-    document.getElementById("extensionsTable").innerHTML = rows.join("");
-    bindSelectionInputs();
-    renderIcons();
-    updateSelectionCount();
-}
-
-/**
- * Synchronise les cases cochees de la table avec l'etat front.
- * @returns {void}
- */
-function bindSelectionInputs() {
-    document.querySelectorAll("[data-extension]").forEach((checkbox) => {
-        checkbox.addEventListener("change", () => {
-            if (checkbox.checked) {
-                state.selectedExtensions.add(checkbox.dataset.extension);
-            } else {
-                state.selectedExtensions.delete(checkbox.dataset.extension);
-            }
-            updateSelectionCount();
+    try {
+        const roots = document.getElementById("rootsEditor").value.split(/\r?\n/);
+        const response = await fetch("/api/settings/roots", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ roots })
         });
-    });
-
-    const toggleAll = document.getElementById("toggleAll");
-    if (toggleAll) {
-        toggleAll.addEventListener("change", () => {
-            state.data.extensions.forEach((item) => {
-                if (toggleAll.checked) {
-                    state.selectedExtensions.add(item.extension);
-                } else {
-                    state.selectedExtensions.delete(item.extension);
-                }
-            });
-            renderExtensions();
-        });
+        const result = await response.json();
+        showToast(result.ok ? "Racines enregistrees." : "Enregistrement impossible.");
+        await refreshState();
+    } catch (error) {
+        showToast(`Enregistrement impossible : ${error.message}`);
+    } finally {
+        button.classList.remove("loading");
+        button.removeAttribute("disabled");
     }
-}
-
-/**
- * Met a jour le compteur de selection visible.
- * @returns {void}
- */
-function updateSelectionCount() {
-    document.getElementById("selectionCount").textContent = `${state.selectedExtensions.size} selectionnee${state.selectedExtensions.size > 1 ? "s" : ""} sur ${state.data.extensions.length}`;
 }
 
 /**
@@ -297,7 +822,7 @@ function showToast(message) {
     toast.className = "toast";
     toast.textContent = message;
     document.body.appendChild(toast);
-    window.setTimeout(() => toast.remove(), 6500);
+    window.setTimeout(() => toast.remove(), 7000);
 }
 
 /**

@@ -1,4 +1,11 @@
+/*
+ * IconBridge - design system local.
+ * La feuille reste volontairement simple : pas de framework, pas de theme externe,
+ * seulement des primitives reutilisables pour préparer la migration Tauri.
+ */
+
 :root {
+    /* Couleurs principales : sombre utilitaire, avec accents bleus/verts/jaunes. */
     --bg: #080d10;
     --panel: #11181d;
     --panel-soft: #151d23;
@@ -34,7 +41,8 @@ body {
 }
 
 button,
-input {
+input,
+textarea {
     font: inherit;
 }
 
@@ -42,6 +50,10 @@ button {
     color: inherit;
 }
 
+/*
+ * Layout racine : sidebar fixe + zone applicative.
+ * Le scroll global est interdit pour garder Parametres/A propos visibles en bas.
+ */
 .app-shell {
     display: grid;
     grid-template-columns: 224px minmax(940px, 1fr);
@@ -128,6 +140,11 @@ button {
     font-size: 14px;
 }
 
+/*
+ * #viewHost reçoit toutes les pages.
+ * Sur Accueil : deux colonnes cockpit + extensions.
+ * Sur les pages dediees : .page-full occupe toute la largeur.
+ */
 .workspace {
     display: grid;
     grid-template-columns: minmax(620px, 1fr) 630px;
@@ -138,7 +155,7 @@ button {
     overflow: hidden;
 }
 
-.main-column {
+.page {
     display: grid;
     align-content: start;
     gap: 14px;
@@ -146,6 +163,23 @@ button {
     overflow: hidden;
 }
 
+.page-dashboard {
+    grid-column: 1;
+}
+
+.page-full {
+    grid-column: 1 / -1;
+    grid-template-rows: auto minmax(0, auto);
+}
+
+.side-workbench {
+    min-height: 0;
+    overflow: hidden;
+}
+
+/*
+ * En-tetes : hauteur contenue pour preserver la densite dashboard.
+ */
 .hero {
     display: flex;
     align-items: start;
@@ -193,32 +227,14 @@ button {
     background: var(--yellow);
 }
 
-.metric-row {
-    display: flex;
-    gap: 26px;
-    min-height: 34px;
-}
-
-.metric {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--text);
-    font-size: 16px;
-}
-
-.metric strong {
-    font-size: 18px;
-}
-
-.metric + .metric {
-    padding-left: 26px;
-    border-left: 1px solid var(--line-strong);
-}
-
+/*
+ * Primitives de panneaux. Les sections pleine page utilisent ces blocs,
+ * mais les listes longues scrollent a l'interieur de .scroll-area.
+ */
 .panel,
 .right-panel,
-.action-card {
+.action-card,
+.maintenance-card {
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: linear-gradient(180deg, rgba(21, 30, 37, 0.9), rgba(13, 19, 24, 0.92));
@@ -243,6 +259,62 @@ button {
     padding: 0 8px 9px;
 }
 
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 0;
+}
+
+.panel-header.large {
+    padding: 0 0 18px;
+}
+
+.panel-header.large h2 {
+    font-size: 22px;
+}
+
+.fill-panel {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: 0;
+}
+
+.scroll-area {
+    min-height: 0;
+    overflow: auto;
+}
+
+/*
+ * Compteurs du cockpit.
+ */
+.metric-row {
+    display: flex;
+    gap: 26px;
+    min-height: 34px;
+}
+
+.metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+    font-size: 16px;
+}
+
+.metric strong {
+    font-size: 18px;
+}
+
+.metric + .metric {
+    padding-left: 26px;
+    border-left: 1px solid var(--line-strong);
+}
+
+/*
+ * Tables et lignes partagees : etat systeme, racines, activite.
+ */
 .system-list,
 .activity-list {
     display: grid;
@@ -261,6 +333,30 @@ button {
     grid-template-columns: 40px 1fr 170px 230px;
     min-height: 42px;
     padding: 0 16px;
+}
+
+.activity-row {
+    grid-template-columns: 42px 1fr 92px;
+    min-height: 40px;
+    padding: 0 16px;
+    color: var(--muted);
+}
+
+.table {
+    display: grid;
+}
+
+.table-row {
+    grid-template-columns: 1.2fr 160px 170px 96px;
+    min-height: 40px;
+    padding: 0 16px;
+}
+
+.table-row.header,
+.extension-row.header {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.03);
+    font-weight: 600;
 }
 
 .system-row:first-child,
@@ -284,6 +380,14 @@ button {
     color: #ffe28a;
 }
 
+.status-detail {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/*
+ * Actions rapides et maintenance.
+ */
 .quick-actions {
     display: grid;
     gap: 0;
@@ -305,7 +409,9 @@ button {
     cursor: pointer;
 }
 
-.action-card:hover {
+.action-card:hover,
+.inline-action:hover,
+.maintenance-card:hover {
     border-color: rgba(47, 155, 255, 0.5);
 }
 
@@ -314,51 +420,68 @@ button {
     line-height: 1.18;
 }
 
-.action-card.loading,
-.primary-button.loading,
-.secondary-button.loading {
-    opacity: 0.66;
-    pointer-events: none;
-}
-
-.table {
+.stack-actions {
     display: grid;
+    gap: 10px;
+    padding: 0 12px 12px;
 }
 
-.table-row {
-    grid-template-columns: 1.2fr 160px 170px 90px;
-    min-height: 40px;
-    padding: 0 16px;
-}
-
-.table-row.header,
-.extension-row.header {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.03);
-    font-weight: 600;
-}
-
-.activity-row {
-    grid-template-columns: 42px 1fr 92px;
-    min-height: 40px;
-    padding: 0 16px;
-    color: var(--muted);
-}
-
-.panel-header {
-    display: flex;
+.inline-action {
+    display: grid;
+    grid-template-columns: 34px 1fr;
     align-items: center;
-    justify-content: space-between;
-    padding-top: 0;
-}
-
-.link-button {
-    border: 0;
-    background: transparent;
-    color: #49bfff;
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-strong);
+    text-align: left;
     cursor: pointer;
 }
 
+.inline-action small,
+.maintenance-card small,
+.journal-row small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.maintenance-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+.maintenance-card {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-height: 150px;
+    padding: 16px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.notice-panel {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    align-items: center;
+    min-height: 72px;
+    padding: 14px 16px;
+}
+
+.notice-panel p,
+.about-panel p {
+    margin: 5px 0 0;
+    color: var(--muted);
+}
+
+/*
+ * Panneau extensions. En mode wide, la page Extensions occupe toute la largeur
+ * mais conserve la meme ergonomie que le panneau d'accueil.
+ */
 .right-panel {
     display: grid;
     grid-template-rows: auto auto auto minmax(0, 1fr);
@@ -368,12 +491,8 @@ button {
     overflow: hidden;
 }
 
-.panel-header.large {
-    padding: 0 0 18px;
-}
-
-.panel-header.large h2 {
-    font-size: 22px;
+.wide-panel {
+    height: calc(100vh - 132px);
 }
 
 .toolbar {
@@ -383,7 +502,8 @@ button {
     margin-bottom: 10px;
 }
 
-.toolbar input {
+.toolbar input,
+.panel-search {
     width: 100%;
     min-height: 40px;
     padding: 0 14px;
@@ -407,15 +527,37 @@ button {
     cursor: pointer;
 }
 
+.primary-button {
+    border-color: rgba(47, 155, 255, 0.55);
+    background: linear-gradient(180deg, #258dff, #176dd4);
+    color: white;
+    font-weight: 600;
+}
+
+.secondary-button {
+    padding: 0 16px;
+}
+
+.right-footer {
+    display: grid;
+    grid-template-columns: 1fr 116px 132px 120px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px 0 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+}
+
 .extensions-table {
+    min-height: 0;
     overflow: auto;
     border: 1px solid var(--line);
     border-radius: 6px;
-    min-height: 0;
 }
 
 .extension-row {
-    grid-template-columns: 36px minmax(132px, 1fr) 92px 150px 150px;
+    grid-template-columns: 36px minmax(132px, 1fr) 92px 150px 170px;
     min-height: 84px;
     padding: 0 12px;
 }
@@ -429,8 +571,7 @@ button {
     font-size: 15px;
 }
 
-.extension-name span,
-.status-detail {
+.extension-name span {
     color: var(--muted);
     font-size: 14px;
 }
@@ -447,28 +588,122 @@ button {
     accent-color: var(--blue);
 }
 
-.right-footer {
+/*
+ * Page Dossiers et Parametres.
+ */
+.split-layout {
     display: grid;
-    grid-template-columns: 1fr 230px 132px;
-    align-items: center;
+    grid-template-columns: minmax(0, 1.45fr) minmax(330px, 0.55fr);
+    gap: 14px;
+    min-height: 0;
+}
+
+.settings-layout {
+    grid-template-columns: minmax(420px, 0.8fr) minmax(420px, 1.2fr);
+}
+
+.folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
     gap: 10px;
-    margin-bottom: 12px;
-    padding: 10px 0 12px;
-    border-bottom: 1px solid var(--line);
+    padding: 12px;
+}
+
+.folder-tile {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 10px;
+    min-height: 112px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.folder-tile img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.folder-tile strong {
+    max-width: 100%;
+    padding: 0 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.roots-editor {
+    width: calc(100% - 24px);
+    min-height: 260px;
+    margin: 0 12px 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #0c1318;
+    color: var(--text);
+    resize: none;
+}
+
+.path-list {
+    display: grid;
+    gap: 0;
+}
+
+.path-item {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 12px;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 14px;
+    border-top: 1px solid var(--line);
+}
+
+.path-item:first-child {
+    border-top: 0;
+}
+
+.path-item code {
     color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.primary-button {
-    border-color: rgba(47, 155, 255, 0.55);
-    background: linear-gradient(180deg, #258dff, #176dd4);
-    color: white;
-    font-weight: 600;
+/*
+ * Journal.
+ */
+.journal-list {
+    display: grid;
 }
 
-.secondary-button {
+.journal-row {
+    display: grid;
+    grid-template-columns: 42px 1fr 190px;
+    align-items: center;
+    min-height: 58px;
     padding: 0 16px;
+    border-top: 1px solid var(--line);
 }
 
+.journal-row:first-child {
+    border-top: 0;
+}
+
+.journal-row time {
+    color: var(--muted);
+    text-align: right;
+}
+
+.about-panel {
+    padding: 18px;
+}
+
+/*
+ * Icones et etats de chargement.
+ */
 [data-icon] {
     width: 24px;
     height: 24px;
@@ -496,11 +731,28 @@ button {
     stroke-linejoin: round;
 }
 
+.action-card.loading,
+.inline-action.loading,
+.maintenance-card.loading,
+.primary-button.loading,
+.secondary-button.loading {
+    opacity: 0.66;
+    pointer-events: none;
+}
+
+.link-button {
+    border: 0;
+    background: transparent;
+    color: #49bfff;
+    cursor: pointer;
+}
+
 .toast {
     position: fixed;
     right: 22px;
     bottom: 22px;
-    max-width: 520px;
+    z-index: 10;
+    max-width: 560px;
     padding: 14px 16px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
@@ -510,6 +762,9 @@ button {
     white-space: pre-wrap;
 }
 
+/*
+ * Mode plus etroit : on garde la lisibilite en empilant les zones principales.
+ */
 @media (max-width: 1280px) {
     body {
         min-width: 980px;
@@ -520,7 +775,19 @@ button {
         padding-right: 18px;
     }
 
+    .page-dashboard,
+    .side-workbench,
+    .page-full {
+        grid-column: 1;
+    }
+
     .right-panel {
-        min-height: 620px;
+        height: 620px;
+    }
+
+    .split-layout,
+    .settings-layout,
+    .maintenance-grid {
+        grid-template-columns: 1fr;
     }
 }

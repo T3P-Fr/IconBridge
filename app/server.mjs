@@ -11,6 +11,8 @@ const projectRoot = path.resolve(appDirectory, "..");
 const publicDirectory = path.join(appDirectory, "public");
 const dataDirectory = path.join(appDirectory, "data");
 const activityLogPath = path.join(dataDirectory, "activity-log.json");
+const selectedExtensionsPath = path.join(dataDirectory, "selected-extensions.txt");
+const watchedRootsPath = path.join(projectRoot, "config", "iconbridge-roots.txt");
 const port = Number(process.env.ICONBRIDGE_PORT || process.env.PORT || 4173);
 
 const contentTypes = new Map([
@@ -45,6 +47,37 @@ async function readWatchedRoots() {
     const configuredRoots = await readListFile("config/iconbridge-roots.txt").catch(() => []);
     const roots = configuredRoots.length > 0 ? configuredRoots : [projectRoot];
     return roots.map((root) => path.resolve(root));
+}
+
+/**
+ * Enregistre les racines suivies depuis la page Parametres.
+ * Le fichier garde des commentaires afin de rester lisible hors interface.
+ * @param {string[]} roots Racines absolues ou relatives saisies dans l'interface.
+ * @returns {Promise<string[]>} Racines normalisees et conservees.
+ */
+async function writeWatchedRoots(roots) {
+    const uniqueRoots = [...new Set(
+        roots
+            .map((root) => String(root || "").trim())
+            .filter((root) => root.length > 0)
+            .map((root) => path.resolve(root))
+    )];
+
+    const nextRoots = uniqueRoots.length > 0 ? uniqueRoots : [projectRoot];
+    const content = [
+        "# Racines surveillees par l'interface locale et l'agent de dossiers.",
+        "# Une racine par ligne. Les lignes vides et les commentaires sont ignores.",
+        ...nextRoots
+    ].join("\r\n") + "\r\n";
+
+    await writeFile(watchedRootsPath, content, "utf8");
+    await appendActivity({
+        kind: "settings",
+        message: "Racines surveillees mises a jour",
+        detail: `${nextRoots.length} racine(s)`
+    });
+
+    return nextRoots;
 }
 
 /**
@@ -219,6 +252,13 @@ async function buildState() {
 
     return {
         projectRoot,
+        configPaths: {
+            mapping: path.join(projectRoot, "windows-icon-mapping.json"),
+            extensions: path.join(projectRoot, "config", "programming-extensions.txt"),
+            folders: path.join(projectRoot, "config", "programming-folder-names.txt"),
+            roots: watchedRootsPath,
+            log: activityLogPath
+        },
         counts: {
             extensions: extensionList.length,
             folders: folderList.length,
@@ -233,6 +273,7 @@ async function buildState() {
         roots,
         extensions,
         folders: folderList.map((name) => ({ name, iconUrl: `/icons/${encodeURIComponent(getFolderIconName(name))}` })),
+        activityLog: activityLog,
         activity: activityLog.length > 0 ? activityLog.slice(0, 8) : [
             { kind: "folder", message: "Interface locale initialisee", time: new Date().toLocaleTimeString("fr-FR") },
             { kind: "code", message: `Mapping charge : ${extensionList.length} extensions programmation`, time: new Date().toLocaleTimeString("fr-FR") },
@@ -343,9 +384,27 @@ function readJsonBody(request) {
 async function runAction(actionName, payload = {}) {
     const actions = {
         "apply-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1"), "-Apply", "-ResetUserChoice", "-ConfirmationText", "OUI"],
+        "preview-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1")],
         "repair-cache": ["-NoProfile", "-Command", "ie4uinit.exe -show; Stop-Process -Name explorer -Force; Start-Process explorer.exe"],
         "uninstall-agent": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Uninstall-FolderIconWatcher.ps1"), "-ConfirmationText", "OUI"]
     };
+
+    if (actionName === "preview-folders") {
+        const roots = await readWatchedRoots();
+        const results = [];
+
+        for (const root of roots) {
+            // Le preview ne passe pas -Apply : il ne modifie donc aucun desktop.ini.
+            const result = await runPowerShell(["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FolderIcons.ps1"), "-Root", root]);
+            results.push({ root, ...result });
+        }
+
+        return {
+            ok: results.every((result) => result.code === 0),
+            message: "Apercu des dossiers termine.",
+            output: results.map((result) => `[${result.root}]\n${[result.stdout, result.stderr].filter(Boolean).join("\n")}`).join("\n\n")
+        };
+    }
 
     if (actionName === "scan-folders") {
         const roots = await readWatchedRoots();
@@ -397,9 +456,14 @@ async function runAction(actionName, payload = {}) {
 
     const args = [...actions[actionName]];
     const selectedExtensions = Array.isArray(payload.extensions) ? payload.extensions : [];
-    if (actionName === "apply-icons" && Array.isArray(payload.extensions) && payload.extensions.length > 0) {
-        // Le script sait filtrer par extension ; on evite ainsi de promettre une selection fictive.
-        args.push("-Extensions", ...payload.extensions);
+    if ((actionName === "apply-icons" || actionName === "preview-icons") && selectedExtensions.length > 0) {
+        /*
+         * On passe la selection par fichier plutot que par tableau CLI.
+         * C'est plus fiable avec PowerShell et les extensions qui commencent par un point.
+         */
+        await mkdir(dataDirectory, { recursive: true });
+        await writeFile(selectedExtensionsPath, selectedExtensions.join("\r\n") + "\r\n", "utf8");
+        args.push("-ExtensionListPath", selectedExtensionsPath);
     }
 
     const result = await runPowerShell(args);
@@ -427,6 +491,7 @@ async function runAction(actionName, payload = {}) {
 function getActionLabel(actionName, ok) {
     const labels = new Map([
         ["apply-icons", "Associations d'extensions appliquees"],
+        ["preview-icons", "Apercu des associations d'extensions"],
         ["repair-cache", "Cache Explorer repare"],
         ["uninstall-agent", "Agent de dossiers desinstalle"]
     ]);
@@ -480,6 +545,13 @@ const server = createServer(async (request, response) => {
             const payload = await readJsonBody(request);
             const actionName = url.pathname.replace("/api/actions/", "");
             sendJson(response, 200, await runAction(actionName, payload));
+            return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/settings/roots") {
+            const payload = await readJsonBody(request);
+            const roots = Array.isArray(payload.roots) ? payload.roots : [];
+            sendJson(response, 200, { ok: true, roots: await writeWatchedRoots(roots) });
             return;
         }
 

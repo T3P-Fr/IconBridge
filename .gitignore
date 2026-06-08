@@ -2,4 +2,5 @@ desktop.ini
 Thumbs.db
 IconCache*.db
 thumbcache*.db
-app/data/*.json
+app/data/*
+app/.logs/
