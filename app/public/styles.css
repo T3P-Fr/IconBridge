@@ -524,9 +524,9 @@ button {
 
 .filter-accordion {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    max-height: 178px;
+    grid-template-columns: 1fr;
+    gap: 6px;
+    max-height: 260px;
     margin-bottom: 10px;
     overflow: auto;
 }
@@ -549,6 +549,18 @@ button {
     background: transparent;
     text-align: left;
     cursor: pointer;
+}
+
+.filter-group-header span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-group-header b {
+    width: 14px;
+    color: var(--blue);
+    font-weight: 700;
 }
 
 .filter-group-header strong {

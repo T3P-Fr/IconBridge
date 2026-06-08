@@ -759,7 +759,7 @@ function renderFilterGroup(group) {
     return `
         <section class="filter-group ${isOpen ? "open" : ""}">
             <button class="filter-group-header" data-filter-group="${group.id}" type="button">
-                <span>${escapeHtml(group.label)}</span>
+                <span><b>${isOpen ? "▾" : "▸"}</b>${escapeHtml(group.label)}</span>
                 <strong>${checkedCount}/${group.subfilters.length}</strong>
             </button>
             <div class="filter-group-body">
