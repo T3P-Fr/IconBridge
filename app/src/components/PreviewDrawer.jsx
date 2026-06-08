@@ -1,4 +1,6 @@
 import { Icon } from "../lib/icons.jsx";
+import { useI18n } from "../i18n/I18nProvider.jsx";
+import { Button } from "./ui/Button.jsx";
 
 /**
  * Drawer d'apercu structure, alimente par la sortie parse du serveur.
@@ -6,6 +8,8 @@ import { Icon } from "../lib/icons.jsx";
  * @returns {JSX.Element|null} Panneau flottant ou rien.
  */
 export function PreviewDrawer({ preview, onClose }) {
+    const { t } = useI18n();
+
     if (!preview?.items?.length) {
         return null;
     }
@@ -13,8 +17,8 @@ export function PreviewDrawer({ preview, onClose }) {
     return (
         <aside className="preview-drawer">
             <div className="panel-header">
-                <h2>{preview.type === "preview-folders" ? "Apercu dossiers" : "Apercu extensions"}</h2>
-                <button className="icon-button" type="button" onClick={onClose}>Fermer</button>
+                <h2>{preview.type === "preview-folders" ? t("preview.folders") : t("preview.extensions")}</h2>
+                <Button variant="icon" onClick={onClose}>{t("common.close")}</Button>
             </div>
             <div className="preview-list">
                 {preview.items.map((item, index) => (

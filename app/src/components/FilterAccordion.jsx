@@ -1,4 +1,6 @@
-import { filterGroups, filterLabels } from "../lib/filters.js";
+import { useI18n } from "../i18n/I18nProvider.jsx";
+import { filterGroups, filterLabelKeys } from "../lib/filters.js";
+import { EmptyState } from "./ui/EmptyState.jsx";
 
 /**
  * Accordéon de filtres sans cases a cocher.
@@ -7,6 +9,8 @@ import { filterGroups, filterLabels } from "../lib/filters.js";
  * @returns {JSX.Element} Accordéon partage entre fichiers et dossiers.
  */
 export function FilterAccordion({ resources, counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }) {
+    const { t } = useI18n();
+
     return (
         <div className="filter-accordion">
             {filterGroups.map((group) => {
@@ -17,7 +21,7 @@ export function FilterAccordion({ resources, counts, openGroups, selectedKeys, o
                 return (
                     <section className={`filter-group ${isOpen ? "open" : ""}`} key={group.id}>
                         <button className="filter-group-header" type="button" onClick={() => onToggleGroup(group.id)}>
-                            <span>{group.label}</span>
+                            <span>{t(group.labelKey)}</span>
                             <strong>{selectedCount}/{groupCount}</strong>
                         </button>
 
@@ -29,7 +33,7 @@ export function FilterAccordion({ resources, counts, openGroups, selectedKeys, o
                                     type="button"
                                     onClick={() => onToggleKey(key)}
                                 >
-                                    <span>{filterLabels.get(key) || key}</span>
+                                    <span>{t(filterLabelKeys.get(key) || key)}</span>
                                     <strong>{counts.get(key) || 0}</strong>
                                 </button>
                             ))}
@@ -37,7 +41,7 @@ export function FilterAccordion({ resources, counts, openGroups, selectedKeys, o
                     </section>
                 );
             })}
-            {resources.length === 0 ? <div className="empty-row">Aucune ressource a filtrer.</div> : null}
+            {resources.length === 0 ? <EmptyState message={t("resources.empty")} /> : null}
         </div>
     );
 }

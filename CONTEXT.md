@@ -19,6 +19,7 @@ L'idee produit evolue vers une app Windows commerciale/utilitaire :
 - tableau de bord ;
 - extensions ;
 - dossiers surveilles ;
+- packs d'icones ;
 - maintenance/cache Explorer ;
 - journal ;
 - rollback/restauration ;
@@ -71,6 +72,10 @@ Fichiers :
 - `app/src/main.jsx`
 - `app/src/App.jsx`
 - `app/src/components/`
+- `app/src/components/ui/`
+- `app/src/pages/`
+- `app/src/i18n/`
+- `app/src/features/icon-packages/`
 - `app/src/lib/`
 - `app/src/styles.css`
 - `app/vite.config.js`
@@ -99,15 +104,39 @@ Le serveur Node :
 
 Le front est maintenant une app React/Vite. `npm --prefix app run build` compile l'interface ; `npm --prefix app start` build puis lance `app/server.mjs`.
 
+Architecture front actuelle :
+
+- `App.jsx` orchestre seulement l'etat, les actions et le routage local ;
+- les vues sont dans `app/src/pages/` ;
+- les composants reutilisables sont dans `app/src/components/` et `app/src/components/ui/` ;
+- `ResourceWorkbench` et `ResourceTable` restent communs aux fichiers et dossiers ;
+- `I18nProvider` gere les langues et le fallback ;
+- `features/icon-packages/` prepare le chargement de packages d'icones en mode apercu client.
+
 ## Etat UI actuel
 
-Design sombre type utilitaire Windows / PowerToys / GitHub Desktop.
+Design utilitaire Windows / PowerToys / GitHub Desktop.
+
+Theme :
+
+- utilise `prefers-color-scheme` pour clair/sombre ;
+- utilise `AccentColor`/`AccentColorText` si disponibles ;
+- garde un fallback bleu IconBridge.
+
+Langues :
+
+- francais ;
+- anglais ;
+- espagnol ;
+- allemand ;
+- italien et portugais partiels avec fallback francais.
 
 Sidebar :
 
 - Accueil
 - Extensions
 - Dossiers
+- Packs d'icones
 - Maintenance
 - Journal
 - Parametres
@@ -148,6 +177,15 @@ Actions UI :
 - restaurer la derniere sauvegarde rollback ;
 - exporter la selection.
 
+Packs d'icones :
+
+- page dediee `Packs d'icones` ;
+- charge un mapping JSON cote client ;
+- charge une selection d'icones cote client ;
+- detecte icones seules, mapping seul ou icones + mapping ;
+- affiche les compteurs `fileExtensions`, `fileNames`, `folderNames` ;
+- ne copie rien dans `icons/` et n'applique rien au registre.
+
 ## Tests deja faits
 
 - `.tsx`, `.jsx`, `.css`, `.scss`, `.py`, `.vue`, `.json` OK visuellement dans Explorer.
@@ -158,6 +196,7 @@ Actions UI :
   - `/` repond `200` ;
   - `/api/state` repond `200` ;
   - compteurs OK : `54 extensions`, `52 dossiers`.
+- Build React/Vite teste avec `npm --prefix app run build`.
 
 ## Derniers commits connus
 

@@ -5,96 +5,96 @@
 export const filterGroups = [
     {
         id: "development",
-        label: "Developpement",
+        labelKey: "filters.development",
         keys: ["development:languages", "development:web", "development:frameworks", "development:scripts", "development:config", "development:tests", "development:packages", "development:markup"]
     },
     {
         id: "office",
-        label: "Bureautique",
+        labelKey: "filters.office",
         keys: ["office:documents", "office:spreadsheets", "office:presentations", "office:pdf", "office:notes", "office:archives"]
     },
     {
         id: "artistic",
-        label: "Artistique",
+        labelKey: "filters.artistic",
         keys: ["artistic:images", "artistic:design", "artistic:threeD", "artistic:audio", "artistic:video", "artistic:fonts"]
     },
     {
         id: "folders",
-        label: "Dossiers",
+        labelKey: "filters.folders",
         keys: ["folders:project", "folders:source", "folders:assets", "folders:tests", "folders:build", "folders:config", "folders:infra", "folders:docs"]
     },
     {
         id: "data",
-        label: "Data",
+        labelKey: "filters.data",
         keys: ["data:databases", "data:queries", "data:tabular", "data:analytics", "data:logs"]
     },
     {
         id: "devops",
-        label: "DevOps",
+        labelKey: "filters.devops",
         keys: ["devops:docker", "devops:kubernetes", "devops:cicd", "devops:cloud", "devops:terraform", "devops:servers"]
     },
     {
         id: "ai",
-        label: "IA",
+        labelKey: "filters.ai",
         keys: ["ai:notebooks", "ai:models", "ai:datasets", "ai:prompts", "ai:embeddings"]
     },
     {
         id: "risk",
-        label: "A risque",
+        labelKey: "filters.risk",
         keys: ["risk:executables", "risk:system", "risk:registry", "risk:installers", "risk:sensitiveScripts"]
     }
 ];
 
-export const filterLabels = new Map([
-    ["development:languages", "Langages"],
-    ["development:web", "Web"],
-    ["development:frameworks", "Frameworks"],
-    ["development:scripts", "Scripts"],
-    ["development:config", "Config"],
-    ["development:tests", "Tests"],
-    ["development:packages", "Packages"],
-    ["development:markup", "Markup"],
-    ["office:documents", "Documents"],
-    ["office:spreadsheets", "Tableurs"],
-    ["office:presentations", "Presentations"],
-    ["office:pdf", "PDF"],
-    ["office:notes", "Notes"],
-    ["office:archives", "Archives"],
-    ["artistic:images", "Images"],
-    ["artistic:design", "Design"],
-    ["artistic:threeD", "3D"],
-    ["artistic:audio", "Audio"],
-    ["artistic:video", "Video"],
-    ["artistic:fonts", "Fonts"],
-    ["folders:project", "Projet"],
-    ["folders:source", "Source"],
-    ["folders:assets", "Assets"],
-    ["folders:tests", "Tests"],
-    ["folders:build", "Build"],
-    ["folders:config", "Config"],
-    ["folders:infra", "Infra"],
-    ["folders:docs", "Docs"],
-    ["data:databases", "Bases"],
-    ["data:queries", "Requetes"],
-    ["data:tabular", "Tabulaire"],
-    ["data:analytics", "Analytique"],
-    ["data:logs", "Logs"],
-    ["devops:docker", "Docker"],
-    ["devops:kubernetes", "Kubernetes"],
-    ["devops:cicd", "CI/CD"],
-    ["devops:cloud", "Cloud"],
-    ["devops:terraform", "Terraform"],
-    ["devops:servers", "Serveurs"],
-    ["ai:notebooks", "Notebooks"],
-    ["ai:models", "Modeles"],
-    ["ai:datasets", "Datasets"],
-    ["ai:prompts", "Prompts"],
-    ["ai:embeddings", "Embeddings"],
-    ["risk:executables", "Executables"],
-    ["risk:system", "Systeme"],
-    ["risk:registry", "Registre"],
-    ["risk:installers", "Installateurs"],
-    ["risk:sensitiveScripts", "Scripts sensibles"]
+export const filterLabelKeys = new Map([
+    ["development:languages", "filters.languages"],
+    ["development:web", "filters.web"],
+    ["development:frameworks", "filters.frameworks"],
+    ["development:scripts", "filters.scripts"],
+    ["development:config", "filters.config"],
+    ["development:tests", "filters.tests"],
+    ["development:packages", "filters.packages"],
+    ["development:markup", "filters.markup"],
+    ["office:documents", "filters.documents"],
+    ["office:spreadsheets", "filters.spreadsheets"],
+    ["office:presentations", "filters.presentations"],
+    ["office:pdf", "filters.pdf"],
+    ["office:notes", "filters.notes"],
+    ["office:archives", "filters.archives"],
+    ["artistic:images", "filters.images"],
+    ["artistic:design", "filters.design"],
+    ["artistic:threeD", "filters.threeD"],
+    ["artistic:audio", "filters.audio"],
+    ["artistic:video", "filters.video"],
+    ["artistic:fonts", "filters.fonts"],
+    ["folders:project", "filters.project"],
+    ["folders:source", "filters.source"],
+    ["folders:assets", "filters.assets"],
+    ["folders:tests", "filters.tests"],
+    ["folders:build", "filters.build"],
+    ["folders:config", "filters.config"],
+    ["folders:infra", "filters.infra"],
+    ["folders:docs", "filters.docs"],
+    ["data:databases", "filters.databases"],
+    ["data:queries", "filters.queries"],
+    ["data:tabular", "filters.tabular"],
+    ["data:analytics", "filters.analytics"],
+    ["data:logs", "filters.logs"],
+    ["devops:docker", "filters.docker"],
+    ["devops:kubernetes", "filters.kubernetes"],
+    ["devops:cicd", "filters.cicd"],
+    ["devops:cloud", "filters.cloud"],
+    ["devops:terraform", "filters.terraform"],
+    ["devops:servers", "filters.servers"],
+    ["ai:notebooks", "filters.notebooks"],
+    ["ai:models", "filters.models"],
+    ["ai:datasets", "filters.datasets"],
+    ["ai:prompts", "filters.prompts"],
+    ["ai:embeddings", "filters.embeddings"],
+    ["risk:executables", "filters.executables"],
+    ["risk:system", "filters.system"],
+    ["risk:registry", "filters.registry"],
+    ["risk:installers", "filters.installers"],
+    ["risk:sensitiveScripts", "filters.sensitiveScripts"]
 ]);
 
 const extensionMap = new Map([
@@ -157,7 +157,7 @@ const folderMap = new Map([
  * @param {object} data Etat serveur.
  * @returns {{files:object[], folders:object[]}} Ressources normalisees.
  */
-export function buildResources(data) {
+export function buildResources(data, t = (key) => key) {
     return {
         files: (data.extensions || []).map((item) => ({
             id: item.extension,
@@ -165,9 +165,9 @@ export function buildResources(data) {
             name: item.extension,
             label: item.label,
             iconUrl: item.iconUrl,
-            status: item.status,
+            status: item.statusKind === "warning" ? t("common.warning") : t("common.ok"),
             statusKind: item.statusKind,
-            detail: item.detail,
+            detail: item.statusKind === "warning" ? item.detail : t("resources.dedicatedAssociation"),
             technicalId: item.progId,
             searchText: `${item.extension} ${item.label} ${item.progId}`.toLowerCase()
         })),
@@ -175,11 +175,11 @@ export function buildResources(data) {
             id: item.name,
             kind: "folder",
             name: item.name,
-            label: "Nom de dossier reconnu",
+            label: t("resources.folderKnown"),
             iconUrl: item.iconUrl,
-            status: "OK",
+            status: t("common.ok"),
             statusKind: "ok",
-            detail: "desktop.ini dedie",
+            detail: t("resources.dedicatedDesktopIni"),
             technicalId: item.name,
             searchText: item.name.toLowerCase()
         }))

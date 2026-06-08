@@ -1,16 +1,19 @@
 import { Icon } from "../lib/icons.jsx";
+import { useI18n } from "../i18n/I18nProvider.jsx";
+import { LanguageSelect } from "./ui/LanguageSelect.jsx";
 
 const navigation = [
-    { id: "home", label: "Accueil", icon: "home" },
-    { id: "extensions", label: "Extensions", icon: "code" },
-    { id: "folders", label: "Dossiers", icon: "folder" },
-    { id: "maintenance", label: "Maintenance", icon: "wrench" },
-    { id: "journal", label: "Journal", icon: "file" }
+    { id: "home", labelKey: "nav.home", icon: "home" },
+    { id: "extensions", labelKey: "nav.extensions", icon: "code" },
+    { id: "folders", labelKey: "nav.folders", icon: "folder" },
+    { id: "iconPackages", labelKey: "nav.iconPackages", icon: "download" },
+    { id: "maintenance", labelKey: "nav.maintenance", icon: "wrench" },
+    { id: "journal", labelKey: "nav.journal", icon: "file" }
 ];
 
 const footerNavigation = [
-    { id: "settings", label: "Parametres", icon: "settings" },
-    { id: "about", label: "A propos", icon: "info" }
+    { id: "settings", labelKey: "nav.settings", icon: "settings" },
+    { id: "about", labelKey: "nav.about", icon: "info" }
 ];
 
 /**
@@ -19,6 +22,8 @@ const footerNavigation = [
  * @returns {JSX.Element} Layout applicatif.
  */
 export function Layout({ activeView, setActiveView, children }) {
+    const { t } = useI18n();
+
     return (
         <div className="app-shell">
             <aside className="sidebar" aria-label="Navigation principale">
@@ -31,19 +36,20 @@ export function Layout({ activeView, setActiveView, children }) {
                     {navigation.map((item) => (
                         <button className={`nav-item ${activeView === item.id ? "active" : ""}`} key={item.id} type="button" onClick={() => setActiveView(item.id)}>
                             <Icon name={item.icon} />
-                            {item.label}
+                            {t(item.labelKey)}
                         </button>
                     ))}
                 </nav>
 
                 <div className="sidebar-footer">
+                    <LanguageSelect />
                     {footerNavigation.map((item) => (
                         <button className={`nav-item ${activeView === item.id ? "active" : ""}`} key={item.id} type="button" onClick={() => setActiveView(item.id)}>
                             <Icon name={item.icon} />
-                            {item.label}
+                            {t(item.labelKey)}
                         </button>
                     ))}
-                    <span className="version">v0.1.0</span>
+                    <span className="version">{t("common.version")}</span>
                 </div>
             </aside>
 

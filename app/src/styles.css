@@ -1,4 +1,8 @@
 :root {
+    --accent: #2f9bff;
+    --accent-text: #ffffff;
+    --accent-soft: rgba(47, 155, 255, 0.18);
+    --accent-border: rgba(47, 155, 255, 0.42);
     --bg: #080d10;
     --panel: #11181d;
     --panel-soft: #151d23;
@@ -8,16 +12,63 @@
     --text: #eef5f9;
     --muted: #aeb8c2;
     --subtle: #798690;
-    --blue: #2f9bff;
-    --blue-soft: rgba(47, 155, 255, 0.18);
+    --blue: var(--accent);
+    --blue-soft: var(--accent-soft);
     --green: #49c66a;
     --green-soft: rgba(73, 198, 106, 0.18);
     --yellow: #f1c84c;
     --yellow-soft: rgba(241, 200, 76, 0.16);
     --violet: #b162e5;
     --radius: 8px;
-    color-scheme: dark;
+    color-scheme: light dark;
     font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/*
+ * Windows expose parfois la couleur d'accent via les couleurs systeme CSS.
+ * Quand ce n'est pas disponible, les variables gardent le bleu IconBridge.
+ */
+@supports (color: AccentColor) {
+    :root {
+        --accent: AccentColor;
+        --accent-text: AccentColorText;
+        --accent-soft: color-mix(in srgb, AccentColor 18%, transparent);
+        --accent-border: color-mix(in srgb, AccentColor 42%, transparent);
+    }
+}
+
+/*
+ * Le theme clair s'active automatiquement si l'utilisateur l'a choisi dans l'OS.
+ * Les composants gardent les memes variables, ce qui evite une double feuille CSS.
+ */
+@media (prefers-color-scheme: light) {
+    :root {
+        --bg: #eef3f6;
+        --panel: #ffffff;
+        --panel-soft: #f7fafc;
+        --panel-strong: #edf3f7;
+        --line: rgba(23, 37, 48, 0.12);
+        --line-strong: rgba(23, 37, 48, 0.2);
+        --text: #101820;
+        --muted: #53616d;
+        --subtle: #6f7b86;
+        --green-soft: rgba(27, 128, 58, 0.14);
+        --yellow-soft: rgba(149, 111, 0, 0.13);
+    }
+
+    body {
+        background: radial-gradient(circle at 38% 8%, rgba(47, 155, 255, 0.14), transparent 28%), var(--bg);
+    }
+
+    .sidebar {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(237, 243, 247, 0.98));
+    }
+
+    .brand-mark,
+    .brand-mark::before,
+    .brand-mark::after {
+        border-color: var(--accent);
+    }
 }
 
 * {
@@ -31,6 +82,7 @@ body {
     overflow: hidden;
     background: radial-gradient(circle at 38% 8%, rgba(50, 92, 116, 0.18), transparent 28%), var(--bg);
     color: var(--text);
+    accent-color: var(--accent);
 }
 
 button,
@@ -122,8 +174,8 @@ button {
 
 .nav-item:hover,
 .nav-item.active {
-    border-color: rgba(47, 155, 255, 0.42);
-    background: linear-gradient(90deg, rgba(47, 155, 255, 0.32), rgba(47, 155, 255, 0.1));
+    border-color: var(--accent-border);
+    background: linear-gradient(90deg, var(--accent-soft), rgba(255, 255, 255, 0.04));
 }
 
 .version {
@@ -131,6 +183,23 @@ button {
     margin: 24px 8px 0;
     color: var(--subtle);
     font-size: 14px;
+}
+
+.language-select {
+    display: grid;
+    gap: 6px;
+    padding: 0 8px 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.language-select select {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-strong);
+    color: var(--text);
 }
 
 .workspace {
@@ -226,7 +295,7 @@ button {
 .maintenance-card {
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: linear-gradient(180deg, rgba(21, 30, 37, 0.9), rgba(13, 19, 24, 0.92));
+    background: linear-gradient(180deg, var(--panel-soft), var(--panel));
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
 }
 
@@ -517,9 +586,9 @@ button {
 }
 
 .primary-button {
-    border-color: rgba(47, 155, 255, 0.55);
-    background: linear-gradient(180deg, #258dff, #176dd4);
-    color: white;
+    border-color: var(--accent-border);
+    background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 76%, black));
+    color: var(--accent-text);
     font-weight: 600;
 }
 
@@ -590,8 +659,8 @@ button {
 
 .subfilter-option:hover,
 .subfilter-option.active {
-    border-color: rgba(47, 155, 255, 0.36);
-    background: rgba(47, 155, 255, 0.12);
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
     color: var(--text);
 }
 
@@ -622,7 +691,7 @@ button {
     padding: 8px;
     border: 1px solid var(--line);
     border-radius: 6px;
-    background: #0c1318;
+    background: var(--panel);
     color: var(--text);
     resize: vertical;
 }
@@ -669,7 +738,7 @@ button {
 .check-cell input {
     width: 18px;
     height: 18px;
-    accent-color: var(--blue);
+    accent-color: var(--accent);
 }
 
 .empty-row {
@@ -699,7 +768,7 @@ button {
     padding: 12px;
     border: 1px solid var(--line);
     border-radius: 6px;
-    background: #0c1318;
+    background: var(--panel);
     color: var(--text);
     resize: none;
 }
@@ -731,6 +800,74 @@ button {
 
 .about-panel {
     padding: 18px;
+}
+
+.package-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(320px, 1fr));
+    gap: 14px;
+    min-height: 0;
+}
+
+.package-summary {
+    grid-column: 1 / -1;
+}
+
+.package-card-body {
+    display: grid;
+    gap: 14px;
+    padding: 14px 16px 16px;
+}
+
+.package-card-body p,
+.package-note {
+    margin: 0;
+    color: var(--muted);
+}
+
+.file-loader {
+    display: inline-flex;
+    width: fit-content;
+}
+
+.file-loader input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.file-loader .secondary-button {
+    min-width: 190px;
+}
+
+.pseudo-button {
+    cursor: pointer;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: minmax(170px, 0.4fr) 1fr;
+    gap: 0;
+    padding: 0 16px;
+}
+
+.summary-grid span,
+.summary-grid strong {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    border-top: 1px solid var(--line);
+}
+
+.summary-grid span {
+    color: var(--muted);
+}
+
+.package-note {
+    padding: 14px 16px 16px;
+    border-top: 1px solid var(--line);
 }
 
 .icon {
@@ -771,7 +908,7 @@ button {
     padding: 14px 16px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
-    background: #101820;
+    background: var(--panel);
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
     color: var(--text);
     white-space: pre-wrap;
@@ -789,7 +926,7 @@ button {
     padding: 16px;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius);
-    background: #101820;
+    background: var(--panel);
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
@@ -860,6 +997,7 @@ button:disabled {
 
     .split-layout,
     .settings-layout,
+    .package-layout,
     .maintenance-grid {
         grid-template-columns: 1fr;
     }

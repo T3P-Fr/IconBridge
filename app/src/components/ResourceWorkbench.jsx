@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import { useI18n } from "../i18n/I18nProvider.jsx";
 import { countFilters, filterResources } from "../lib/filters.js";
-import { Icon } from "../lib/icons.jsx";
 import { ActionButton } from "./ActionButton.jsx";
 import { FilterAccordion } from "./FilterAccordion.jsx";
 import { ResourceTable } from "./ResourceTable.jsx";
+import { Button } from "./ui/Button.jsx";
 
 /**
  * Atelier partage par les fichiers et les dossiers.
@@ -12,6 +13,7 @@ import { ResourceTable } from "./ResourceTable.jsx";
  * @returns {JSX.Element} Panneau complet de gestion des ressources.
  */
 export function ResourceWorkbench({ title, resources, selectedIds, setSelectedIds, onRunAction, mode, compact = false }) {
+    const { t } = useI18n();
     const [query, setQuery] = useState("");
     const [openGroups, setOpenGroups] = useState(new Set(mode === "folders" ? ["folders"] : ["development"]));
     const [selectedFilterKeys, setSelectedFilterKeys] = useState(new Set(mode === "folders"
@@ -98,6 +100,7 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
     const selectedCount = resources.filter((resource) => selectedIds.has(resource.id)).length;
     const applyAction = mode === "folders" ? "scan-folders" : "apply-icons";
     const previewAction = mode === "folders" ? "preview-folders" : "preview-icons";
+    const searchPlaceholder = mode === "folders" ? t("resources.searchFolder") : t("resources.searchExtension");
 
     return (
         <section className={`right-panel ${compact ? "" : "wide-panel"}`}>
@@ -106,27 +109,20 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
             </div>
 
             <div className="toolbar">
-                <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={mode === "folders" ? "Rechercher un dossier..." : "Rechercher une extension..."} />
-                <button className="icon-button" type="button" title="Activer le champ avance" onClick={() => setUseAdvanced((value) => !value)}>
-                    <Icon name="filter" />
-                </button>
-                <button className="icon-button" type="button" title="Tout afficher" onClick={() => {
+                <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={searchPlaceholder} />
+                <Button variant="icon" icon="filter" title={t("resources.toggleAdvanced")} onClick={() => setUseAdvanced((value) => !value)} />
+                <Button variant="icon" icon="more" title={t("resources.showAll")} onClick={() => {
                     setUseAdvanced(false);
                     setAdvancedText("");
                     setSelectedFilterKeys(new Set());
-                }}>
-                    <Icon name="more" />
-                </button>
+                }} />
             </div>
 
             <div className="selection-bar">
-                <span>{selectedCount} selectionnee{selectedCount > 1 ? "s" : ""} sur {resources.length}</span>
-                <ActionButton action={previewAction} icon="eye" title="Apercu" variant="secondary-button" onRun={onRunAction} selectedOnly={mode === "files"} />
-                <ActionButton action={applyAction} icon="check" title={mode === "folders" ? "Appliquer les dossiers" : "Appliquer la selection"} variant="primary-button" onRun={onRunAction} selectedOnly={mode === "files"} />
-                <button className="secondary-button" type="button" onClick={exportSelection}>
-                    <Icon name="download" />
-                    Exporter
-                </button>
+                <span>{t("resources.selectedCount", { selected: selectedCount, total: resources.length })}</span>
+                <ActionButton action={previewAction} icon="eye" title={t("common.preview")} variant="secondary-button" onRun={onRunAction} selectedOnly={mode === "files"} />
+                <ActionButton action={applyAction} icon="check" title={mode === "folders" ? t("resources.applyFolders") : t("resources.applySelection")} variant="primary-button" onRun={onRunAction} selectedOnly={mode === "files"} />
+                <Button variant="secondary" icon="download" onClick={exportSelection}>{t("common.export")}</Button>
             </div>
 
             <FilterAccordion
@@ -139,11 +135,11 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
             />
 
             <details className="advanced-filter" open={useAdvanced}>
-                <summary>Filtre avance par antislash</summary>
+                <summary>{t("resources.advancedSummary")}</summary>
                 <textarea value={advancedText} onChange={(event) => {
                     setAdvancedText(event.target.value);
                     setUseAdvanced(true);
-                }} placeholder={mode === "folders" ? "src \\ components \\ config" : ".tsx \\ .go \\ .svelte"} />
+                }} placeholder={mode === "folders" ? t("resources.advancedFolderPlaceholder") : t("resources.advancedFilePlaceholder")} />
             </details>
 
             <ResourceTable resources={visibleResources} selectedIds={selectedIds} onToggle={toggleResource} onToggleAll={toggleAll} />

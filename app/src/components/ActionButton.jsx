@@ -1,4 +1,4 @@
-import { Icon } from "../lib/icons.jsx";
+import { Button } from "./ui/Button.jsx";
 
 /**
  * Bouton d'action uniforme pour toutes les pages.
@@ -7,17 +7,16 @@ import { Icon } from "../lib/icons.jsx";
  */
 export function ActionButton({ action, icon, title, detail = "", variant = "inline-action", onRun, selectedOnly = false, disabled = false }) {
     return (
-        <button
-            className={variant}
-            type="button"
+        <Button
+            variant={variant}
+            icon={icon}
             disabled={disabled}
             onClick={(event) => onRun(action, { selectedOnly, button: event.currentTarget })}
         >
-            <Icon name={icon} />
             <span>
                 <strong>{title}</strong>
                 {detail ? <small>{detail}</small> : null}
             </span>
-        </button>
+        </Button>
     );
 }
