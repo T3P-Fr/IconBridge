@@ -18,6 +18,7 @@ const state = {
 
     // Filtres locaux : ils n'ont pas besoin de round-trip serveur.
     extensionQuery: "",
+    extensionCategory: "development",
     folderQuery: "",
 
     // Dernier apercu structure retourne par le serveur.
@@ -49,6 +50,25 @@ const iconPaths = {
     save: "M5 3h12l2 2v16H5z M8 3v6h8 M8 21v-7h8",
     shield: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"
 };
+
+/*
+ * Categories de filtrage visibles dans le panneau Extensions.
+ * Certaines categories sont vides aujourd'hui parce que le mapping actif a ete
+ * volontairement reduit au perimetre programmation ; elles preparent le retour
+ * controle de familles Bureautique/Artistique sans remettre ces extensions en vrac.
+ */
+const extensionCategories = [
+    { id: "all", label: "Tous" },
+    { id: "development", label: "Développement" },
+    { id: "office", label: "Bureautique" },
+    { id: "artistic", label: "Artistique" },
+    { id: "folders", label: "Dossiers" },
+    { id: "conflicts", label: "Conflits" },
+    { id: "selected", label: "Sélection" }
+];
+
+const officeExtensions = new Set([".csv", ".doc", ".docx", ".dot", ".dotx", ".ods", ".odt", ".pdf", ".potx", ".pps", ".ppt", ".pptx", ".rtf", ".xls", ".xlsx"]);
+const artisticExtensions = new Set([".ai", ".ase", ".aseprite", ".blend", ".fig", ".gif", ".ico", ".jpeg", ".jpg", ".kra", ".png", ".psb", ".psd", ".sketch", ".svg", ".tga", ".webp", ".xcf"]);
 
 /**
  * Point d'entree de l'interface.
@@ -530,6 +550,9 @@ function renderActivityRows(items) {
  */
 function renderExtensionWorkbench(mode) {
     const extensions = getFilteredExtensions();
+    const isFolderCategory = state.extensionCategory === "folders";
+    const folderItems = getFilteredFoldersForQuery(state.extensionQuery);
+    const categoryLabel = extensionCategories.find((category) => category.id === state.extensionCategory)?.label || "Tous";
 
     return `
         <section class="right-panel ${mode === "wide" ? "wide-panel" : ""}">
@@ -541,24 +564,95 @@ function renderExtensionWorkbench(mode) {
                 <button class="icon-button" title="Filtrer" type="button"><span data-icon="filter"></span></button>
                 <button class="icon-button" title="Options" type="button"><span data-icon="more"></span></button>
             </div>
+            <div class="category-strip">
+                ${extensionCategories.map(renderCategoryButton).join("")}
+            </div>
             <div class="right-footer">
-                <span id="selectionCount">${state.selectedExtensions.size} selectionnee${state.selectedExtensions.size > 1 ? "s" : ""} sur ${state.data.extensions.length}</span>
-                <button class="secondary-button" data-action="preview-icons" data-selected-only="true" type="button"><span data-icon="scan"></span>Apercu</button>
-                <button class="primary-button" data-action="apply-icons" data-selected-only="true" type="button"><span data-icon="check"></span>Appliquer</button>
+                <span id="selectionCount">${isFolderCategory ? `${folderItems.length} dossier${folderItems.length > 1 ? "s" : ""} - ${categoryLabel}` : `${state.selectedExtensions.size} selectionnee${state.selectedExtensions.size > 1 ? "s" : ""} sur ${state.data.extensions.length}`}</span>
+                <button class="secondary-button" data-action="${isFolderCategory ? "preview-folders" : "preview-icons"}" ${isFolderCategory ? "" : "data-selected-only=\"true\""} type="button"><span data-icon="scan"></span>Apercu</button>
+                <button class="primary-button" data-action="${isFolderCategory ? "scan-folders" : "apply-icons"}" ${isFolderCategory ? "" : "data-selected-only=\"true\""} type="button"><span data-icon="check"></span>${isFolderCategory ? "Scanner" : "Appliquer"}</button>
                 <button class="secondary-button" id="exportButton" type="button"><span data-icon="download"></span>Exporter</button>
             </div>
             <div class="extensions-table">
-                <div class="extension-row header">
-                    <span class="check-cell"><input id="toggleAll" type="checkbox" ${extensions.every((item) => state.selectedExtensions.has(item.extension)) ? "checked" : ""} /></span>
-                    <span>Extension</span>
-                    <span>Icone</span>
-                    <span>ProgID</span>
-                    <span>Statut</span>
-                </div>
-                ${extensions.map(renderExtensionRow).join("")}
+                ${isFolderCategory ? renderFolderCategoryTable(folderItems) : renderExtensionCategoryTable(extensions)}
             </div>
         </section>
     `;
+}
+
+/**
+ * Rend un bouton de categorie avec son compteur.
+ * @param {{id:string,label:string}} category Categorie affichable.
+ * @returns {string} HTML du bouton.
+ */
+function renderCategoryButton(category) {
+    return `
+        <button class="category-pill ${state.extensionCategory === category.id ? "active" : ""}" data-extension-category="${category.id}" type="button">
+            <span>${escapeHtml(category.label)}</span>
+            <strong>${getCategoryCount(category.id)}</strong>
+        </button>
+    `;
+}
+
+/**
+ * Rend la table standard des extensions.
+ * @param {object[]} extensions Extensions visibles.
+ * @returns {string} HTML de la table.
+ */
+function renderExtensionCategoryTable(extensions) {
+    if (extensions.length === 0) {
+        return renderEmptyRow("Aucune extension dans cette categorie pour le mapping actif.");
+    }
+
+    return `
+        <div class="extension-row header">
+            <span class="check-cell"><input id="toggleAll" type="checkbox" ${extensions.every((item) => state.selectedExtensions.has(item.extension)) ? "checked" : ""} /></span>
+            <span>Extension</span>
+            <span>Icone</span>
+            <span>ProgID</span>
+            <span>Statut</span>
+        </div>
+        ${extensions.map(renderExtensionRow).join("")}
+    `;
+}
+
+/**
+ * Rend le mode Dossiers dans le panneau de filtrage.
+ * @param {Array<{name:string,iconUrl:string}>} folders Dossiers visibles.
+ * @returns {string} HTML de la table.
+ */
+function renderFolderCategoryTable(folders) {
+    if (folders.length === 0) {
+        return renderEmptyRow("Aucun dossier ne correspond a la recherche.");
+    }
+
+    return `
+        <div class="extension-row folder-row header">
+            <span></span>
+            <span>Dossier</span>
+            <span>Icone</span>
+            <span>Categorie</span>
+            <span>Statut</span>
+        </div>
+        ${folders.map((folder) => `
+            <div class="extension-row folder-row">
+                <span></span>
+                <span class="extension-name"><strong>${escapeHtml(folder.name)}</strong><span>Nom de dossier reconnu</span></span>
+                <span><img class="icon-preview" src="${folder.iconUrl}" alt="" /></span>
+                <span>Dossier</span>
+                <span class="state-badge ok"><span class="status-dot ok"></span>OK<br /><span class="status-detail">desktop.ini</span></span>
+            </div>
+        `).join("")}
+    `;
+}
+
+/**
+ * Rend une ligne vide propre pour les categories sans donnees.
+ * @param {string} message Message utilisateur.
+ * @returns {string} HTML de l'etat vide.
+ */
+function renderEmptyRow(message) {
+    return `<div class="empty-row"><span data-icon="filter"></span><strong>${escapeHtml(message)}</strong></div>`;
 }
 
 /**
@@ -684,10 +778,88 @@ function renderPathItem(label, value) {
 function getFilteredExtensions() {
     const query = state.extensionQuery.trim().toLowerCase();
     return state.data.extensions.filter((item) => {
-        return item.extension.toLowerCase().includes(query)
+        return matchesExtensionCategory(item)
+            && (item.extension.toLowerCase().includes(query)
             || item.label.toLowerCase().includes(query)
-            || item.progId.toLowerCase().includes(query);
+            || item.progId.toLowerCase().includes(query));
     });
+}
+
+/**
+ * Indique si une extension appartient a la categorie active.
+ * @param {object} item Extension enrichie par le serveur.
+ * @returns {boolean} Vrai si l'extension doit etre visible.
+ */
+function matchesExtensionCategory(item) {
+    if (state.extensionCategory === "all") {
+        return true;
+    }
+
+    if (state.extensionCategory === "development") {
+        return getExtensionFamily(item.extension) === "development";
+    }
+
+    if (state.extensionCategory === "office") {
+        return getExtensionFamily(item.extension) === "office";
+    }
+
+    if (state.extensionCategory === "artistic") {
+        return getExtensionFamily(item.extension) === "artistic";
+    }
+
+    if (state.extensionCategory === "conflicts") {
+        return item.statusKind === "warning" || item.status !== "OK";
+    }
+
+    if (state.extensionCategory === "selected") {
+        return state.selectedExtensions.has(item.extension);
+    }
+
+    return state.extensionCategory !== "folders";
+}
+
+/**
+ * Classe une extension dans une famille metier.
+ * @param {string} extension Extension avec point.
+ * @returns {"development"|"office"|"artistic"} Famille reconnue.
+ */
+function getExtensionFamily(extension) {
+    const normalizedExtension = extension.toLowerCase();
+
+    if (officeExtensions.has(normalizedExtension)) {
+        return "office";
+    }
+
+    if (artisticExtensions.has(normalizedExtension)) {
+        return "artistic";
+    }
+
+    return "development";
+}
+
+/**
+ * Compte les elements disponibles pour une categorie.
+ * @param {string} categoryId Identifiant de categorie.
+ * @returns {number} Nombre affiche dans le bouton.
+ */
+function getCategoryCount(categoryId) {
+    if (categoryId === "folders") {
+        return state.data.folders.length;
+    }
+
+    if (categoryId === "all") {
+        return state.data.extensions.length;
+    }
+
+    if (categoryId === "conflicts") {
+        return state.data.extensions.filter((item) => item.statusKind === "warning" || item.status !== "OK").length;
+    }
+
+    if (categoryId === "selected") {
+        return state.selectedExtensions.size;
+    }
+
+    return state.data.extensions.filter((item) => getExtensionFamily(item.extension) === categoryId).length;
 }
 
 /**
@@ -695,7 +867,16 @@ function getFilteredExtensions() {
  * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
  */
 function getFilteredFolders() {
-    const query = state.folderQuery.trim().toLowerCase();
+    return getFilteredFoldersForQuery(state.folderQuery);
+}
+
+/**
+ * Filtre les dossiers avec une requete explicite.
+ * @param {string} rawQuery Recherche brute.
+ * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
+ */
+function getFilteredFoldersForQuery(rawQuery) {
+    const query = rawQuery.trim().toLowerCase();
     return state.data.folders.filter((folder) => folder.name.toLowerCase().includes(query));
 }
 
@@ -713,6 +894,13 @@ function bindExtensionControls() {
             restoreInputFocus("extensionSearch", cursorPosition);
         });
     }
+
+    document.querySelectorAll("[data-extension-category]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.extensionCategory = button.dataset.extensionCategory;
+            renderActiveView();
+        });
+    });
 
     document.querySelectorAll("[data-extension]").forEach((checkbox) => {
         checkbox.addEventListener("change", () => {
@@ -870,11 +1058,13 @@ async function saveRoots(button) {
  * @returns {void}
  */
 function exportSelection() {
-    const selected = state.data.extensions.filter((item) => state.selectedExtensions.has(item.extension));
+    const selected = state.extensionCategory === "folders"
+        ? getFilteredFoldersForQuery(state.extensionQuery)
+        : state.data.extensions.filter((item) => state.selectedExtensions.has(item.extension));
     const blob = new Blob([JSON.stringify(selected, null, 4)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = "iconbridge-selection.json";
+    link.download = state.extensionCategory === "folders" ? "iconbridge-dossiers.json" : "iconbridge-selection.json";
     link.click();
     URL.revokeObjectURL(link.href);
 }

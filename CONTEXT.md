@@ -118,6 +118,7 @@ Dashboard :
 Panneau extensions :
 
 - filtre en haut ;
+- filtres par categories : Tous, Developpement, Bureautique, Artistique, Dossiers, Conflits, Selection ;
 - bloc selection/actions sous le filtre ;
 - liste d'extensions scrollable ;
 - pas de scroll global dashboard ;
