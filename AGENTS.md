@@ -1,5 +1,9 @@
 # Projet : IconBridge
 
+## Contexte long
+
+Lire aussi `CONTEXT.md` pour reprendre l'etat produit, les choix techniques, l'interface locale et les prochaines etapes probables.
+
 ## Objectif
 
 IconBridge applique les icones de themes d'IDE, notamment VSCode Icons, dans Windows Explorer sans casser le comportement du double-clic.
