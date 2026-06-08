@@ -118,7 +118,10 @@ Dashboard :
 Panneau extensions :
 
 - filtre en haut ;
-- filtres par categories : Tous, Developpement, Bureautique, Artistique, Dossiers, Conflits, Selection ;
+- categories principales : Developpement, Bureautique, Artistique, Dossiers, Data, DevOps, IA, A risque ;
+- raccourcis : Tout dev, Conflits, Selection, Vider ;
+- filtres detailles en accordeon avec cases a cocher par sous-famille ;
+- mode avance avec liste pre-remplie editable, separee par antislash ;
 - bloc selection/actions sous le filtre ;
 - liste d'extensions scrollable ;
 - pas de scroll global dashboard ;

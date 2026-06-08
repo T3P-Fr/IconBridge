@@ -18,8 +18,20 @@ const state = {
 
     // Filtres locaux : ils n'ont pas besoin de round-trip serveur.
     extensionQuery: "",
-    extensionCategory: "development",
     folderQuery: "",
+    openFilterCategories: new Set(["development"]),
+    selectedFilterKeys: new Set([
+        "development:languages",
+        "development:web",
+        "development:frameworks",
+        "development:scripts",
+        "development:config",
+        "development:tests",
+        "development:packages",
+        "development:markup"
+    ]),
+    advancedFilterText: "",
+    useAdvancedFilter: false,
 
     // Dernier apercu structure retourne par le serveur.
     lastPreview: null
@@ -52,23 +64,164 @@ const iconPaths = {
 };
 
 /*
- * Categories de filtrage visibles dans le panneau Extensions.
- * Certaines categories sont vides aujourd'hui parce que le mapping actif a ete
- * volontairement reduit au perimetre programmation ; elles preparent le retour
- * controle de familles Bureautique/Artistique sans remettre ces extensions en vrac.
+ * Taxonomie de filtrage. Elle est volontairement plus large que le mapping actif :
+ * IconBridge peut ainsi afficher des familles vides aujourd'hui, puis les remplir
+ * lorsque le mapping complet sera reintegre.
  */
-const extensionCategories = [
-    { id: "all", label: "Tous" },
-    { id: "development", label: "Développement" },
-    { id: "office", label: "Bureautique" },
-    { id: "artistic", label: "Artistique" },
-    { id: "folders", label: "Dossiers" },
-    { id: "conflicts", label: "Conflits" },
-    { id: "selected", label: "Sélection" }
+const filterGroups = [
+    {
+        id: "development",
+        label: "Développement",
+        subfilters: [
+            { id: "languages", label: "Langages" },
+            { id: "web", label: "Web" },
+            { id: "frameworks", label: "Frameworks" },
+            { id: "scripts", label: "Scripts" },
+            { id: "config", label: "Config" },
+            { id: "tests", label: "Tests" },
+            { id: "packages", label: "Packages" },
+            { id: "markup", label: "Markup" }
+        ]
+    },
+    {
+        id: "office",
+        label: "Bureautique",
+        subfilters: [
+            { id: "documents", label: "Documents" },
+            { id: "spreadsheets", label: "Tableurs" },
+            { id: "presentations", label: "Présentations" },
+            { id: "pdf", label: "PDF" },
+            { id: "notes", label: "Notes" },
+            { id: "archives", label: "Archives" }
+        ]
+    },
+    {
+        id: "artistic",
+        label: "Artistique",
+        subfilters: [
+            { id: "images", label: "Images" },
+            { id: "design", label: "Design" },
+            { id: "threeD", label: "3D" },
+            { id: "audio", label: "Audio" },
+            { id: "video", label: "Vidéo" },
+            { id: "fonts", label: "Fonts" }
+        ]
+    },
+    {
+        id: "folders",
+        label: "Dossiers",
+        subfilters: [
+            { id: "project", label: "Projet" },
+            { id: "source", label: "Source" },
+            { id: "assets", label: "Assets" },
+            { id: "tests", label: "Tests" },
+            { id: "build", label: "Build" },
+            { id: "config", label: "Config" },
+            { id: "infra", label: "Infra" },
+            { id: "docs", label: "Docs" }
+        ]
+    },
+    {
+        id: "data",
+        label: "Data",
+        subfilters: [
+            { id: "databases", label: "Bases" },
+            { id: "queries", label: "Requêtes" },
+            { id: "tabular", label: "Tabulaire" },
+            { id: "analytics", label: "Analytique" },
+            { id: "logs", label: "Logs" }
+        ]
+    },
+    {
+        id: "devops",
+        label: "DevOps",
+        subfilters: [
+            { id: "docker", label: "Docker" },
+            { id: "kubernetes", label: "Kubernetes" },
+            { id: "cicd", label: "CI/CD" },
+            { id: "cloud", label: "Cloud" },
+            { id: "terraform", label: "Terraform" },
+            { id: "servers", label: "Serveurs" }
+        ]
+    },
+    {
+        id: "ai",
+        label: "IA",
+        subfilters: [
+            { id: "notebooks", label: "Notebooks" },
+            { id: "models", label: "Modèles" },
+            { id: "datasets", label: "Datasets" },
+            { id: "prompts", label: "Prompts" },
+            { id: "embeddings", label: "Embeddings" }
+        ]
+    },
+    {
+        id: "risk",
+        label: "À risque",
+        subfilters: [
+            { id: "executables", label: "Exécutables" },
+            { id: "system", label: "Système" },
+            { id: "registry", label: "Registre" },
+            { id: "installers", label: "Installateurs" },
+            { id: "sensitiveScripts", label: "Scripts sensibles" }
+        ]
+    }
 ];
 
-const officeExtensions = new Set([".csv", ".doc", ".docx", ".dot", ".dotx", ".ods", ".odt", ".pdf", ".potx", ".pps", ".ppt", ".pptx", ".rtf", ".xls", ".xlsx"]);
-const artisticExtensions = new Set([".ai", ".ase", ".aseprite", ".blend", ".fig", ".gif", ".ico", ".jpeg", ".jpg", ".kra", ".png", ".psb", ".psd", ".sketch", ".svg", ".tga", ".webp", ".xcf"]);
+const subfilterExtensionMap = new Map([
+    ["development:languages", [".c", ".cc", ".clj", ".cljs", ".coffee", ".cpp", ".cs", ".dart", ".fs", ".fsx", ".go", ".h", ".hpp", ".java", ".jl", ".kt", ".kts", ".lua", ".php", ".py", ".r", ".rb", ".rs", ".swift", ".zig"]],
+    ["development:web", [".astro", ".css", ".html", ".less", ".sass", ".scss", ".svelte", ".vue"]],
+    ["development:frameworks", [".jsx", ".tsx"]],
+    ["development:scripts", [".bash", ".bat", ".ps1", ".sh"]],
+    ["development:config", [".cmake", ".json", ".jsonc", ".toml", ".yaml", ".yml"]],
+    ["development:tests", []],
+    ["development:packages", [".cjs", ".mjs"]],
+    ["development:markup", [".graphql", ".gql", ".md", ".mdx", ".xml"]],
+    ["office:documents", [".doc", ".docx", ".odt", ".rtf", ".txt"]],
+    ["office:spreadsheets", [".csv", ".ods", ".xls", ".xlsx"]],
+    ["office:presentations", [".odp", ".ppt", ".pptx"]],
+    ["office:pdf", [".pdf"]],
+    ["office:notes", [".one", ".xmind"]],
+    ["office:archives", [".7z", ".rar", ".zip"]],
+    ["artistic:images", [".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".tiff", ".webp"]],
+    ["artistic:design", [".afdesign", ".afphoto", ".ai", ".fig", ".psb", ".psd", ".sketch", ".xd"]],
+    ["artistic:threeD", [".blend", ".fbx", ".glb", ".gltf", ".obj"]],
+    ["artistic:audio", [".flac", ".mp3", ".ogg", ".wav"]],
+    ["artistic:video", [".avi", ".mov", ".mp4", ".webm"]],
+    ["artistic:fonts", [".otf", ".ttf", ".woff", ".woff2"]],
+    ["data:databases", [".db", ".sqlite", ".sqlite3"]],
+    ["data:queries", [".sql"]],
+    ["data:tabular", [".csv", ".tsv"]],
+    ["data:analytics", [".avro", ".jsonl", ".ndjson", ".parquet"]],
+    ["data:logs", [".log"]],
+    ["devops:docker", [".dockerignore"]],
+    ["devops:kubernetes", [".yaml", ".yml"]],
+    ["devops:cicd", [".yaml", ".yml"]],
+    ["devops:cloud", [".yaml", ".yml"]],
+    ["devops:terraform", [".hcl", ".tf", ".tfvars"]],
+    ["devops:servers", [".conf", ".service"]],
+    ["ai:notebooks", [".ipynb"]],
+    ["ai:models", [".gguf", ".onnx", ".pt", ".safetensors"]],
+    ["ai:datasets", [".csv", ".jsonl", ".parquet"]],
+    ["ai:prompts", [".prompt", ".prompty"]],
+    ["ai:embeddings", [".npy", ".vec"]],
+    ["risk:executables", [".com", ".exe"]],
+    ["risk:system", [".dll", ".sys"]],
+    ["risk:registry", [".reg"]],
+    ["risk:installers", [".msi", ".msix"]],
+    ["risk:sensitiveScripts", [".bat", ".cmd", ".ps1", ".sh"]]
+]);
+
+const subfilterFolderMap = new Map([
+    ["folders:project", ["app", "client", "modules", "server", "shared"]],
+    ["folders:source", ["api", "components", "controllers", "hooks", "lib", "middleware", "models", "pages", "routes", "services", "source", "src", "types", "typings", "utils", "views"]],
+    ["folders:assets", ["assets", "css", "fonts", "icons", "images", "public", "static", "styles"]],
+    ["folders:tests", ["coverage", "e2e", "mock", "stories", "test", "tests"]],
+    ["folders:build", ["bin", "build", "dist"]],
+    ["folders:config", [".vscode", "config"]],
+    ["folders:infra", [".github", "docker", "graphql", "migrations"]],
+    ["folders:docs", ["docs", "logs", "package", "plugins", "scripts", "tools"]]
+]);
 
 /**
  * Point d'entree de l'interface.
@@ -550,9 +703,9 @@ function renderActivityRows(items) {
  */
 function renderExtensionWorkbench(mode) {
     const extensions = getFilteredExtensions();
-    const isFolderCategory = state.extensionCategory === "folders";
-    const folderItems = getFilteredFoldersForQuery(state.extensionQuery);
-    const categoryLabel = extensionCategories.find((category) => category.id === state.extensionCategory)?.label || "Tous";
+    const isFolderCategory = isFolderFilterActive();
+    const folderItems = getFilteredFoldersForWorkbench(state.extensionQuery);
+    const advancedValue = state.advancedFilterText || buildAdvancedFilterText();
 
     return `
         <section class="right-panel ${mode === "wide" ? "wide-panel" : ""}">
@@ -564,11 +717,25 @@ function renderExtensionWorkbench(mode) {
                 <button class="icon-button" title="Filtrer" type="button"><span data-icon="filter"></span></button>
                 <button class="icon-button" title="Options" type="button"><span data-icon="more"></span></button>
             </div>
-            <div class="category-strip">
-                ${extensionCategories.map(renderCategoryButton).join("")}
+            <div class="filter-accordion">
+                ${filterGroups.map(renderFilterGroup).join("")}
+            </div>
+            <details class="advanced-filter">
+                <summary>Mode avancé</summary>
+                <textarea id="advancedFilterInput" spellcheck="false">${escapeHtml(advancedValue)}</textarea>
+                <div class="advanced-filter-actions">
+                    <button class="secondary-button" id="applyAdvancedFilterButton" type="button"><span data-icon="check"></span>Appliquer la liste</button>
+                    <button class="secondary-button" id="resetAdvancedFilterButton" type="button"><span data-icon="restore"></span>Depuis les cases</button>
+                </div>
+            </details>
+            <div class="filter-shortcuts">
+                <button class="link-button" data-filter-shortcut="all-development" type="button">Tout dev</button>
+                <button class="link-button" data-filter-shortcut="conflicts" type="button">Conflits</button>
+                <button class="link-button" data-filter-shortcut="selected" type="button">Sélection</button>
+                <button class="link-button" data-filter-shortcut="clear" type="button">Vider</button>
             </div>
             <div class="right-footer">
-                <span id="selectionCount">${isFolderCategory ? `${folderItems.length} dossier${folderItems.length > 1 ? "s" : ""} - ${categoryLabel}` : `${state.selectedExtensions.size} selectionnee${state.selectedExtensions.size > 1 ? "s" : ""} sur ${state.data.extensions.length}`}</span>
+                <span id="selectionCount">${isFolderCategory ? `${folderItems.length} dossier${folderItems.length > 1 ? "s" : ""} visible${folderItems.length > 1 ? "s" : ""}` : `${state.selectedExtensions.size} selectionnee${state.selectedExtensions.size > 1 ? "s" : ""} sur ${state.data.extensions.length}`}</span>
                 <button class="secondary-button" data-action="${isFolderCategory ? "preview-folders" : "preview-icons"}" ${isFolderCategory ? "" : "data-selected-only=\"true\""} type="button"><span data-icon="scan"></span>Apercu</button>
                 <button class="primary-button" data-action="${isFolderCategory ? "scan-folders" : "apply-icons"}" ${isFolderCategory ? "" : "data-selected-only=\"true\""} type="button"><span data-icon="check"></span>${isFolderCategory ? "Scanner" : "Appliquer"}</button>
                 <button class="secondary-button" id="exportButton" type="button"><span data-icon="download"></span>Exporter</button>
@@ -581,16 +748,44 @@ function renderExtensionWorkbench(mode) {
 }
 
 /**
- * Rend un bouton de categorie avec son compteur.
- * @param {{id:string,label:string}} category Categorie affichable.
- * @returns {string} HTML du bouton.
+ * Rend une categorie accordéon et ses sous-filtres.
+ * @param {{id:string,label:string,subfilters:Array<{id:string,label:string}>}} group Groupe de filtres.
+ * @returns {string} HTML du groupe.
  */
-function renderCategoryButton(category) {
+function renderFilterGroup(group) {
+    const isOpen = state.openFilterCategories.has(group.id);
+    const checkedCount = group.subfilters.filter((subfilter) => state.selectedFilterKeys.has(getFilterKey(group.id, subfilter.id))).length;
+
     return `
-        <button class="category-pill ${state.extensionCategory === category.id ? "active" : ""}" data-extension-category="${category.id}" type="button">
-            <span>${escapeHtml(category.label)}</span>
-            <strong>${getCategoryCount(category.id)}</strong>
-        </button>
+        <section class="filter-group ${isOpen ? "open" : ""}">
+            <button class="filter-group-header" data-filter-group="${group.id}" type="button">
+                <span>${escapeHtml(group.label)}</span>
+                <strong>${checkedCount}/${group.subfilters.length}</strong>
+            </button>
+            <div class="filter-group-body">
+                ${group.subfilters.map((subfilter) => renderSubfilter(group, subfilter)).join("")}
+            </div>
+        </section>
+    `;
+}
+
+/**
+ * Rend une case a cocher de sous-filtre.
+ * @param {{id:string}} group Groupe parent.
+ * @param {{id:string,label:string}} subfilter Sous-filtre.
+ * @returns {string} HTML de la case.
+ */
+function renderSubfilter(group, subfilter) {
+    const filterKey = getFilterKey(group.id, subfilter.id);
+    const isChecked = state.selectedFilterKeys.has(filterKey);
+    const count = getSubfilterCount(filterKey);
+
+    return `
+        <label class="subfilter-option">
+            <input data-subfilter="${filterKey}" type="checkbox" ${isChecked ? "checked" : ""} />
+            <span>${escapeHtml(subfilter.label)}</span>
+            <strong>${count}</strong>
+        </label>
     `;
 }
 
@@ -778,7 +973,7 @@ function renderPathItem(label, value) {
 function getFilteredExtensions() {
     const query = state.extensionQuery.trim().toLowerCase();
     return state.data.extensions.filter((item) => {
-        return matchesExtensionCategory(item)
+        return matchesExtensionFilters(item)
             && (item.extension.toLowerCase().includes(query)
             || item.label.toLowerCase().includes(query)
             || item.progId.toLowerCase().includes(query));
@@ -786,80 +981,138 @@ function getFilteredExtensions() {
 }
 
 /**
- * Indique si une extension appartient a la categorie active.
+ * Indique si une extension appartient aux sous-filtres actifs.
  * @param {object} item Extension enrichie par le serveur.
  * @returns {boolean} Vrai si l'extension doit etre visible.
  */
-function matchesExtensionCategory(item) {
-    if (state.extensionCategory === "all") {
-        return true;
+function matchesExtensionFilters(item) {
+    if (state.useAdvancedFilter) {
+        return getAdvancedExtensionTokens().has(item.extension.toLowerCase());
     }
 
-    if (state.extensionCategory === "development") {
-        return getExtensionFamily(item.extension) === "development";
-    }
-
-    if (state.extensionCategory === "office") {
-        return getExtensionFamily(item.extension) === "office";
-    }
-
-    if (state.extensionCategory === "artistic") {
-        return getExtensionFamily(item.extension) === "artistic";
-    }
-
-    if (state.extensionCategory === "conflicts") {
-        return item.statusKind === "warning" || item.status !== "OK";
-    }
-
-    if (state.extensionCategory === "selected") {
-        return state.selectedExtensions.has(item.extension);
-    }
-
-    return state.extensionCategory !== "folders";
+    const filterKeys = getExtensionFilterKeys(item.extension);
+    return filterKeys.some((filterKey) => state.selectedFilterKeys.has(filterKey));
 }
 
 /**
- * Classe une extension dans une famille metier.
+ * Construit la cle stable d'un sous-filtre.
+ * @param {string} groupId Groupe parent.
+ * @param {string} subfilterId Sous-filtre.
+ * @returns {string} Cle stable.
+ */
+function getFilterKey(groupId, subfilterId) {
+    return `${groupId}:${subfilterId}`;
+}
+
+/**
+ * Retourne les sous-filtres connus pour une extension.
  * @param {string} extension Extension avec point.
- * @returns {"development"|"office"|"artistic"} Famille reconnue.
+ * @returns {string[]} Cles de sous-filtres.
  */
-function getExtensionFamily(extension) {
+function getExtensionFilterKeys(extension) {
     const normalizedExtension = extension.toLowerCase();
+    const keys = [];
 
-    if (officeExtensions.has(normalizedExtension)) {
-        return "office";
+    for (const [filterKey, extensions] of subfilterExtensionMap.entries()) {
+        if (extensions.includes(normalizedExtension)) {
+            keys.push(filterKey);
+        }
     }
 
-    if (artisticExtensions.has(normalizedExtension)) {
-        return "artistic";
-    }
-
-    return "development";
+    return keys;
 }
 
 /**
- * Compte les elements disponibles pour une categorie.
- * @param {string} categoryId Identifiant de categorie.
- * @returns {number} Nombre affiche dans le bouton.
+ * Retourne les sous-filtres connus pour un nom de dossier.
+ * @param {string} folderName Nom du dossier.
+ * @returns {string[]} Cles de sous-filtres.
  */
-function getCategoryCount(categoryId) {
-    if (categoryId === "folders") {
-        return state.data.folders.length;
+function getFolderFilterKeys(folderName) {
+    const normalizedFolder = folderName.toLowerCase();
+    const keys = [];
+
+    for (const [filterKey, folders] of subfilterFolderMap.entries()) {
+        if (folders.includes(normalizedFolder)) {
+            keys.push(filterKey);
+        }
     }
 
-    if (categoryId === "all") {
-        return state.data.extensions.length;
+    return keys;
+}
+
+/**
+ * Compte les elements actuellement disponibles pour un sous-filtre.
+ * @param {string} filterKey Cle groupe:sous-filtre.
+ * @returns {number} Nombre affiche.
+ */
+function getSubfilterCount(filterKey) {
+    if (filterKey.startsWith("folders:")) {
+        return state.data.folders.filter((folder) => getFolderFilterKeys(folder.name).includes(filterKey)).length;
     }
 
-    if (categoryId === "conflicts") {
-        return state.data.extensions.filter((item) => item.statusKind === "warning" || item.status !== "OK").length;
+    return state.data.extensions.filter((extension) => getExtensionFilterKeys(extension.extension).includes(filterKey)).length;
+}
+
+/**
+ * Indique si les filtres actifs ciblent seulement les dossiers.
+ * @returns {boolean} Vrai si le panneau doit afficher les dossiers.
+ */
+function isFolderFilterActive() {
+    const selectedKeys = [...state.selectedFilterKeys];
+    const hasFolderFilter = selectedKeys.some((filterKey) => filterKey.startsWith("folders:"));
+    const hasExtensionFilter = selectedKeys.some((filterKey) => !filterKey.startsWith("folders:"));
+
+    if (state.useAdvancedFilter) {
+        return getAdvancedFolderTokens().size > 0 && getAdvancedExtensionTokens().size === 0;
     }
 
-    if (categoryId === "selected") {
-        return state.selectedExtensions.size;
-    }
+    return hasFolderFilter && !hasExtensionFilter;
+}
 
-    return state.data.extensions.filter((item) => getExtensionFamily(item.extension) === categoryId).length;
+/**
+ * Genere la liste avancee visible depuis les cases cochees.
+ * @returns {string} Liste separee par antislash.
+ */
+function buildAdvancedFilterText() {
+    const extensionValues = state.data.extensions
+        .filter((item) => matchesExtensionFilters({ ...item }))
+        .map((item) => item.extension);
+    const folderValues = state.data.folders
+        .filter((folder) => getFolderFilterKeys(folder.name).some((filterKey) => state.selectedFilterKeys.has(filterKey)))
+        .map((folder) => folder.name);
+
+    return [...extensionValues, ...folderValues].join(" \\ ");
+}
+
+/**
+ * Parse le mode avance : antislash, espaces, virgules et retours ligne sont acceptes.
+ * @returns {string[]} Valeurs normalisees.
+ */
+function parseAdvancedFilterText() {
+    return (state.advancedFilterText || "")
+        .split(/[\\,\n\r\t ]+/)
+        .map((token) => token.trim())
+        .filter(Boolean);
+}
+
+/**
+ * Retourne les extensions demandees par le champ avance.
+ * @returns {Set<string>} Extensions en minuscules.
+ */
+function getAdvancedExtensionTokens() {
+    return new Set(parseAdvancedFilterText()
+        .filter((token) => token.startsWith("."))
+        .map((token) => token.toLowerCase()));
+}
+
+/**
+ * Retourne les dossiers demandes par le champ avance.
+ * @returns {Set<string>} Dossiers en minuscules.
+ */
+function getAdvancedFolderTokens() {
+    return new Set(parseAdvancedFilterText()
+        .filter((token) => !token.startsWith("."))
+        .map((token) => token.toLowerCase()));
 }
 
 /**
@@ -881,6 +1134,29 @@ function getFilteredFoldersForQuery(rawQuery) {
 }
 
 /**
+ * Filtre les dossiers depuis les sous-filtres du panneau Extensions.
+ * @param {string} rawQuery Recherche brute.
+ * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
+ */
+function getFilteredFoldersForWorkbench(rawQuery) {
+    const query = rawQuery.trim().toLowerCase();
+    const advancedFolders = getAdvancedFolderTokens();
+
+    return state.data.folders.filter((folder) => {
+        const matchesQuery = folder.name.toLowerCase().includes(query);
+        if (!matchesQuery) {
+            return false;
+        }
+
+        if (state.useAdvancedFilter) {
+            return advancedFolders.has(folder.name.toLowerCase());
+        }
+
+        return getFolderFilterKeys(folder.name).some((filterKey) => state.selectedFilterKeys.has(filterKey));
+    });
+}
+
+/**
  * Branche les controles de la page Extensions.
  * @returns {void}
  */
@@ -895,11 +1171,49 @@ function bindExtensionControls() {
         });
     }
 
-    document.querySelectorAll("[data-extension-category]").forEach((button) => {
+    document.querySelectorAll("[data-filter-group]").forEach((button) => {
         button.addEventListener("click", () => {
-            state.extensionCategory = button.dataset.extensionCategory;
+            const groupId = button.dataset.filterGroup;
+            if (state.openFilterCategories.has(groupId)) {
+                state.openFilterCategories.delete(groupId);
+            } else {
+                state.openFilterCategories.add(groupId);
+            }
             renderActiveView();
         });
+    });
+
+    document.querySelectorAll("[data-subfilter]").forEach((checkbox) => {
+        checkbox.addEventListener("change", () => {
+            state.useAdvancedFilter = false;
+            state.advancedFilterText = "";
+
+            if (checkbox.checked) {
+                state.selectedFilterKeys.add(checkbox.dataset.subfilter);
+            } else {
+                state.selectedFilterKeys.delete(checkbox.dataset.subfilter);
+            }
+
+            renderActiveView();
+        });
+    });
+
+    const applyAdvancedFilterButton = document.getElementById("applyAdvancedFilterButton");
+    if (applyAdvancedFilterButton) {
+        applyAdvancedFilterButton.addEventListener("click", applyAdvancedFilter);
+    }
+
+    const resetAdvancedFilterButton = document.getElementById("resetAdvancedFilterButton");
+    if (resetAdvancedFilterButton) {
+        resetAdvancedFilterButton.addEventListener("click", () => {
+            state.useAdvancedFilter = false;
+            state.advancedFilterText = "";
+            renderActiveView();
+        });
+    }
+
+    document.querySelectorAll("[data-filter-shortcut]").forEach((button) => {
+        button.addEventListener("click", () => applyFilterShortcut(button.dataset.filterShortcut));
     });
 
     document.querySelectorAll("[data-extension]").forEach((checkbox) => {
@@ -964,6 +1278,72 @@ function restoreInputFocus(inputId, cursorPosition) {
 
     input.focus();
     input.setSelectionRange(cursorPosition, cursorPosition);
+}
+
+/**
+ * Applique le champ avance et resynchronise les cases connues.
+ * @returns {void}
+ */
+function applyAdvancedFilter() {
+    const input = document.getElementById("advancedFilterInput");
+    state.advancedFilterText = input ? input.value : "";
+    state.useAdvancedFilter = true;
+    state.selectedFilterKeys = new Set();
+
+    for (const extension of getAdvancedExtensionTokens()) {
+        getExtensionFilterKeys(extension).forEach((filterKey) => {
+            state.selectedFilterKeys.add(filterKey);
+            state.openFilterCategories.add(filterKey.split(":")[0]);
+        });
+    }
+
+    for (const folder of getAdvancedFolderTokens()) {
+        getFolderFilterKeys(folder).forEach((filterKey) => {
+            state.selectedFilterKeys.add(filterKey);
+            state.openFilterCategories.add(filterKey.split(":")[0]);
+        });
+    }
+
+    renderActiveView();
+}
+
+/**
+ * Applique les raccourcis rapides sous l'accordeon.
+ * @param {string} shortcut Nom du raccourci.
+ * @returns {void}
+ */
+function applyFilterShortcut(shortcut) {
+    state.useAdvancedFilter = false;
+    state.advancedFilterText = "";
+
+    if (shortcut === "clear") {
+        state.selectedFilterKeys = new Set();
+        renderActiveView();
+        return;
+    }
+
+    if (shortcut === "all-development") {
+        state.openFilterCategories.add("development");
+        state.selectedFilterKeys = new Set(filterGroups
+            .find((group) => group.id === "development")
+            .subfilters.map((subfilter) => getFilterKey("development", subfilter.id)));
+        renderActiveView();
+        return;
+    }
+
+    if (shortcut === "conflicts") {
+        state.advancedFilterText = state.data.extensions
+            .filter((item) => item.statusKind === "warning" || item.status !== "OK")
+            .map((item) => item.extension)
+            .join(" \\ ");
+        applyAdvancedFilter();
+        return;
+    }
+
+    if (shortcut === "selected") {
+        state.advancedFilterText = [...state.selectedExtensions].join(" \\ ");
+        applyAdvancedFilter();
+    }
 }
 
 /**
@@ -1058,13 +1438,13 @@ async function saveRoots(button) {
  * @returns {void}
  */
 function exportSelection() {
-    const selected = state.extensionCategory === "folders"
-        ? getFilteredFoldersForQuery(state.extensionQuery)
+    const selected = isFolderFilterActive()
+        ? getFilteredFoldersForWorkbench(state.extensionQuery)
         : state.data.extensions.filter((item) => state.selectedExtensions.has(item.extension));
     const blob = new Blob([JSON.stringify(selected, null, 4)], { type: "application/json" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = state.extensionCategory === "folders" ? "iconbridge-dossiers.json" : "iconbridge-selection.json";
+    link.download = isFolderFilterActive() ? "iconbridge-dossiers.json" : "iconbridge-selection.json";
     link.click();
     URL.revokeObjectURL(link.href);
 }
