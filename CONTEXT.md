@@ -86,9 +86,11 @@ Le serveur Node :
 - sert les icones ;
 - expose `/api/state` ;
 - expose `/api/actions/...` ;
-- journalise les actions dans `app/data/activity-log.json`.
+- journalise les actions dans `app/data/activity-log.json` ;
+- cree des sauvegardes rollback dans `app/data/rollback/` avant les actions d'ecriture ;
+- parse les apercus PowerShell pour afficher des listes structurees dans l'UI.
 
-`app/data/*.json` est ignore par Git.
+`app/data/*` est ignore par Git.
 
 ## Etat UI actuel
 
@@ -125,9 +127,12 @@ Actions UI :
 
 - appliquer toutes les icones ;
 - appliquer la selection ;
+- apercu structure des extensions sans ecriture registre ;
+- apercu structure des dossiers sans ecriture desktop.ini ;
 - scanner les dossiers ;
 - reparer le cache Explorer ;
 - installer l'agent ;
+- restaurer la derniere sauvegarde rollback ;
 - exporter la selection.
 
 ## Tests deja faits
@@ -150,9 +155,8 @@ Actions UI :
 
 ## Prochaines etapes probables
 
-1. Transformer les vues sidebar en vraies pages : Extensions, Dossiers, Maintenance, Journal, Parametres.
-2. Ajouter l'edition des racines surveillees depuis l'UI.
-3. Ajouter un vrai rollback/restauration visible.
-4. Ajouter un mode dry-run/preview dans l'UI.
-5. Stabiliser le journal.
-6. Preparer la migration vers Tauri pour app Windows packagee.
+1. Stabiliser le statut reel par extension depuis le registre.
+2. Ajouter un affichage plus fin des conflits `.ts` et `.js`.
+3. Ajouter une gestion plus complete du rollback historique, pas seulement la derniere sauvegarde.
+4. Ameliorer la page Parametres : chemin VS Code configurable, ouvrir les dossiers config, reset.
+5. Preparer la migration vers Tauri pour app Windows packagee.

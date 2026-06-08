@@ -18,7 +18,10 @@ const state = {
 
     // Filtres locaux : ils n'ont pas besoin de round-trip serveur.
     extensionQuery: "",
-    folderQuery: ""
+    folderQuery: "",
+
+    // Dernier apercu structure retourne par le serveur.
+    lastPreview: null
 };
 
 /*
@@ -117,7 +120,7 @@ function renderActiveView() {
         about: renderAboutPage
     };
 
-    host.innerHTML = (renderers[state.activeView] || renderHomePage)();
+    host.innerHTML = (renderers[state.activeView] || renderHomePage)() + renderPreviewDrawer();
     renderIcons();
     bindViewEvents();
 }
@@ -268,6 +271,8 @@ function renderFoldersPage() {
  * @returns {string} HTML de la page Maintenance.
  */
 function renderMaintenancePage() {
+    const rollback = state.data.rollback;
+
     return `
         <section class="page page-full">
             ${renderPageHeader("Maintenance", "Regroupe les operations qui touchent Windows Explorer ou l'agent.", "Mode controle", "warning")}
@@ -278,6 +283,15 @@ function renderMaintenancePage() {
                     <strong>Flux recommande</strong>
                     <p>Lancer un apercu avant toute operation qui ecrit dans le registre ou dans les desktop.ini.</p>
                 </div>
+            </section>
+
+            <section class="panel rollback-panel">
+                <div>
+                    <h2>Rollback</h2>
+                    <p>${rollback ? `Derniere sauvegarde : ${escapeHtml(new Date(rollback.createdAt).toLocaleString("fr-FR"))}` : "Aucune sauvegarde disponible pour l'instant."}</p>
+                    <small>${rollback ? `${escapeHtml(rollback.reason)} - ${rollback.registryCount} extension(s), ${rollback.folderCount} dossier(s)` : "Une sauvegarde est creee automatiquement avant les actions d'ecriture."}</small>
+                </div>
+                <button class="primary-button" data-action="restore-latest" type="button" ${rollback ? "" : "disabled"}><span data-icon="restore"></span>Restaurer</button>
             </section>
 
             <section class="maintenance-grid">
@@ -294,6 +308,47 @@ function renderMaintenancePage() {
                 <div class="system-list">${state.data.system.map(renderSystemRow).join("")}</div>
             </section>
         </section>
+    `;
+}
+
+/**
+ * Rend le dernier apercu parse dans un panneau flottant non bloquant.
+ * @returns {string} HTML du panneau d'apercu.
+ */
+function renderPreviewDrawer() {
+    if (!state.lastPreview || !state.lastPreview.items?.length) {
+        return "";
+    }
+
+    const title = state.lastPreview.type === "preview-folders" ? "Apercu dossiers" : "Apercu extensions";
+    const rows = state.lastPreview.items.map((item) => {
+        if (item.type === "folder") {
+            return `
+                <div class="preview-row">
+                    <span data-icon="folder"></span>
+                    <span><strong>${escapeHtml(item.path)}</strong><small>${escapeHtml(item.iconPath)}</small></span>
+                    <em>${escapeHtml(item.action)}</em>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="preview-row">
+                <span data-icon="code"></span>
+                <span><strong>${escapeHtml(item.extension)} -> ${escapeHtml(item.progId || "ProgID a creer")}</strong><small>${escapeHtml(item.iconPath || "Icone a verifier")}</small></span>
+                <em>${escapeHtml(item.status)}</em>
+            </div>
+        `;
+    }).join("");
+
+    return `
+        <aside class="preview-drawer">
+            <div class="panel-header">
+                <h2>${title}</h2>
+                <button class="icon-button" id="closePreviewButton" title="Fermer l'apercu" type="button"><span data-icon="more"></span></button>
+            </div>
+            <div class="preview-list">${rows}</div>
+        </aside>
     `;
 }
 
@@ -737,6 +792,14 @@ function bindSettingsControls() {
     if (refreshJournalButton) {
         refreshJournalButton.addEventListener("click", refreshState);
     }
+
+    const closePreviewButton = document.getElementById("closePreviewButton");
+    if (closePreviewButton) {
+        closePreviewButton.addEventListener("click", () => {
+            state.lastPreview = null;
+            renderActiveView();
+        });
+    }
 }
 
 /**
@@ -757,8 +820,15 @@ async function runAction(actionName, button) {
             body: JSON.stringify(payload)
         });
         const result = await response.json();
+        if (Array.isArray(result.preview)) {
+            state.lastPreview = {
+                type: actionName,
+                items: result.preview
+            };
+        }
         const output = result.output ? `\n\n${result.output.slice(0, 1400)}` : "";
-        showToast(`${result.message}${output}`);
+        const previewSummary = Array.isArray(result.preview) ? `\n${result.preview.length} element(s) dans l'apercu structure.` : "";
+        showToast(`${result.message}${previewSummary}${output}`);
         await refreshState();
     } catch (error) {
         showToast(`Action impossible : ${error.message}`);

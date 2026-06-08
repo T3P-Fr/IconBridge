@@ -478,6 +478,26 @@ button {
     color: var(--muted);
 }
 
+.rollback-panel {
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    align-items: center;
+    gap: 14px;
+    min-height: 88px;
+    padding: 14px 16px;
+}
+
+.rollback-panel p {
+    margin: 6px 0 0;
+    color: var(--muted);
+}
+
+.rollback-panel small {
+    display: block;
+    margin-top: 4px;
+    color: var(--subtle);
+}
+
 /*
  * Panneau extensions. En mode wide, la page Extensions occupe toute la largeur
  * mais conserve la meme ergonomie que le panneau d'accueil.
@@ -760,6 +780,71 @@ button {
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42);
     color: var(--text);
     white-space: pre-wrap;
+}
+
+/*
+ * Le drawer d'apercu donne une lecture structuree des scripts PowerShell
+ * sans obliger l'utilisateur a parser la sortie brute.
+ */
+.preview-drawer {
+    position: fixed;
+    right: 22px;
+    bottom: 92px;
+    z-index: 9;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(720px, calc(100vw - 280px));
+    max-height: 42vh;
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: #101820;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.preview-list {
+    min-height: 0;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.preview-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 150px;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+}
+
+.preview-row:first-child {
+    border-top: 0;
+}
+
+.preview-row strong,
+.preview-row small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.preview-row small {
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+.preview-row em {
+    color: var(--muted);
+    font-style: normal;
+    text-align: right;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
 }
 
 /*

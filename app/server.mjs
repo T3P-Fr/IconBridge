@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, readFile, readdir, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,7 +10,9 @@ const appDirectory = path.dirname(__filename);
 const projectRoot = path.resolve(appDirectory, "..");
 const publicDirectory = path.join(appDirectory, "public");
 const dataDirectory = path.join(appDirectory, "data");
+const rollbackDirectory = path.join(dataDirectory, "rollback");
 const activityLogPath = path.join(dataDirectory, "activity-log.json");
+const latestRollbackPath = path.join(rollbackDirectory, "latest.json");
 const selectedExtensionsPath = path.join(dataDirectory, "selected-extensions.txt");
 const watchedRootsPath = path.join(projectRoot, "config", "iconbridge-roots.txt");
 const port = Number(process.env.ICONBRIDGE_PORT || process.env.PORT || 4173);
@@ -157,6 +159,389 @@ function runPowerShell(args) {
 }
 
 /**
+ * Execute un processus Windows generique, utile pour reg.exe et attrib.exe.
+ * @param {string} command Executable a lancer.
+ * @param {string[]} args Arguments transmis sans interpolation shell.
+ * @returns {Promise<{code:number|null, stdout:string, stderr:string}>} Resultat complet.
+ */
+function runProcess(command, args) {
+    return new Promise((resolve) => {
+        const child = spawn(command, args, {
+            cwd: projectRoot,
+            windowsHide: true
+        });
+
+        let stdout = "";
+        let stderr = "";
+
+        child.stdout.on("data", (chunk) => {
+            stdout += chunk.toString();
+        });
+
+        child.stderr.on("data", (chunk) => {
+            stderr += chunk.toString();
+        });
+
+        child.on("close", (code) => {
+            resolve({ code, stdout: stdout.trim(), stderr: stderr.trim() });
+        });
+
+        child.on("error", (error) => {
+            resolve({ code: 1, stdout: "", stderr: error.message });
+        });
+    });
+}
+
+/**
+ * Lit un fichier JSON si disponible.
+ * @param {string} filePath Chemin du fichier a lire.
+ * @param {object|null} fallback Valeur retournee si le fichier n'existe pas.
+ * @returns {Promise<object|null>} Objet JSON ou fallback.
+ */
+async function readJsonFile(filePath, fallback = null) {
+    try {
+        return JSON.parse(await readFile(filePath, "utf8"));
+    } catch {
+        return fallback;
+    }
+}
+
+/**
+ * Convertit une extension en ProgID IconBridge stable.
+ * @param {string} extension Extension avec point.
+ * @returns {string} ProgID dedie.
+ */
+function getProgIdForExtension(extension) {
+    return `VSCodeIcons_${extension.replace(/^\./, "").replace(/[^a-zA-Z0-9_]/g, "_")}`;
+}
+
+/**
+ * Nettoie un segment de nom de fichier pour les exports rollback.
+ * @param {string} value Valeur brute.
+ * @returns {string} Nom de fichier sur.
+ */
+function safeFileSegment(value) {
+    return value.replace(/[^a-zA-Z0-9_.-]+/g, "_").replace(/^\.+/, "");
+}
+
+/**
+ * Retourne vrai si une cle registre existe.
+ * @param {string} registryKey Cle au format reg.exe, par exemple HKCU\Software\Classes\.tsx.
+ * @returns {Promise<boolean>} Existence de la cle.
+ */
+async function registryKeyExists(registryKey) {
+    const result = await runProcess("reg.exe", ["query", registryKey]);
+    return result.code === 0;
+}
+
+/**
+ * Exporte une cle registre dans un fichier .reg si elle existe.
+ * @param {string} registryKey Cle au format reg.exe.
+ * @param {string} filePath Fichier .reg cible.
+ * @returns {Promise<{key:string, existed:boolean, file:string|null}>} Descripteur rollback.
+ */
+async function exportRegistryKey(registryKey, filePath) {
+    const existed = await registryKeyExists(registryKey);
+    if (!existed) {
+        return { key: registryKey, existed: false, file: null };
+    }
+
+    await mkdir(path.dirname(filePath), { recursive: true });
+    const result = await runProcess("reg.exe", ["export", registryKey, filePath, "/y"]);
+    if (result.code !== 0) {
+        throw new Error(`Export registre impossible pour ${registryKey} : ${result.stderr || result.stdout}`);
+    }
+
+    return { key: registryKey, existed: true, file: filePath };
+}
+
+/**
+ * Capture les cles registre qui peuvent etre modifiees par Apply-FileTypeIcons.ps1.
+ * @param {string[]} extensions Extensions concernees par l'action.
+ * @param {string} snapshotDirectory Dossier de sauvegarde.
+ * @returns {Promise<object[]>} Snapshots par extension.
+ */
+async function captureRegistrySnapshot(extensions, snapshotDirectory) {
+    const snapshots = [];
+
+    for (const extension of extensions) {
+        const progId = getProgIdForExtension(extension);
+        const filePrefix = safeFileSegment(extension);
+        const keys = [
+            { role: "extension", key: `HKCU\\Software\\Classes\\${extension}` },
+            { role: "progId", key: `HKCU\\Software\\Classes\\${progId}` },
+            { role: "systemAssociation", key: `HKCU\\Software\\Classes\\SystemFileAssociations\\${extension}` },
+            { role: "userChoice", key: `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\${extension}\\UserChoice` }
+        ];
+
+        const exportedKeys = [];
+        for (const item of keys) {
+            const filePath = path.join(snapshotDirectory, `${filePrefix}-${item.role}.reg`);
+            exportedKeys.push({ role: item.role, ...(await exportRegistryKey(item.key, filePath)) });
+        }
+
+        snapshots.push({ extension, progId, keys: exportedKeys });
+    }
+
+    return snapshots;
+}
+
+/**
+ * Scanne les dossiers cibles actuels pour sauvegarder leurs desktop.ini avant ecriture.
+ * @param {string[]} roots Racines surveillees.
+ * @param {string[]} folderNames Noms de dossiers pris en charge.
+ * @returns {Promise<object[]>} Etat desktop.ini avant application.
+ */
+async function captureFolderSnapshot(roots, folderNames) {
+    const knownNames = new Set(folderNames.map((name) => name.toLowerCase()));
+    const snapshots = [];
+
+    async function visit(directory) {
+        let entries = [];
+        try {
+            entries = await readdir(directory, { withFileTypes: true });
+        } catch {
+            return;
+        }
+
+        for (const entry of entries) {
+            if (!entry.isDirectory() || [".git", ".hg", ".svn"].includes(entry.name.toLowerCase())) {
+                continue;
+            }
+
+            const folderPath = path.join(directory, entry.name);
+            if (knownNames.has(entry.name.toLowerCase())) {
+                const desktopIniPath = path.join(folderPath, "desktop.ini");
+                let content = null;
+                let existed = false;
+
+                try {
+                    content = await readFile(desktopIniPath, "utf16le");
+                    existed = true;
+                } catch {
+                    content = null;
+                }
+
+                snapshots.push({ path: folderPath, desktopIniPath, existed, content });
+            }
+
+            await visit(folderPath);
+        }
+    }
+
+    for (const root of roots) {
+        await visit(root);
+    }
+
+    return snapshots;
+}
+
+/**
+ * Cree une sauvegarde rollback avant une action destructive.
+ * @param {string} reason Action qui motive la sauvegarde.
+ * @param {{extensions?:string[], includeRegistry?:boolean, includeFolders?:boolean}} options Perimetre a capturer.
+ * @returns {Promise<object>} Snapshot complet.
+ */
+async function createRollbackSnapshot(reason, options = {}) {
+    const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+    const snapshotDirectory = path.join(rollbackDirectory, timestamp);
+    const extensionList = options.extensions?.length
+        ? options.extensions
+        : await readListFile("config/programming-extensions.txt");
+    const roots = await readWatchedRoots();
+    const folderNames = await readListFile("config/programming-folder-names.txt");
+
+    await mkdir(snapshotDirectory, { recursive: true });
+
+    const snapshot = {
+        id: timestamp,
+        reason,
+        createdAt: new Date().toISOString(),
+        directory: snapshotDirectory,
+        registry: options.includeRegistry === false ? [] : await captureRegistrySnapshot(extensionList, snapshotDirectory),
+        folders: options.includeFolders ? await captureFolderSnapshot(roots, folderNames) : [],
+        roots
+    };
+
+    await writeFile(latestRollbackPath, JSON.stringify(snapshot, null, 4), "utf8");
+    await appendActivity({
+        kind: "restore",
+        message: "Sauvegarde rollback creee",
+        detail: reason
+    });
+
+    return snapshot;
+}
+
+/**
+ * Restaure une cle registre exportee avant application.
+ * @param {{key:string,existed:boolean,file:string|null}} keySnapshot Cle sauvegardee.
+ * @returns {Promise<{ok:boolean,message:string}>} Resultat de restauration.
+ */
+async function restoreRegistryKey(keySnapshot) {
+    await runProcess("reg.exe", ["delete", keySnapshot.key, "/f"]);
+
+    if (!keySnapshot.existed || !keySnapshot.file) {
+        return { ok: true, message: `Cle supprimee : ${keySnapshot.key}` };
+    }
+
+    const result = await runProcess("reg.exe", ["import", keySnapshot.file]);
+    return {
+        ok: result.code === 0,
+        message: result.code === 0
+            ? `Cle restauree : ${keySnapshot.key}`
+            : `Restauration impossible : ${keySnapshot.key} - ${result.stderr || result.stdout}`
+    };
+}
+
+/**
+ * Restaure les desktop.ini sauvegardes.
+ * @param {object[]} folderSnapshots Etat capture avant application.
+ * @returns {Promise<string[]>} Messages de restauration.
+ */
+async function restoreFolderSnapshot(folderSnapshots) {
+    const messages = [];
+
+    for (const folder of folderSnapshots) {
+        if (folder.existed) {
+            await writeFile(folder.desktopIniPath, folder.content || "", "utf16le");
+            await runProcess("attrib.exe", ["+h", "+s", folder.desktopIniPath]);
+            await runProcess("attrib.exe", ["+r", folder.path]);
+            messages.push(`desktop.ini restaure : ${folder.path}`);
+        } else {
+            await rm(folder.desktopIniPath, { force: true });
+            messages.push(`desktop.ini supprime : ${folder.path}`);
+        }
+    }
+
+    return messages;
+}
+
+/**
+ * Restaure la derniere sauvegarde rollback.
+ * @returns {Promise<object>} Resultat serialisable pour l'UI.
+ */
+async function restoreLatestRollback() {
+    const snapshot = await readJsonFile(latestRollbackPath, null);
+    if (!snapshot) {
+        return { ok: false, message: "Aucune sauvegarde rollback disponible.", output: "" };
+    }
+
+    const registryMessages = [];
+    for (const extensionSnapshot of snapshot.registry || []) {
+        for (const keySnapshot of extensionSnapshot.keys || []) {
+            const result = await restoreRegistryKey(keySnapshot);
+            registryMessages.push(result.message);
+        }
+    }
+
+    const folderMessages = await restoreFolderSnapshot(snapshot.folders || []);
+    await appendActivity({
+        kind: "restore",
+        message: "Rollback restaure",
+        detail: snapshot.reason
+    });
+
+    return {
+        ok: true,
+        message: "Derniere sauvegarde restauree.",
+        output: [...registryMessages, ...folderMessages].join("\n")
+    };
+}
+
+/**
+ * Transforme la sortie texte du script extensions en objets affichables.
+ * @param {string} output Sortie PowerShell brute.
+ * @returns {object[]} Apercus d'extensions.
+ */
+function parseExtensionPreview(output) {
+    const lines = output.split(/\r?\n/);
+    const previews = [];
+    let current = null;
+
+    for (const line of lines) {
+        const previewMatch = line.match(/^Apercu\s*:\s*(\.\S+)/);
+        if (previewMatch) {
+            current = {
+                type: "extension",
+                extension: previewMatch[1],
+                action: "preparer",
+                progId: "",
+                iconPath: "",
+                openCommand: "",
+                status: "OK"
+            };
+            previews.push(current);
+            continue;
+        }
+
+        if (!current) {
+            continue;
+        }
+
+        const progIdMatch = line.match(/HKCU:\\Software\\Classes\\\.\w+\s*=\s*(.+)$/);
+        if (progIdMatch) {
+            current.progId = progIdMatch[1].trim();
+        }
+
+        const iconMatch = line.match(/DefaultIcon\s*=\s*"(.+\.ico)"/i);
+        if (iconMatch && !current.iconPath) {
+            current.iconPath = iconMatch[1].trim();
+        }
+
+        const commandMatch = line.match(/shell\\open\\command\s*=\s*(.+)$/i);
+        if (commandMatch) {
+            current.openCommand = commandMatch[1].trim();
+        }
+
+        const userChoiceMatch = line.match(/UserChoice serait supprime\s*:\s*(.+)$/i);
+        if (userChoiceMatch) {
+            current.status = "UserChoice a liberer";
+            current.userChoice = userChoiceMatch[1].trim();
+        }
+    }
+
+    return previews;
+}
+
+/**
+ * Transforme la sortie texte du script dossiers en objets affichables.
+ * @param {string} output Sortie PowerShell brute.
+ * @returns {object[]} Apercus de dossiers.
+ */
+function parseFolderPreview(output) {
+    return output
+        .split(/\r?\n/)
+        .map((line) => line.match(/^Apercu\s*:\s*(.+?)\s*->\s*(.+\.ico)$/i))
+        .filter(Boolean)
+        .map((match) => ({
+            type: "folder",
+            path: match[1].trim(),
+            iconPath: match[2].trim(),
+            action: "preparer desktop.ini",
+            status: "OK"
+        }));
+}
+
+/**
+ * Ajoute une representation structuree aux reponses d'apercu.
+ * @param {string} actionName Action executee.
+ * @param {string} output Sortie brute.
+ * @returns {object[]|null} Donnees parsees ou null.
+ */
+function parsePreview(actionName, output) {
+    if (actionName === "preview-icons") {
+        return parseExtensionPreview(output);
+    }
+
+    if (actionName === "preview-folders") {
+        return parseFolderPreview(output);
+    }
+
+    return null;
+}
+
+/**
  * Detecte l'etat de la tache planifiee du watcher sans supposer qu'elle existe.
  * @returns {Promise<{state:string, label:string}>} Etat lisible pour le tableau de bord.
  */
@@ -219,13 +604,14 @@ function getExtensionLabel(extension) {
  * @returns {Promise<object>} Donnees consommees par le front.
  */
 async function buildState() {
-    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog] = await Promise.all([
+    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog, latestRollback] = await Promise.all([
         readMapping(),
         readListFile("config/programming-extensions.txt"),
         readListFile("config/programming-folder-names.txt"),
         readWatchedRoots(),
         getWatcherState(),
-        readActivityLog()
+        readActivityLog(),
+        readJsonFile(latestRollbackPath, null)
     ]);
 
     const fileExtensions = mapping.fileExtensions || {};
@@ -262,13 +648,21 @@ async function buildState() {
         counts: {
             extensions: extensionList.length,
             folders: folderList.length,
-            roots: roots.length
+            roots: roots.length,
+            rollback: latestRollback ? 1 : 0
         },
+        rollback: latestRollback ? {
+            id: latestRollback.id,
+            reason: latestRollback.reason,
+            createdAt: latestRollback.createdAt,
+            registryCount: (latestRollback.registry || []).length,
+            folderCount: (latestRollback.folders || []).length
+        } : null,
         system: [
             { icon: "code", title: "Extensions programmation", value: "OK", detail: `${extensionList.length} appliquees`, kind: "ok" },
             { icon: "eye", title: "Watcher dossiers", value: watcher.label, detail: "Surveillance en temps reel", kind: watcher.state },
             { icon: "alert", title: "Cache Explorer", value: "Attention", detail: "Rafraichissement parfois necessaire", kind: "warning" },
-            { icon: "restore", title: "Rollback", value: "OK", detail: "Scripts de restauration disponibles", kind: "ok" }
+            { icon: "restore", title: "Rollback", value: latestRollback ? "Disponible" : "Absent", detail: latestRollback ? latestRollback.reason : "Aucune sauvegarde creee", kind: latestRollback ? "ok" : "warning" }
         ],
         roots,
         extensions,
@@ -399,16 +793,24 @@ async function runAction(actionName, payload = {}) {
             results.push({ root, ...result });
         }
 
+        const output = results.map((result) => `[${result.root}]\n${[result.stdout, result.stderr].filter(Boolean).join("\n")}`).join("\n\n");
+
         return {
             ok: results.every((result) => result.code === 0),
             message: "Apercu des dossiers termine.",
-            output: results.map((result) => `[${result.root}]\n${[result.stdout, result.stderr].filter(Boolean).join("\n")}`).join("\n\n")
+            output,
+            preview: parsePreview(actionName, output)
         };
     }
 
     if (actionName === "scan-folders") {
         const roots = await readWatchedRoots();
         const results = [];
+
+        await createRollbackSnapshot("Avant application des icones de dossiers", {
+            includeRegistry: false,
+            includeFolders: true
+        });
 
         for (const root of roots) {
             // Chaque racine garde sa confirmation script afin de ne jamais ecrire silencieusement.
@@ -449,6 +851,10 @@ async function runAction(actionName, payload = {}) {
         return response;
     }
 
+    if (actionName === "restore-latest") {
+        return await restoreLatestRollback();
+    }
+
     if (!actions[actionName]) {
         await appendActivity({ kind: "alert", message: `Action inconnue : ${actionName}` });
         return { ok: false, message: "Action inconnue." };
@@ -466,12 +872,25 @@ async function runAction(actionName, payload = {}) {
         args.push("-ExtensionListPath", selectedExtensionsPath);
     }
 
+    if (actionName === "apply-icons") {
+        await createRollbackSnapshot("Avant application des associations d'extensions", {
+            extensions: selectedExtensions,
+            includeRegistry: true,
+            includeFolders: false
+        });
+    }
+
     const result = await runPowerShell(args);
     const response = {
         ok: result.code === 0,
         message: result.code === 0 ? "Action terminee." : "Action terminee avec erreur.",
         output: [result.stdout, result.stderr].filter(Boolean).join("\n")
     };
+
+    const parsedPreview = parsePreview(actionName, response.output);
+    if (parsedPreview) {
+        response.preview = parsedPreview;
+    }
 
     await appendActivity({
         kind: response.ok ? "code" : "alert",
