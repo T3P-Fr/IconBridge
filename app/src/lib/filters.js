@@ -159,18 +159,24 @@ const folderMap = new Map([
  */
 export function buildResources(data, t = (key) => key) {
     return {
-        files: (data.extensions || []).map((item) => ({
-            id: item.extension,
-            kind: "file",
-            name: item.extension,
-            label: item.label,
-            iconUrl: item.iconUrl,
-            status: item.statusKind === "warning" ? t("common.warning") : t("common.ok"),
-            statusKind: item.statusKind,
-            detail: item.statusKind === "warning" ? item.detail : t("resources.dedicatedAssociation"),
-            technicalId: item.progId,
-            searchText: `${item.extension} ${item.label} ${item.progId}`.toLowerCase()
-        })),
+        files: (data.extensions || []).map((item) => {
+            const statusCode = item.statusCode || item.status || "unknown";
+            const detailCode = item.detailCode || item.detail || "registryStatusUnknown";
+
+            return {
+                id: item.extension,
+                kind: "file",
+                name: item.extension,
+                label: item.label,
+                iconUrl: item.iconUrl,
+                status: t(`extensionStatus.${statusCode}`),
+                statusKind: item.statusKind,
+                detail: t(`extensionDetail.${detailCode}`),
+                technicalId: item.progId,
+                registry: item.registry,
+                searchText: `${item.extension} ${item.label} ${item.progId} ${statusCode}`.toLowerCase()
+            };
+        }),
         folders: (data.folders || []).map((item) => ({
             id: item.name,
             kind: "folder",

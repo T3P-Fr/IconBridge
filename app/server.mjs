@@ -237,6 +237,124 @@ async function registryKeyExists(registryKey) {
 }
 
 /**
+ * Lit une valeur registre sans modifier Windows.
+ * @param {string} registryKey Cle au format reg.exe.
+ * @param {string|null} valueName Nom de valeur, ou null pour la valeur par defaut.
+ * @returns {Promise<string|null>} Valeur trouvee ou null.
+ */
+async function readRegistryValue(registryKey, valueName = null) {
+    const args = valueName ? ["query", registryKey, "/v", valueName] : ["query", registryKey, "/ve"];
+    const result = await runProcess("reg.exe", args);
+    if (result.code !== 0) {
+        return null;
+    }
+
+    const valueLine = result.stdout
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find((line) => /\sREG_\w+\s/i.test(line));
+
+    const valueMatch = valueLine?.match(/\sREG_\w+\s+(.+)$/i);
+    return valueMatch ? valueMatch[1].trim() : null;
+}
+
+/**
+ * Execute un mapping async avec une limite de concurrence pour eviter de lancer
+ * trop de processus reg.exe en meme temps.
+ * @param {Array} values Valeurs a traiter.
+ * @param {number} limit Nombre de taches simultanees.
+ * @param {Function} mapper Fonction async.
+ * @returns {Promise<Array>} Resultats ordonnes.
+ */
+async function mapWithConcurrency(values, limit, mapper) {
+    const results = new Array(values.length);
+    let cursor = 0;
+
+    async function worker() {
+        while (cursor < values.length) {
+            const index = cursor;
+            cursor += 1;
+            results[index] = await mapper(values[index], index);
+        }
+    }
+
+    await Promise.all(Array.from({ length: Math.min(limit, values.length) }, worker));
+    return results;
+}
+
+/**
+ * Lit l'etat reel d'une association d'extension IconBridge.
+ * @param {string} extension Extension avec point.
+ * @param {string} expectedProgId ProgID attendu.
+ * @param {string} expectedIconPath Chemin d'icone attendu.
+ * @returns {Promise<object>} Diagnostic registre non destructif.
+ */
+async function getExtensionRegistryStatus(extension, expectedProgId, expectedIconPath) {
+    const extensionKey = `HKCU\\Software\\Classes\\${extension}`;
+    const progIdKey = `HKCU\\Software\\Classes\\${expectedProgId}`;
+    const userChoiceKey = `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FileExts\\${extension}\\UserChoice`;
+    const hklmExtensionKey = `HKLM\\Software\\Classes\\${extension}`;
+
+    const [extensionDefault, defaultIcon, openCommand, userChoiceExists, userChoiceProgId, hklmDefault] = await Promise.all([
+        readRegistryValue(extensionKey),
+        readRegistryValue(`${progIdKey}\\DefaultIcon`),
+        readRegistryValue(`${progIdKey}\\shell\\open\\command`),
+        registryKeyExists(userChoiceKey),
+        readRegistryValue(userChoiceKey, "ProgId"),
+        readRegistryValue(hklmExtensionKey)
+    ]);
+
+    const normalizedIcon = (defaultIcon || "").replace(/^"|"$/g, "").toLowerCase();
+    const normalizedExpectedIcon = (expectedIconPath || "").toLowerCase();
+    const hasExpectedProgId = extensionDefault === expectedProgId;
+    const hasExpectedIcon = normalizedExpectedIcon.length > 0 && normalizedIcon.includes(normalizedExpectedIcon);
+    const hasOpenCommand = /code\.cmd/i.test(openCommand || "");
+
+    if (userChoiceExists) {
+        return {
+            statusCode: "userChoiceConflict",
+            statusKind: "warning",
+            detailCode: "userChoiceConflict",
+            registry: { extensionDefault, defaultIcon, openCommand, userChoiceProgId, hklmDefault }
+        };
+    }
+
+    if (hasExpectedProgId && hasExpectedIcon && hasOpenCommand) {
+        return {
+            statusCode: "applied",
+            statusKind: "ok",
+            detailCode: "dedicatedProgIdActive",
+            registry: { extensionDefault, defaultIcon, openCommand, userChoiceProgId, hklmDefault }
+        };
+    }
+
+    if (hasExpectedProgId) {
+        return {
+            statusCode: "partial",
+            statusKind: "warning",
+            detailCode: "progIdIncomplete",
+            registry: { extensionDefault, defaultIcon, openCommand, userChoiceProgId, hklmDefault }
+        };
+    }
+
+    if (hklmDefault && extension === ".ts") {
+        return {
+            statusCode: "systemConflict",
+            statusKind: "warning",
+            detailCode: "systemAssociationConflict",
+            registry: { extensionDefault, defaultIcon, openCommand, userChoiceProgId, hklmDefault }
+        };
+    }
+
+    return {
+        statusCode: "missing",
+        statusKind: "neutral",
+        detailCode: "registryAssociationMissing",
+        registry: { extensionDefault, defaultIcon, openCommand, userChoiceProgId, hklmDefault }
+    };
+}
+
+/**
  * Exporte une cle registre dans un fichier .reg si elle existe.
  * @param {string} registryKey Cle au format reg.exe.
  * @param {string} filePath Fichier .reg cible.
@@ -621,10 +739,10 @@ async function buildState() {
         return { path: root, folders: await countKnownFolders(root, folderList), activity: "A l'instant", state: existsSync(root) ? "Actif" : "Introuvable" };
     }));
 
-    const extensions = extensionList.map((extension) => {
+    const extensions = await mapWithConcurrency(extensionList, 8, async (extension) => {
         const iconPath = fileExtensions[extension] || "";
         const progId = `VSCodeIcons_${extension.slice(1).replace(/[^a-zA-Z0-9]/g, "_")}`;
-        const hasTsConflict = extension === ".ts";
+        const registryStatus = await getExtensionRegistryStatus(extension, progId, iconPath);
 
         return {
             extension,
@@ -632,11 +750,16 @@ async function buildState() {
             iconUrl: toIconUrl(iconPath),
             iconPath,
             progId,
-            status: hasTsConflict ? "Attention" : "OK",
-            statusKind: hasTsConflict ? "warning" : "ok",
-            detail: hasTsConflict ? "Conflit Windows video possible" : "Association dediee"
+            status: registryStatus.statusCode,
+            statusCode: registryStatus.statusCode,
+            statusKind: registryStatus.statusKind,
+            detail: registryStatus.detailCode,
+            detailCode: registryStatus.detailCode,
+            registry: registryStatus.registry
         };
     });
+    const appliedExtensionCount = extensions.filter((extension) => extension.statusCode === "applied").length;
+    const extensionIssueCount = extensions.length - appliedExtensionCount;
 
     return {
         projectRoot,
@@ -661,7 +784,13 @@ async function buildState() {
             folderCount: (latestRollback.folders || []).length
         } : null,
         system: [
-            { icon: "code", title: "Extensions programmation", value: "OK", detail: `${extensionList.length} appliquees`, kind: "ok" },
+            {
+                icon: "code",
+                title: "Extensions programmation",
+                value: extensionIssueCount === 0 ? "OK" : "Attention",
+                detail: `${appliedExtensionCount}/${extensionList.length} appliquees`,
+                kind: extensionIssueCount === 0 ? "ok" : "warning"
+            },
             { icon: "eye", title: "Watcher dossiers", value: watcher.label, detail: "Surveillance en temps reel", kind: watcher.state },
             { icon: "alert", title: "Cache Explorer", value: "Attention", detail: "Rafraichissement parfois necessaire", kind: "warning" },
             { icon: "restore", title: "Rollback", value: latestRollback ? "Disponible" : "Absent", detail: latestRollback ? latestRollback.reason : "Aucune sauvegarde creee", kind: latestRollback ? "ok" : "warning" }

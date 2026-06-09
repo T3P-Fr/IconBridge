@@ -70,21 +70,6 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
     }
 
     /**
-     * Selectionne ou retire toutes les lignes actuellement filtrees.
-     * @param {boolean} checked Nouvel etat.
-     * @param {object[]} rows Lignes visibles.
-     */
-    function toggleAll(checked, rows) {
-        setSelectedIds((previous) => {
-            const next = new Set(previous);
-            rows.forEach((resource) => {
-                checked ? next.add(resource.id) : next.delete(resource.id);
-            });
-            return next;
-        });
-    }
-
-    /**
      * Exporte la selection locale sans appeler Windows.
      */
     function exportSelection() {
@@ -142,7 +127,7 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
                 }} placeholder={mode === "folders" ? t("resources.advancedFolderPlaceholder") : t("resources.advancedFilePlaceholder")} />
             </details>
 
-            <ResourceTable resources={visibleResources} selectedIds={selectedIds} onToggle={toggleResource} onToggleAll={toggleAll} />
+            <ResourceTable resources={visibleResources} selectedIds={selectedIds} onToggle={toggleResource} />
         </section>
     );
 }

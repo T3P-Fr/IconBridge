@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Panel } from "./ui/Panel.jsx";
 import { Button } from "./ui/Button.jsx";
-import { StatusBadge } from "./ui/StatusBadge.jsx";
-import { EmptyState } from "./ui/EmptyState.jsx";
+import { ItemList } from "./item-list/ItemList.jsx";
+import { adaptResourceItems } from "./item-list/itemAdapters.js";
 
 /**
  * Liste de lecture des extensions actives pour l'accueil.
@@ -34,20 +34,12 @@ export function ActiveExtensionsList({ extensions, onManage }) {
         >
             <p className="panel-intro">{t("home.activeExtensionsHint")}</p>
 
-            <div className={`active-extension-list ${viewMode} scroll-area`}>
-                {extensions.length === 0 ? (
-                    <EmptyState message={t("home.noActiveExtensions")} />
-                ) : extensions.map((extension) => (
-                    <article className="active-extension-item" key={extension.id}>
-                        <img className="icon-preview small" src={extension.iconUrl} alt="" />
-                        <span className="active-extension-name">
-                            <strong>{extension.name}</strong>
-                            <small>{extension.label}</small>
-                        </span>
-                        <StatusBadge kind={extension.statusKind} value={extension.status} />
-                    </article>
-                ))}
-            </div>
+            <ItemList
+                items={adaptResourceItems(extensions, t)}
+                emptyMessage={t("home.noActiveExtensions")}
+                variant={viewMode}
+                className="active-extension-list"
+            />
         </Panel>
     );
 }

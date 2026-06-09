@@ -109,6 +109,7 @@ Architecture front actuelle :
 - `App.jsx` orchestre seulement l'etat, les actions et le routage local ;
 - les vues sont dans `app/src/pages/` ;
 - les composants reutilisables sont dans `app/src/components/` et `app/src/components/ui/` ;
+- `ItemList` dans `app/src/components/item-list/` sert aux etats systeme, racines, activites, extensions et dossiers ;
 - `ResourceWorkbench` et `ResourceTable` restent communs aux fichiers et dossiers ;
 - `I18nProvider` gere les langues et le fallback ;
 - `features/icon-packages/` prepare le chargement de packages d'icones en mode apercu client.
@@ -163,10 +164,17 @@ Atelier ressources :
 - bloc selection/actions sous la recherche et avant les filtres ;
 - liste scrollable en mode dashboard ;
 - composant partage `ResourceWorkbench` pour fichiers et dossiers ;
-- table partagee `ResourceTable` ;
+- liste partagee `ResourceTable` basee sur `ItemList` ;
 - ProgID masque dans la table principale des fichiers, conserve dans les donnees exportees ;
 - pas de scroll global dashboard ;
 - parametres visibles en bas a gauche.
+
+Statuts extensions :
+
+- `/api/state` lit le registre en lecture seule ;
+- statuts exposes : `applied`, `partial`, `userChoiceConflict`, `systemConflict`, `missing`, `unknown` ;
+- l'etat systeme affiche le nombre reel applique, par exemple `53/54 appliquees` ;
+- aucune ecriture registre n'est faite par cette lecture.
 
 Actions UI :
 
@@ -199,6 +207,7 @@ Packs d'icones :
   - `/` repond `200` ;
   - `/api/state` repond `200` ;
   - compteurs OK : `54 extensions`, `52 dossiers`.
+- Lecture registre testee : `.html` remonte en `userChoiceConflict`, systeme `53/54 appliquees`.
 - Build React/Vite teste avec `npm --prefix app run build`.
 
 ## Derniers commits connus

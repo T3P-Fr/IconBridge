@@ -96,6 +96,26 @@ export const messages = {
             dedicatedAssociation: "Association dediee",
             folderKnown: "Nom de dossier reconnu"
         },
+        roots: {
+            folderCount: "{count} dossier(s) reconnu(s)"
+        },
+        extensionStatus: {
+            applied: "Appliquee",
+            partial: "Incomplete",
+            userChoiceConflict: "UserChoice",
+            systemConflict: "Conflit systeme",
+            missing: "Non appliquee",
+            cacheWarning: "Cache",
+            unknown: "Inconnu"
+        },
+        extensionDetail: {
+            dedicatedProgIdActive: "ProgID dedie actif",
+            progIdIncomplete: "ProgID present, icone ou commande manquante",
+            userChoiceConflict: "Choix utilisateur Windows prioritaire",
+            systemAssociationConflict: "Association systeme concurrente",
+            registryAssociationMissing: "Association IconBridge absente",
+            registryStatusUnknown: "Etat registre non determine"
+        },
         filters: {
             development: "Developpement",
             office: "Bureautique",
@@ -312,6 +332,26 @@ export const messages = {
             dedicatedDesktopIni: "Dedicated desktop.ini",
             dedicatedAssociation: "Dedicated association",
             folderKnown: "Known folder name"
+        },
+        roots: {
+            folderCount: "{count} known folder(s)"
+        },
+        extensionStatus: {
+            applied: "Applied",
+            partial: "Incomplete",
+            userChoiceConflict: "UserChoice",
+            systemConflict: "System conflict",
+            missing: "Not applied",
+            cacheWarning: "Cache",
+            unknown: "Unknown"
+        },
+        extensionDetail: {
+            dedicatedProgIdActive: "Dedicated ProgID active",
+            progIdIncomplete: "ProgID present, icon or command missing",
+            userChoiceConflict: "Windows UserChoice has priority",
+            systemAssociationConflict: "Competing system association",
+            registryAssociationMissing: "IconBridge association missing",
+            registryStatusUnknown: "Registry state unknown"
         },
         filters: {
             development: "Development",
@@ -530,6 +570,26 @@ export const messages = {
             dedicatedAssociation: "Asociacion dedicada",
             folderKnown: "Nombre de carpeta conocido"
         },
+        roots: {
+            folderCount: "{count} carpeta(s) reconocida(s)"
+        },
+        extensionStatus: {
+            applied: "Aplicada",
+            partial: "Incompleta",
+            userChoiceConflict: "UserChoice",
+            systemConflict: "Conflicto sistema",
+            missing: "No aplicada",
+            cacheWarning: "Cache",
+            unknown: "Desconocido"
+        },
+        extensionDetail: {
+            dedicatedProgIdActive: "ProgID dedicado activo",
+            progIdIncomplete: "ProgID presente, icono o comando faltante",
+            userChoiceConflict: "Windows UserChoice tiene prioridad",
+            systemAssociationConflict: "Asociacion del sistema en conflicto",
+            registryAssociationMissing: "Asociacion IconBridge ausente",
+            registryStatusUnknown: "Estado del registro desconocido"
+        },
         filters: {
             development: "Desarrollo",
             office: "Ofimatica",
@@ -746,6 +806,26 @@ export const messages = {
             dedicatedDesktopIni: "Dedizierte desktop.ini",
             dedicatedAssociation: "Dedizierte Zuordnung",
             folderKnown: "Bekannter Ordnername"
+        },
+        roots: {
+            folderCount: "{count} erkannte Ordner"
+        },
+        extensionStatus: {
+            applied: "Angewendet",
+            partial: "Unvollstandig",
+            userChoiceConflict: "UserChoice",
+            systemConflict: "Systemkonflikt",
+            missing: "Nicht angewendet",
+            cacheWarning: "Cache",
+            unknown: "Unbekannt"
+        },
+        extensionDetail: {
+            dedicatedProgIdActive: "Dedizierte ProgID aktiv",
+            progIdIncomplete: "ProgID vorhanden, Icon oder Befehl fehlt",
+            userChoiceConflict: "Windows UserChoice hat Vorrang",
+            systemAssociationConflict: "Konkurrierende Systemzuordnung",
+            registryAssociationMissing: "IconBridge-Zuordnung fehlt",
+            registryStatusUnknown: "Registry-Status unbekannt"
         },
         filters: {
             development: "Entwicklung",
