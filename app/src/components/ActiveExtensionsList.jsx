@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Panel } from "./ui/Panel.jsx";
 import { Button } from "./ui/Button.jsx";
@@ -12,16 +13,28 @@ import { EmptyState } from "./ui/EmptyState.jsx";
  */
 export function ActiveExtensionsList({ extensions, onManage }) {
     const { t } = useI18n();
+    const [viewMode, setViewMode] = useState("list");
 
     return (
         <Panel
             title={t("home.activeExtensions")}
-            action={<Button variant="link" onClick={onManage}>{t("home.manageExtensions")}</Button>}
+            action={(
+                <div className="panel-actions">
+                    <label className="view-mode-select">
+                        <span>{t("home.viewMode")}</span>
+                        <select value={viewMode} onChange={(event) => setViewMode(event.target.value)}>
+                            <option value="list">{t("home.listView")}</option>
+                            <option value="cards">{t("home.cardView")}</option>
+                        </select>
+                    </label>
+                    <Button variant="link" onClick={onManage}>{t("home.manageExtensions")}</Button>
+                </div>
+            )}
             className="active-extensions-panel"
         >
             <p className="panel-intro">{t("home.activeExtensionsHint")}</p>
 
-            <div className="active-extension-list scroll-area">
+            <div className={`active-extension-list ${viewMode} scroll-area`}>
                 {extensions.length === 0 ? (
                     <EmptyState message={t("home.noActiveExtensions")} />
                 ) : extensions.map((extension) => (

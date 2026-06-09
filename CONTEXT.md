@@ -151,6 +151,7 @@ Dashboard :
 - actions rapides ;
 - activite recente.
 - liste simple des extensions actives en lecture seule ;
+- selecteur d'affichage `Liste` / `Cartes` dans le cadre des extensions actives ;
 - la gestion des extensions se fait uniquement dans la page `Extensions`.
 
 Atelier ressources :

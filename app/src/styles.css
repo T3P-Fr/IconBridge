@@ -202,6 +202,23 @@ button {
     color: var(--text);
 }
 
+.view-mode-select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.view-mode-select select {
+    min-height: 32px;
+    padding: 0 28px 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel-strong);
+    color: var(--text);
+}
+
 .workspace {
     display: grid;
     grid-template-columns: minmax(620px, 1fr) 630px;
@@ -330,6 +347,12 @@ button {
 
 .panel-header.large h2 {
     font-size: 22px;
+}
+
+.panel-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .panel-intro {
@@ -827,6 +850,12 @@ button {
     border-top: 1px solid var(--line);
 }
 
+.active-extension-list.cards {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 12px;
+}
+
 .active-extension-item {
     display: grid;
     grid-template-columns: 46px minmax(0, 1fr) 112px;
@@ -837,8 +866,29 @@ button {
     border-top: 1px solid var(--line);
 }
 
-.active-extension-item:first-child {
+.active-extension-list.list .active-extension-item:first-child {
     border-top: 0;
+}
+
+.active-extension-list.cards .active-extension-item {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    align-content: start;
+    gap: 10px;
+    min-height: 148px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.active-extension-list.cards .icon-preview.small {
+    width: 42px;
+    height: 42px;
+}
+
+.active-extension-list.cards .state-badge {
+    width: 100%;
 }
 
 .active-extension-name {

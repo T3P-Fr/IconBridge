@@ -67,7 +67,10 @@ export const messages = {
             activeExtensions: "Extensions actives",
             activeExtensionsHint: "Liste de consultation des extensions actuellement prises en charge. La gestion se fait dans la page Extensions.",
             manageExtensions: "Gerer",
-            noActiveExtensions: "Aucune extension active."
+            noActiveExtensions: "Aucune extension active.",
+            viewMode: "Affichage",
+            listView: "Liste",
+            cardView: "Cartes"
         },
         resources: {
             extensionsTitle: "Extensions",
@@ -281,7 +284,10 @@ export const messages = {
             activeExtensions: "Active extensions",
             activeExtensionsHint: "Read-only list of currently supported extensions. Manage them from the Extensions page.",
             manageExtensions: "Manage",
-            noActiveExtensions: "No active extension."
+            noActiveExtensions: "No active extension.",
+            viewMode: "View",
+            listView: "List",
+            cardView: "Cards"
         },
         resources: {
             extensionsTitle: "Extensions",
@@ -495,7 +501,10 @@ export const messages = {
             activeExtensions: "Extensiones activas",
             activeExtensionsHint: "Lista de consulta de las extensiones actualmente compatibles. La gestion se hace en la pagina Extensiones.",
             manageExtensions: "Gestionar",
-            noActiveExtensions: "Ninguna extension activa."
+            noActiveExtensions: "Ninguna extension activa.",
+            viewMode: "Vista",
+            listView: "Lista",
+            cardView: "Tarjetas"
         },
         resources: {
             extensionsTitle: "Extensiones",
@@ -709,7 +718,10 @@ export const messages = {
             activeExtensions: "Aktive Erweiterungen",
             activeExtensionsHint: "Nur-Lesen-Liste der aktuell unterstutzten Erweiterungen. Die Verwaltung erfolgt auf der Seite Erweiterungen.",
             manageExtensions: "Verwalten",
-            noActiveExtensions: "Keine aktive Erweiterung."
+            noActiveExtensions: "Keine aktive Erweiterung.",
+            viewMode: "Ansicht",
+            listView: "Liste",
+            cardView: "Karten"
         },
         resources: {
             extensionsTitle: "Erweiterungen",
