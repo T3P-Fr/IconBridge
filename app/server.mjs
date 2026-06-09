@@ -259,6 +259,133 @@ async function readRegistryValue(registryKey, valueName = null) {
 }
 
 /*
+Convertit une valeur REG_DWORD Windows en nombre exploitable.
+Windows renvoie souvent les couleurs sous forme 0xffbbggrr, pas en #rrggbb.
+@param {string|null} value Valeur brute renvoyee par reg.exe.
+@returns {number|null} Entier 32 bits ou null si la valeur est absente.
+*/
+function parseRegistryDword(value) {
+    const match = String(value || "").match(/0x([0-9a-f]+)/i);
+    return match ? Number.parseInt(match[1], 16) >>> 0 : null;
+}
+
+/*
+Transforme une couleur Windows en canaux RGB lisibles par CSS.
+@param {number} value Entier REG_DWORD.
+@param {"abgr"|"argb"} order Ordre des octets utilise par la cle Windows.
+@returns {{red:number,green:number,blue:number,alpha:number}} Couleur normalisee.
+*/
+function dwordToRgb(value, order = "abgr") {
+    if (order === "argb") {
+        return {
+            red: (value >>> 16) & 255,
+            green: (value >>> 8) & 255,
+            blue: value & 255,
+            alpha: (value >>> 24) & 255
+        };
+    }
+
+    return {
+        red: value & 255,
+        green: (value >>> 8) & 255,
+        blue: (value >>> 16) & 255,
+        alpha: (value >>> 24) & 255
+    };
+}
+
+/*
+Construit un code hexadecimal CSS depuis des canaux RGB.
+@param {{red:number,green:number,blue:number}} color Couleur normalisee.
+@returns {string} Couleur CSS #rrggbb.
+*/
+function toHexColor(color) {
+    return `#${[color.red, color.green, color.blue].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+/*
+Choisit une couleur de texte contrastante pour les boutons et badges accentues.
+@param {{red:number,green:number,blue:number}} color Couleur d'accent.
+@returns {string} Couleur lisible sur l'accent.
+*/
+function getAccentTextColor(color) {
+    const [red, green, blue] = [color.red, color.green, color.blue].map((channel) => {
+        const normalized = channel / 255;
+        return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+    });
+    const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+
+    return luminance > 0.46 ? "#101820" : "#ffffff";
+}
+
+/*
+Prepare les variables CSS qui seront injectees dans :root par le front.
+@param {object} options Couleur Windows deja lue et source associee.
+@returns {object} Theme d'accent serialisable pour React.
+*/
+function buildAccentTheme({ rawValue, source, order = "abgr", available = true }) {
+    const dword = parseRegistryDword(rawValue);
+    const rgb = dword === null ? { red: 47, green: 155, blue: 255, alpha: 255 } : dwordToRgb(dword, order);
+    const rgbText = `${rgb.red}, ${rgb.green}, ${rgb.blue}`;
+
+    return {
+        available,
+        source,
+        rawValue,
+        color: toHexColor(rgb),
+        rgb: rgbText,
+        text: getAccentTextColor(rgb),
+        soft: `rgba(${rgbText}, 0.18)`,
+        border: `rgba(${rgbText}, 0.42)`
+    };
+}
+
+/*
+Lit la couleur d'accent Windows sans modifier le registre.
+@returns {Promise<object>} Variables d'accent applicables au :root CSS.
+*/
+async function getWindowsAccentTheme() {
+    const candidates = [
+        {
+            key: "HKCU\\Software\\Microsoft\\Windows\\DWM",
+            valueName: "AccentColor",
+            order: "abgr",
+            label: "HKCU\\Software\\Microsoft\\Windows\\DWM\\AccentColor"
+        },
+        {
+            key: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent",
+            valueName: "AccentColorMenu",
+            order: "abgr",
+            label: "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Accent\\AccentColorMenu"
+        },
+        {
+            key: "HKCU\\Software\\Microsoft\\Windows\\DWM",
+            valueName: "ColorizationColor",
+            order: "argb",
+            label: "HKCU\\Software\\Microsoft\\Windows\\DWM\\ColorizationColor"
+        }
+    ];
+
+    for (const candidate of candidates) {
+        const rawValue = await readRegistryValue(candidate.key, candidate.valueName);
+        if (parseRegistryDword(rawValue) !== null) {
+            return buildAccentTheme({
+                rawValue,
+                source: candidate.label,
+                order: candidate.order,
+                available: true
+            });
+        }
+    }
+
+    return buildAccentTheme({
+        rawValue: "0x00ff9b2f",
+        source: "Fallback IconBridge",
+        order: "abgr",
+        available: false
+    });
+}
+
+/*
 Execute un mapping async avec une limite de concurrence pour eviter de lancer
 trop de processus reg.exe en meme temps.
 @param {Array} values Valeurs a traiter.
@@ -724,14 +851,15 @@ Construit l'etat applicatif depuis les fichiers de configuration et Windows.
 @returns {Promise<object>} Donnees consommees par le front.
 */
 async function buildState() {
-    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog, latestRollback] = await Promise.all([
+    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog, latestRollback, windowsAccent] = await Promise.all([
         readMapping(),
         readListFile("config/programming-extensions.txt"),
         readListFile("config/programming-folder-names.txt"),
         readWatchedRoots(),
         getWatcherState(),
         readActivityLog(),
-        readJsonFile(latestRollbackPath, null)
+        readJsonFile(latestRollbackPath, null),
+        getWindowsAccentTheme()
     ]);
 
     const fileExtensions = mapping.fileExtensions || {};
@@ -783,6 +911,9 @@ async function buildState() {
             registryCount: (latestRollback.registry || []).length,
             folderCount: (latestRollback.folders || []).length
         } : null,
+        appearance: {
+            accent: windowsAccent
+        },
         system: [
             {
                 icon: "code",

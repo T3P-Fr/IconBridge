@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchState, runServerAction, saveWatchedRoots } from "./lib/api.js";
 import { buildResources } from "./lib/filters.js";
+import { applyAccentTheme } from "./lib/theme.js";
 import { Layout } from "./components/Layout.jsx";
 import { PreviewDrawer } from "./components/PreviewDrawer.jsx";
 import { Toast } from "./components/ui/Toast.jsx";
@@ -35,6 +36,7 @@ export default function App() {
     */
     async function refresh() {
         const nextData = await fetchState();
+        applyAccentTheme(nextData.appearance?.accent);
         setData(nextData);
         setRootsDraft((nextData.roots || []).map((root) => root.path).join("\n"));
 
@@ -158,7 +160,7 @@ export default function App() {
         }
 
         if (activeView === "settings") {
-            return <SettingsPage data={data} rootsDraft={rootsDraft} setRootsDraft={setRootsDraft} onSaveRoots={handleSaveRoots} />;
+            return <SettingsPage data={data} rootsDraft={rootsDraft} setRootsDraft={setRootsDraft} onSaveRoots={handleSaveRoots} onRefresh={refresh} />;
         }
 
         if (activeView === "about") {

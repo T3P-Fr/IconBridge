@@ -122,7 +122,9 @@ Design utilitaire Windows / PowerToys / GitHub Desktop.
 Theme :
 
 - utilise `prefers-color-scheme` pour clair/sombre ;
-- utilise `AccentColor`/`AccentColorText` si disponibles ;
+- lit l'accent Windows en registre via `/api/state`, sans ecriture registre ;
+- injecte l'accent dans `:root` avec `--accent`, `--accent-text`, `--accent-soft` et `--accent-border` ;
+- utilise `AccentColor`/`AccentColorText` en fallback CSS avant le chargement serveur ;
 - garde un fallback bleu IconBridge.
 
 Langues :

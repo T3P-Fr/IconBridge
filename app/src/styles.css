@@ -27,6 +27,7 @@
 /*
 Windows expose parfois la couleur d'accent via les couleurs systeme CSS.
 Quand ce n'est pas disponible, les variables gardent le bleu IconBridge.
+Le serveur local remplace ensuite ces variables par l'accent Windows lu en registre.
 */
 @supports (color: AccentColor) {
     :root {
@@ -966,6 +967,66 @@ Atelier partage : la barre de selection est au-dessus des filtres, comme demande
     background: var(--panel);
     color: var(--text);
     resize: none;
+}
+
+.accent-card {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 0 14px 14px;
+}
+
+.accent-swatch {
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--accent-border);
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 0 6px var(--accent-soft);
+}
+
+.accent-copy {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.accent-copy strong {
+    color: var(--text);
+}
+
+.accent-copy small {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.accent-token-list {
+    display: grid;
+    border-top: 1px solid var(--line);
+}
+
+.accent-token-list span {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 12px;
+    min-height: 38px;
+    align-items: center;
+    padding: 0 14px;
+    border-top: 1px solid var(--line);
+}
+
+.accent-token-list span:first-child {
+    border-top: 0;
+}
+
+.accent-token-list strong {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.accent-token-list code {
+    color: var(--text);
+    overflow-wrap: anywhere;
 }
 
 .path-list {

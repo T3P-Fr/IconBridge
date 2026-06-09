@@ -208,6 +208,10 @@ export const messages = {
             title: "Parametres",
             subtitle: "Chemins sources, racines surveillees et fichiers de configuration.",
             watchedRoots: "Racines surveillees",
+            appearance: "Apparence",
+            accentApplied: "Accent Windows applique au :root",
+            accentFallback: "Fallback IconBridge applique au :root",
+            accentUnavailable: "Couleur Windows indisponible",
             files: "Fichiers"
         },
         about: {
@@ -445,6 +449,10 @@ export const messages = {
             title: "Settings",
             subtitle: "Source paths, watched roots and configuration files.",
             watchedRoots: "Watched roots",
+            appearance: "Appearance",
+            accentApplied: "Windows accent applied to :root",
+            accentFallback: "IconBridge fallback applied to :root",
+            accentUnavailable: "Windows color unavailable",
             files: "Files"
         },
         about: {
@@ -682,6 +690,10 @@ export const messages = {
             title: "Ajustes",
             subtitle: "Rutas fuente, raices vigiladas y archivos de configuracion.",
             watchedRoots: "Raices vigiladas",
+            appearance: "Apariencia",
+            accentApplied: "Acento de Windows aplicado a :root",
+            accentFallback: "Fallback de IconBridge aplicado a :root",
+            accentUnavailable: "Color de Windows no disponible",
             files: "Archivos"
         },
         about: {
@@ -919,6 +931,10 @@ export const messages = {
             title: "Einstellungen",
             subtitle: "Quellpfade, uberwachte Wurzeln und Konfigurationsdateien.",
             watchedRoots: "Uberwachte Wurzeln",
+            appearance: "Darstellung",
+            accentApplied: "Windows-Akzent auf :root angewendet",
+            accentFallback: "IconBridge-Fallback auf :root angewendet",
+            accentUnavailable: "Windows-Farbe nicht verfugbar",
             files: "Dateien"
         },
         about: {

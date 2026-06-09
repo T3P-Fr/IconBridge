@@ -240,6 +240,7 @@ async function refreshState() {
     const response = await fetch("/api/state");
     const previousSelection = state.selectedExtensions;
     state.data = await response.json();
+    applyAccentTheme(state.data.appearance?.accent);
 
     /*
     On selectionne quelques extensions au premier lancement pour rendre le bouton
@@ -250,6 +251,35 @@ async function refreshState() {
         : new Set(state.data.extensions.slice(0, 5).map((item) => item.extension));
 
     renderActiveView();
+}
+
+/*
+Applique l'accent Windows expose par le serveur sur le :root CSS.
+@param {{color?:string,text?:string,soft?:string,border?:string,available?:boolean}|null} accent Couleur d'accent serialisee.
+@returns {void}
+*/
+function applyAccentTheme(accent) {
+    if (!accent) {
+        return;
+    }
+
+    const root = document.documentElement;
+    const variables = {
+        "--accent": accent.color,
+        "--accent-text": accent.text,
+        "--accent-soft": accent.soft,
+        "--accent-border": accent.border,
+        "--blue": accent.color,
+        "--blue-soft": accent.soft
+    };
+
+    for (const [name, value] of Object.entries(variables)) {
+        if (typeof value === "string" && value.trim().length > 0) {
+            root.style.setProperty(name, value);
+        }
+    }
+
+    root.dataset.accentSource = accent.available ? "windows" : "fallback";
 }
 
 /*
