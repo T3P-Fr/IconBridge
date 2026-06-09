@@ -4,11 +4,11 @@ import { Page } from "../components/ui/Page.jsx";
 import { Panel } from "../components/ui/Panel.jsx";
 import { Button } from "../components/ui/Button.jsx";
 
-/**
- * Page journal avec rafraichissement manuel.
- * @param {{data:object, onRefresh:Function}} props Donnees et callback.
- * @returns {JSX.Element} Journal complet.
- */
+/*
+Page journal avec rafraichissement manuel.
+@param {{data:object, onRefresh:Function}} props Donnees et callback.
+@returns {JSX.Element} Journal complet.
+*/
 export function JournalPage({ data, onRefresh }) {
     const { t } = useI18n();
 

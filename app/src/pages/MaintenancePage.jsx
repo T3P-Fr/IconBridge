@@ -5,11 +5,11 @@ import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Page } from "../components/ui/Page.jsx";
 import { Panel } from "../components/ui/Panel.jsx";
 
-/**
- * Page des operations sensibles et de restauration.
- * @param {{data:object, onRunAction:Function}} props Donnees serveur.
- * @returns {JSX.Element} Page maintenance.
- */
+/*
+Page des operations sensibles et de restauration.
+@param {{data:object, onRunAction:Function}} props Donnees serveur.
+@returns {JSX.Element} Page maintenance.
+*/
 export function MaintenancePage({ data, onRunAction }) {
     const { t, formatDate } = useI18n();
     const rollback = data.rollback;

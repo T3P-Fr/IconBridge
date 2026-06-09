@@ -2,12 +2,12 @@ import { ResourceWorkbench } from "../components/ResourceWorkbench.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Page } from "../components/ui/Page.jsx";
 
-/**
- * Page generique pour les ressources selectionnables.
- * Fichiers et dossiers gardent la meme structure, seul le mode change.
- * @param {{mode:"files"|"folders", data:object, resources:object[], selectedIds:Set<string>, setSelectedIds:Function, onRunAction:Function}} props Configuration.
- * @returns {JSX.Element} Page ressource.
- */
+/*
+Page generique pour les ressources selectionnables.
+Fichiers et dossiers gardent la meme structure, seul le mode change.
+@param {{mode:"files"|"folders", data:object, resources:object[], selectedIds:Set<string>, setSelectedIds:Function, onRunAction:Function}} props Configuration.
+@returns {JSX.Element} Page ressource.
+*/
 export function ResourcesPage({ mode, data, resources, selectedIds, setSelectedIds, onRunAction }) {
     const { t } = useI18n();
     const isFolderMode = mode === "folders";

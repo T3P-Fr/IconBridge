@@ -14,6 +14,20 @@ IconBridge applique les icones de themes d'IDE, notamment VSCode Icons, dans Win
 - Le mapping principal est `C:\Dev\IconBridge\windows-icon-mapping.json`.
 - L'extension VSCode source est `C:\Users\hopem\.vscode\extensions\vscode-icons-team.vscode-icons-12.18.0`.
 
+## Convention commentaires
+
+Utiliser des commentaires bloc simples, meme pour les descriptions de fonctions :
+
+```javascript
+/*
+Explique l'intention du bloc ou de la fonction.
+@param {string} value Valeur recue.
+@returns {string} Valeur transformee.
+*/
+```
+
+Ne pas utiliser `/**` et ne pas prefixer les lignes internes avec `*`.
+
 ## Strategie abandonnee
 
 Ne jamais modifier cette cle :

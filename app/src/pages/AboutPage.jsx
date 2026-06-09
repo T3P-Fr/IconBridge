@@ -1,11 +1,11 @@
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Page } from "../components/ui/Page.jsx";
 
-/**
- * Page de contexte produit.
- * @param {{data:object}} props Etat serveur.
- * @returns {JSX.Element} Page a propos.
- */
+/*
+Page de contexte produit.
+@param {{data:object}} props Etat serveur.
+@returns {JSX.Element} Page a propos.
+*/
 export function AboutPage({ data }) {
     const { t } = useI18n();
 

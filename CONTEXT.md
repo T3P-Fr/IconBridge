@@ -9,6 +9,7 @@ Projet local : `C:\Dev\IconBridge`
 - Utiliser Git a chaque etape stable.
 - Ne jamais appliquer au registre sans confirmation explicite.
 - Ne jamais modifier `HKCU\Software\Classes\Applications\Code.exe\DefaultIcon`.
+- Commentaires bloc au format `/* ... */`, sans `/**` ni `*` decoratif au debut des lignes internes.
 
 ## Objectif produit
 

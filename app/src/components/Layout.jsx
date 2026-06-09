@@ -16,11 +16,11 @@ const footerNavigation = [
     { id: "about", labelKey: "nav.about", icon: "info" }
 ];
 
-/**
- * Coquille globale : la sidebar reste fixe pendant que la page active change.
- * @param {{activeView:string, setActiveView:Function, children:React.ReactNode}} props Etat de navigation.
- * @returns {JSX.Element} Layout applicatif.
- */
+/*
+Coquille globale : la sidebar reste fixe pendant que la page active change.
+@param {{activeView:string, setActiveView:Function, children:React.ReactNode}} props Etat de navigation.
+@returns {JSX.Element} Layout applicatif.
+*/
 export function Layout({ activeView, setActiveView, children }) {
     const { t } = useI18n();
 

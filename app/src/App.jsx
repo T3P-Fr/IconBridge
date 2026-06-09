@@ -14,11 +14,11 @@ import { MaintenancePage } from "./pages/MaintenancePage.jsx";
 import { ResourcesPage } from "./pages/ResourcesPage.jsx";
 import { SettingsPage } from "./pages/SettingsPage.jsx";
 
-/**
- * Application React racine.
- * Elle orchestre l'etat serveur, la navigation locale et les actions Windows confirmees.
- * @returns {JSX.Element} Interface IconBridge.
- */
+/*
+Application React racine.
+Elle orchestre l'etat serveur, la navigation locale et les actions Windows confirmees.
+@returns {JSX.Element} Interface IconBridge.
+*/
 export default function App() {
     const { t } = useI18n();
     const [data, setData] = useState(null);
@@ -29,10 +29,10 @@ export default function App() {
     const [toast, setToast] = useState("");
     const [rootsDraft, setRootsDraft] = useState("");
 
-    /**
-     * Recharge l'etat expose par Node et initialise les selections lisibles.
-     * Le serveur reste la source de verite pour les scripts et les chemins.
-     */
+    /*
+    Recharge l'etat expose par Node et initialise les selections lisibles.
+    Le serveur reste la source de verite pour les scripts et les chemins.
+    */
     async function refresh() {
         const nextData = await fetchState();
         setData(nextData);
@@ -52,12 +52,12 @@ export default function App() {
 
     const resources = useMemo(() => data ? buildResources(data, t) : { files: [], folders: [] }, [data, t]);
 
-    /**
-     * Lance une action serveur en ajoutant la selection quand le script la supporte.
-     * Aucun appel de ce gestionnaire n'est declenche automatiquement au chargement.
-     * @param {string} actionName Action API.
-     * @param {{selectedOnly?:boolean}} options Options venant du bouton.
-     */
+    /*
+    Lance une action serveur en ajoutant la selection quand le script la supporte.
+    Aucun appel de ce gestionnaire n'est declenche automatiquement au chargement.
+    @param {string} actionName Action API.
+    @param {{selectedOnly?:boolean}} options Options venant du bouton.
+    */
     async function handleAction(actionName, options = {}) {
         try {
             const payload = options.selectedOnly ? { extensions: Array.from(selectedFiles) } : {};
@@ -76,9 +76,9 @@ export default function App() {
         }
     }
 
-    /**
-     * Sauvegarde les racines de dossiers sans lancer de scan immediat.
-     */
+    /*
+    Sauvegarde les racines de dossiers sans lancer de scan immediat.
+    */
     async function handleSaveRoots() {
         try {
             await saveWatchedRoots(rootsDraft.split(/\r?\n/));
@@ -100,10 +100,10 @@ export default function App() {
         </Layout>
     );
 
-    /**
-     * Routeur local volontairement simple.
-     * @returns {JSX.Element|null} Page active.
-     */
+    /*
+    Routeur local volontairement simple.
+    @returns {JSX.Element|null} Page active.
+    */
     function renderPage() {
         const watcher = data.system.find((item) => item.title === "Watcher dossiers");
 

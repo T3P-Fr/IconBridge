@@ -972,19 +972,19 @@ export const messages = {
 };
 
 /*
- * Les langues supplementaires heritent du francais pour les chaines encore non traduites.
- * Cela garde l'application totalement utilisable meme si un pack de traduction est partiel.
- */
+Les langues supplementaires heritent du francais pour les chaines encore non traduites.
+Cela garde l'application totalement utilisable meme si un pack de traduction est partiel.
+*/
 for (const locale of ["es", "de", "it", "pt"]) {
     messages[locale] = mergeLocale(messages.fr, messages[locale]);
 }
 
-/**
- * Fusionne recursivement une langue partielle avec la langue de reference.
- * @param {object} fallback Langue complete de reference.
- * @param {object} override Langue partielle a appliquer.
- * @returns {object} Langue complete.
- */
+/*
+Fusionne recursivement une langue partielle avec la langue de reference.
+@param {object} fallback Langue complete de reference.
+@param {object} override Langue partielle a appliquer.
+@returns {object} Langue complete.
+*/
 function mergeLocale(fallback, override = {}) {
     const merged = { ...fallback };
 

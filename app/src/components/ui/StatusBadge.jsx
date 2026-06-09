@@ -1,8 +1,8 @@
-/**
- * Badge d'etat compact partage par les tables et panneaux systeme.
- * @param {{kind?:string, value:string, detail?:string}} props Etat a presenter.
- * @returns {JSX.Element} Badge avec point colore.
- */
+/*
+Badge d'etat compact partage par les tables et panneaux systeme.
+@param {{kind?:string, value:string, detail?:string}} props Etat a presenter.
+@returns {JSX.Element} Badge avec point colore.
+*/
 export function StatusBadge({ kind = "ok", value, detail = "" }) {
     return (
         <span className={`state-badge ${kind}`}>

@@ -25,9 +25,9 @@
 }
 
 /*
- * Windows expose parfois la couleur d'accent via les couleurs systeme CSS.
- * Quand ce n'est pas disponible, les variables gardent le bleu IconBridge.
- */
+Windows expose parfois la couleur d'accent via les couleurs systeme CSS.
+Quand ce n'est pas disponible, les variables gardent le bleu IconBridge.
+*/
 @supports (color: AccentColor) {
     :root {
         --accent: AccentColor;
@@ -38,9 +38,9 @@
 }
 
 /*
- * Le theme clair s'active automatiquement si l'utilisateur l'a choisi dans l'OS.
- * Les composants gardent les memes variables, ce qui evite une double feuille CSS.
- */
+Le theme clair s'active automatiquement si l'utilisateur l'a choisi dans l'OS.
+Les composants gardent les memes variables, ce qui evite une double feuille CSS.
+*/
 @media (prefers-color-scheme: light) {
     :root {
         --bg: #eef3f6;
@@ -96,9 +96,9 @@ button {
 }
 
 /*
- * La coquille interdit le scroll global pour garder Parametres/A propos visibles.
- * Les tableaux gerent leur propre defilement.
- */
+La coquille interdit le scroll global pour garder Parametres/A propos visibles.
+Les tableaux gerent leur propre defilement.
+*/
 .app-shell {
     display: grid;
     grid-template-columns: 224px minmax(940px, 1fr);
@@ -303,9 +303,9 @@ button {
 }
 
 /*
- * Panneaux et tables partagent les memes primitives pour que fichiers/dossiers
- * restent alignes visuellement.
- */
+Panneaux et tables partagent les memes primitives pour que fichiers/dossiers
+restent alignes visuellement.
+*/
 .panel,
 .right-panel,
 .action-card,
@@ -556,8 +556,8 @@ button {
 }
 
 /*
- * Atelier partage : la barre de selection est au-dessus des filtres, comme demande.
- */
+Atelier partage : la barre de selection est au-dessus des filtres, comme demande.
+*/
 .right-panel {
     display: grid;
     grid-template-rows: auto auto auto auto auto minmax(0, 1fr);

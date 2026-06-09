@@ -1,12 +1,12 @@
 import { Icon } from "../../lib/icons.jsx";
 import { EmptyState } from "../ui/EmptyState.jsx";
 
-/**
- * Liste generique d'elements metier.
- * Elle couvre les etats systeme, racines, activite, extensions et dossiers.
- * @param {{items:object[], title?:string, action?:React.ReactNode, selectable?:boolean, selectedIds?:Set<string>, onToggle?:Function, emptyMessage?:string, variant?:string, className?:string}} props Configuration.
- * @returns {JSX.Element} Liste ou grille d'items.
- */
+/*
+Liste generique d'elements metier.
+Elle couvre les etats systeme, racines, activite, extensions et dossiers.
+@param {{items:object[], title?:string, action?:React.ReactNode, selectable?:boolean, selectedIds?:Set<string>, onToggle?:Function, emptyMessage?:string, variant?:string, className?:string}} props Configuration.
+@returns {JSX.Element} Liste ou grille d'items.
+*/
 export function ItemList({
     items,
     title = "",
@@ -44,11 +44,11 @@ export function ItemList({
     );
 }
 
-/**
- * Ligne/carte unique.
- * @param {{item:object, selectable:boolean, checked:boolean, onToggle:Function}} props Donnees d'item.
- * @returns {JSX.Element} Element visuel.
- */
+/*
+Ligne/carte unique.
+@param {{item:object, selectable:boolean, checked:boolean, onToggle:Function}} props Donnees d'item.
+@returns {JSX.Element} Element visuel.
+*/
 function ItemListItem({ item, selectable, checked, onToggle }) {
     return (
         <article className={`item-list-item ${item.tone || ""}`.trim()}>
@@ -71,11 +71,11 @@ function ItemListItem({ item, selectable, checked, onToggle }) {
     );
 }
 
-/**
- * Icone flexible : image, masque colorisable ou symbole interne.
- * @param {{icon?:{type?:string,src?:string,name?:string,tone?:string,label?:string}}} props Icone normalisee.
- * @returns {JSX.Element} Icone rendue.
- */
+/*
+Icone flexible : image, masque colorisable ou symbole interne.
+@param {{icon?:{type?:string,src?:string,name?:string,tone?:string,label?:string}}} props Icone normalisee.
+@returns {JSX.Element} Icone rendue.
+*/
 function ItemIcon({ icon = {} }) {
     const type = icon.type || (icon.src ? "image" : "symbol");
     const toneStyle = icon.color ? { "--item-icon-color": icon.color } : undefined;
@@ -95,11 +95,11 @@ function ItemIcon({ icon = {} }) {
     );
 }
 
-/**
- * Statut commun avec point colore et commentaire.
- * @param {{status:{kind?:string,label:string,description?:string,color?:string}}} props Statut normalise.
- * @returns {JSX.Element} Statut affiche.
- */
+/*
+Statut commun avec point colore et commentaire.
+@param {{status:{kind?:string,label:string,description?:string,color?:string}}} props Statut normalise.
+@returns {JSX.Element} Statut affiche.
+*/
 function ItemStatus({ status }) {
     const style = status.color ? { "--item-status-color": status.color } : undefined;
 

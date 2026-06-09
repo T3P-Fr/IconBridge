@@ -1,7 +1,7 @@
-/**
- * Recupere l'etat complet expose par le serveur local.
- * @returns {Promise<object>} Etat applicatif pret a etre rendu.
- */
+/*
+Recupere l'etat complet expose par le serveur local.
+@returns {Promise<object>} Etat applicatif pret a etre rendu.
+*/
 export async function fetchState() {
     const response = await fetch("/api/state");
     if (!response.ok) {
@@ -11,12 +11,12 @@ export async function fetchState() {
     return response.json();
 }
 
-/**
- * Lance une action serveur en gardant le front ignorant des scripts PowerShell.
- * @param {string} actionName Identifiant de l'action API.
- * @param {object} payload Donnees optionnelles, par exemple la selection.
- * @returns {Promise<object>} Resultat normalise par le serveur.
- */
+/*
+Lance une action serveur en gardant le front ignorant des scripts PowerShell.
+@param {string} actionName Identifiant de l'action API.
+@param {object} payload Donnees optionnelles, par exemple la selection.
+@returns {Promise<object>} Resultat normalise par le serveur.
+*/
 export async function runServerAction(actionName, payload = {}) {
     const response = await fetch(`/api/actions/${actionName}`, {
         method: "POST",
@@ -31,11 +31,11 @@ export async function runServerAction(actionName, payload = {}) {
     return response.json();
 }
 
-/**
- * Enregistre les racines surveillees depuis la page Parametres.
- * @param {string[]} roots Chemins saisis par l'utilisateur.
- * @returns {Promise<object>} Reponse de sauvegarde.
- */
+/*
+Enregistre les racines surveillees depuis la page Parametres.
+@param {string[]} roots Chemins saisis par l'utilisateur.
+@returns {Promise<object>} Reponse de sauvegarde.
+*/
 export async function saveWatchedRoots(roots) {
     const response = await fetch("/api/settings/roots", {
         method: "POST",

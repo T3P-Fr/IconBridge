@@ -1,7 +1,7 @@
-/**
- * Taxonomie commune aux fichiers et aux dossiers.
- * Les familles vides restent visibles pour preparer l'extension future du mapping.
- */
+/*
+Taxonomie commune aux fichiers et aux dossiers.
+Les familles vides restent visibles pour preparer l'extension future du mapping.
+*/
 export const filterGroups = [
     {
         id: "development",
@@ -152,11 +152,11 @@ const folderMap = new Map([
     ["folders:docs", ["docs", "logs", "package", "plugins", "scripts", "tools"]]
 ]);
 
-/**
- * Transforme l'etat serveur en ressources homogenes pour la table React.
- * @param {object} data Etat serveur.
- * @returns {{files:object[], folders:object[]}} Ressources normalisees.
- */
+/*
+Transforme l'etat serveur en ressources homogenes pour la table React.
+@param {object} data Etat serveur.
+@returns {{files:object[], folders:object[]}} Ressources normalisees.
+*/
 export function buildResources(data, t = (key) => key) {
     return {
         files: (data.extensions || []).map((item) => {
@@ -192,11 +192,11 @@ export function buildResources(data, t = (key) => key) {
     };
 }
 
-/**
- * Retourne les filtres rattaches a une ressource.
- * @param {object} resource Ressource normalisee.
- * @returns {string[]} Cles de filtres.
- */
+/*
+Retourne les filtres rattaches a une ressource.
+@param {object} resource Ressource normalisee.
+@returns {string[]} Cles de filtres.
+*/
 export function getResourceFilterKeys(resource) {
     const sourceMap = resource.kind === "folder" ? folderMap : extensionMap;
     const value = resource.id.toLowerCase();
@@ -211,11 +211,11 @@ export function getResourceFilterKeys(resource) {
     return keys;
 }
 
-/**
- * Compte les ressources visibles par sous-filtre.
- * @param {object[]} resources Ressources a compter.
- * @returns {Map<string, number>} Compteurs par cle de filtre.
- */
+/*
+Compte les ressources visibles par sous-filtre.
+@param {object[]} resources Ressources a compter.
+@returns {Map<string, number>} Compteurs par cle de filtre.
+*/
 export function countFilters(resources) {
     const counts = new Map();
 
@@ -228,11 +228,11 @@ export function countFilters(resources) {
     return counts;
 }
 
-/**
- * Convertit le champ avance en tokens explicites.
- * @param {string} value Texte separe par antislash, virgules ou espaces.
- * @returns {Set<string>} Tokens normalises.
- */
+/*
+Convertit le champ avance en tokens explicites.
+@param {string} value Texte separe par antislash, virgules ou espaces.
+@returns {Set<string>} Tokens normalises.
+*/
 export function parseAdvancedTokens(value) {
     return new Set(
         String(value || "")
@@ -242,12 +242,12 @@ export function parseAdvancedTokens(value) {
     );
 }
 
-/**
- * Applique recherche, accordéon et champ avance a une liste homogene.
- * @param {object[]} resources Ressources candidates.
- * @param {{query:string, selectedFilterKeys:Set<string>, advancedText:string, useAdvanced:boolean}} filters Etat des filtres.
- * @returns {object[]} Ressources visibles.
- */
+/*
+Applique recherche, accordéon et champ avance a une liste homogene.
+@param {object[]} resources Ressources candidates.
+@param {{query:string, selectedFilterKeys:Set<string>, advancedText:string, useAdvanced:boolean}} filters Etat des filtres.
+@returns {object[]} Ressources visibles.
+*/
 export function filterResources(resources, filters) {
     const query = filters.query.trim().toLowerCase();
     const advancedTokens = parseAdvancedTokens(filters.advancedText);

@@ -6,12 +6,12 @@ import { FilterAccordion } from "./FilterAccordion.jsx";
 import { ResourceTable } from "./ResourceTable.jsx";
 import { Button } from "./ui/Button.jsx";
 
-/**
- * Atelier partage par les fichiers et les dossiers.
- * Cette couche porte la recherche, les filtres, la selection et les actions visibles.
- * @param {{title:string, resources:object[], selectedIds:Set<string>, setSelectedIds:Function, onRunAction:Function, mode:"files"|"folders", compact?:boolean}} props Configuration de l'atelier.
- * @returns {JSX.Element} Panneau complet de gestion des ressources.
- */
+/*
+Atelier partage par les fichiers et les dossiers.
+Cette couche porte la recherche, les filtres, la selection et les actions visibles.
+@param {{title:string, resources:object[], selectedIds:Set<string>, setSelectedIds:Function, onRunAction:Function, mode:"files"|"folders", compact?:boolean}} props Configuration de l'atelier.
+@returns {JSX.Element} Panneau complet de gestion des ressources.
+*/
 export function ResourceWorkbench({ title, resources, selectedIds, setSelectedIds, onRunAction, mode, compact = false }) {
     const { t } = useI18n();
     const [query, setQuery] = useState("");
@@ -30,10 +30,10 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
         useAdvanced
     }), [resources, query, selectedFilterKeys, advancedText, useAdvanced]);
 
-    /**
-     * Ouvre ou ferme une famille sans reconstruire toute la taxonomie.
-     * @param {string} groupId Identifiant de groupe.
-     */
+    /*
+    Ouvre ou ferme une famille sans reconstruire toute la taxonomie.
+    @param {string} groupId Identifiant de groupe.
+    */
     function toggleGroup(groupId) {
         setOpenGroups((previous) => {
             const next = new Set(previous);
@@ -42,10 +42,10 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
         });
     }
 
-    /**
-     * Active un sous-filtre sous forme de bouton, sans case a cocher imbriquee.
-     * @param {string} filterKey Cle groupe:sous-filtre.
-     */
+    /*
+    Active un sous-filtre sous forme de bouton, sans case a cocher imbriquee.
+    @param {string} filterKey Cle groupe:sous-filtre.
+    */
     function toggleFilterKey(filterKey) {
         setUseAdvanced(false);
         setAdvancedText("");
@@ -56,11 +56,11 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
         });
     }
 
-    /**
-     * Modifie la selection d'une ressource visible.
-     * @param {string} id Identifiant de ressource.
-     * @param {boolean} checked Nouvel etat.
-     */
+    /*
+    Modifie la selection d'une ressource visible.
+    @param {string} id Identifiant de ressource.
+    @param {boolean} checked Nouvel etat.
+    */
     function toggleResource(id, checked) {
         setSelectedIds((previous) => {
             const next = new Set(previous);
@@ -69,9 +69,9 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
         });
     }
 
-    /**
-     * Exporte la selection locale sans appeler Windows.
-     */
+    /*
+    Exporte la selection locale sans appeler Windows.
+    */
     function exportSelection() {
         const selectedResources = resources.filter((resource) => selectedIds.has(resource.id));
         const blob = new Blob([JSON.stringify(selectedResources, null, 4)], { type: "application/json" });

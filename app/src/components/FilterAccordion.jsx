@@ -2,12 +2,12 @@ import { useI18n } from "../i18n/I18nProvider.jsx";
 import { filterGroups, filterLabelKeys } from "../lib/filters.js";
 import { EmptyState } from "./ui/EmptyState.jsx";
 
-/**
- * Accordéon de filtres sans cases a cocher.
- * Les sous-filtres sont des boutons actifs/inactifs pour garder l'interface dense.
- * @param {{resources:object[], counts:Map<string, number>, openGroups:Set<string>, selectedKeys:Set<string>, onToggleGroup:Function, onToggleKey:Function}} props Etat de filtrage.
- * @returns {JSX.Element} Accordéon partage entre fichiers et dossiers.
- */
+/*
+Accordéon de filtres sans cases a cocher.
+Les sous-filtres sont des boutons actifs/inactifs pour garder l'interface dense.
+@param {{resources:object[], counts:Map<string, number>, openGroups:Set<string>, selectedKeys:Set<string>, onToggleGroup:Function, onToggleKey:Function}} props Etat de filtrage.
+@returns {JSX.Element} Accordéon partage entre fichiers et dossiers.
+*/
 export function FilterAccordion({ resources, counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }) {
     const { t } = useI18n();
 

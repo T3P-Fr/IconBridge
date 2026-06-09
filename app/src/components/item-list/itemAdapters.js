@@ -1,9 +1,9 @@
-/**
- * Traduit les titres serveur connus sans imposer au backend de changer maintenant.
- * @param {string} title Titre serveur francais.
- * @param {Function} t Fonction de traduction.
- * @returns {string} Titre localise.
- */
+/*
+Traduit les titres serveur connus sans imposer au backend de changer maintenant.
+@param {string} title Titre serveur francais.
+@param {Function} t Fonction de traduction.
+@returns {string} Titre localise.
+*/
 export function translateSystemTitle(title, t) {
     const keys = new Map([
         ["Extensions programmation", "home.previewExtensions"],
@@ -15,12 +15,12 @@ export function translateSystemTitle(title, t) {
     return keys.has(title) ? t(keys.get(title)) : title;
 }
 
-/**
- * Traduit les petits statuts serveur recurrents.
- * @param {string} value Valeur serveur.
- * @param {Function} t Fonction de traduction.
- * @returns {string} Valeur localisee.
- */
+/*
+Traduit les petits statuts serveur recurrents.
+@param {string} value Valeur serveur.
+@param {Function} t Fonction de traduction.
+@returns {string} Valeur localisee.
+*/
 export function translateStatusValue(value, t) {
     const keys = new Map([
         ["OK", "common.ok"],
@@ -34,13 +34,13 @@ export function translateStatusValue(value, t) {
     return keys.has(value) ? t(keys.get(value)) : value;
 }
 
-/**
- * Construit un statut visuel commun.
- * @param {string} kind Type d'etat.
- * @param {string} label Libelle.
- * @param {string} description Detail optionnel.
- * @returns {object} Statut normalise.
- */
+/*
+Construit un statut visuel commun.
+@param {string} kind Type d'etat.
+@param {string} label Libelle.
+@param {string} description Detail optionnel.
+@returns {object} Statut normalise.
+*/
 export function buildStatus(kind, label, description = "") {
     return {
         kind,
@@ -55,12 +55,12 @@ export function buildStatus(kind, label, description = "") {
     };
 }
 
-/**
- * Adapte les etats systeme vers ItemList.
- * @param {object[]} items Etats serveur.
- * @param {Function} t Fonction i18n.
- * @returns {object[]} Items normalises.
- */
+/*
+Adapte les etats systeme vers ItemList.
+@param {object[]} items Etats serveur.
+@param {Function} t Fonction i18n.
+@returns {object[]} Items normalises.
+*/
 export function adaptSystemItems(items, t) {
     return items.map((item) => ({
         id: `system:${item.title}`,
@@ -71,12 +71,12 @@ export function adaptSystemItems(items, t) {
     }));
 }
 
-/**
- * Adapte les racines surveillees vers ItemList.
- * @param {object[]} roots Racines serveur.
- * @param {Function} t Fonction i18n.
- * @returns {object[]} Items normalises.
- */
+/*
+Adapte les racines surveillees vers ItemList.
+@param {object[]} roots Racines serveur.
+@param {Function} t Fonction i18n.
+@returns {object[]} Items normalises.
+*/
 export function adaptRootItems(roots, t) {
     return roots.map((root) => {
         const kind = root.state === "Actif" ? "ok" : "warning";
@@ -92,12 +92,12 @@ export function adaptRootItems(roots, t) {
     });
 }
 
-/**
- * Adapte l'activite recente et le journal complet vers ItemList.
- * @param {object[]} entries Entrees serveur.
- * @param {{formatDate:Function}} helpers Helpers de formatage.
- * @returns {object[]} Items normalises.
- */
+/*
+Adapte l'activite recente et le journal complet vers ItemList.
+@param {object[]} entries Entrees serveur.
+@param {{formatDate:Function}} helpers Helpers de formatage.
+@returns {object[]} Items normalises.
+*/
 export function adaptActivityItems(entries, { formatDate }) {
     return entries.map((entry, index) => ({
         id: `activity:${entry.createdAt || entry.time}:${index}`,
@@ -109,12 +109,12 @@ export function adaptActivityItems(entries, { formatDate }) {
     }));
 }
 
-/**
- * Adapte les ressources fichiers/dossiers vers ItemList.
- * @param {object[]} resources Ressources front.
- * @param {Function} t Fonction i18n.
- * @returns {object[]} Items normalises.
- */
+/*
+Adapte les ressources fichiers/dossiers vers ItemList.
+@param {object[]} resources Ressources front.
+@param {Function} t Fonction i18n.
+@returns {object[]} Items normalises.
+*/
 export function adaptResourceItems(resources, t) {
     return resources.map((resource) => ({
         id: resource.id,

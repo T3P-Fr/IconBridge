@@ -5,11 +5,11 @@ import { StatusBadge } from "../../components/ui/StatusBadge.jsx";
 import { Icon } from "../../lib/icons.jsx";
 import { countMappingEntries, detectPackageType, filterIconFiles, readMappingFile } from "./iconPackageUtils.js";
 
-/**
- * Chargeur de package d'icones en mode apercu.
- * Il prepare l'architecture d'import sans ecriture disque ni action Windows.
- * @returns {JSX.Element} Interface de chargement.
- */
+/*
+Chargeur de package d'icones en mode apercu.
+Il prepare l'architecture d'import sans ecriture disque ni action Windows.
+@returns {JSX.Element} Interface de chargement.
+*/
 export function IconPackageLoader() {
     const { t } = useI18n();
     const [mappingName, setMappingName] = useState("");
@@ -26,10 +26,10 @@ export function IconPackageLoader() {
         empty: t("packages.noMapping")
     }[packageType];
 
-    /**
-     * Lit un mapping JSON et garde seulement son apercu en memoire.
-     * @param {React.ChangeEvent<HTMLInputElement>} event Evenement input fichier.
-     */
+    /*
+    Lit un mapping JSON et garde seulement son apercu en memoire.
+    @param {React.ChangeEvent<HTMLInputElement>} event Evenement input fichier.
+    */
     async function handleMappingChange(event) {
         const file = event.target.files?.[0];
         if (!file) {
@@ -47,10 +47,10 @@ export function IconPackageLoader() {
         }
     }
 
-    /**
-     * Garde la liste des icones selectionnees sans transferer leur contenu au serveur.
-     * @param {React.ChangeEvent<HTMLInputElement>} event Evenement input fichiers.
-     */
+    /*
+    Garde la liste des icones selectionnees sans transferer leur contenu au serveur.
+    @param {React.ChangeEvent<HTMLInputElement>} event Evenement input fichiers.
+    */
     function handleIconsChange(event) {
         setIcons(filterIconFiles(event.target.files));
     }

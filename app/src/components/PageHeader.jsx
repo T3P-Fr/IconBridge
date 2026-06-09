@@ -1,8 +1,8 @@
-/**
- * En-tete compact reutilise sur les pages produit.
- * @param {{title:string, subtitle:string, pill?:string, kind?:string}} props Texte et etat de badge.
- * @returns {JSX.Element} En-tete de page.
- */
+/*
+En-tete compact reutilise sur les pages produit.
+@param {{title:string, subtitle:string, pill?:string, kind?:string}} props Texte et etat de badge.
+@returns {JSX.Element} En-tete de page.
+*/
 export function PageHeader({ title, subtitle, pill = "", kind = "ok" }) {
     return (
         <header className="hero">

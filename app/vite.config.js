@@ -1,10 +1,10 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 
-/**
- * Configuration Vite de l'interface React.
- * Le proxy garde le serveur Node comme source de verite pour les scripts Windows.
- */
+/*
+Configuration Vite de l'interface React.
+Le proxy garde le serveur Node comme source de verite pour les scripts Windows.
+*/
 export default defineConfig({
     plugins: [react()],
     server: {

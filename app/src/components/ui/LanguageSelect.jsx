@@ -1,9 +1,9 @@
 import { useI18n } from "../../i18n/I18nProvider.jsx";
 
-/**
- * Selecteur de langue compact place dans la sidebar.
- * @returns {JSX.Element} Controle de langue.
- */
+/*
+Selecteur de langue compact place dans la sidebar.
+@returns {JSX.Element} Controle de langue.
+*/
 export function LanguageSelect() {
     const { language, languages, setLanguage, t } = useI18n();
 

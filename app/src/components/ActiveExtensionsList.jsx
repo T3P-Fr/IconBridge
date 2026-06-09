@@ -5,12 +5,12 @@ import { Button } from "./ui/Button.jsx";
 import { ItemList } from "./item-list/ItemList.jsx";
 import { adaptResourceItems } from "./item-list/itemAdapters.js";
 
-/**
- * Liste de lecture des extensions actives pour l'accueil.
- * L'accueil informe ; la page Extensions reste le seul endroit de gestion.
- * @param {{extensions:object[], onManage:Function}} props Extensions normalisees et navigation.
- * @returns {JSX.Element} Panneau de consultation.
- */
+/*
+Liste de lecture des extensions actives pour l'accueil.
+L'accueil informe ; la page Extensions reste le seul endroit de gestion.
+@param {{extensions:object[], onManage:Function}} props Extensions normalisees et navigation.
+@returns {JSX.Element} Panneau de consultation.
+*/
 export function ActiveExtensionsList({ extensions, onManage }) {
     const { t } = useI18n();
     const [viewMode, setViewMode] = useState("list");

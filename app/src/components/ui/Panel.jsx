@@ -1,9 +1,9 @@
-/**
- * Panneau standard avec en-tete optionnel.
- * Toute section repetee passe par ce composant pour garder l'espacement coherent.
- * @param {{title?:string, action?:React.ReactNode, children:React.ReactNode, className?:string}} props Contenu du panneau.
- * @returns {JSX.Element} Section panneau.
- */
+/*
+Panneau standard avec en-tete optionnel.
+Toute section repetee passe par ce composant pour garder l'espacement coherent.
+@param {{title?:string, action?:React.ReactNode, children:React.ReactNode, className?:string}} props Contenu du panneau.
+@returns {JSX.Element} Section panneau.
+*/
 export function Panel({ title, action, children, className = "" }) {
     return (
         <section className={`panel ${className}`.trim()}>

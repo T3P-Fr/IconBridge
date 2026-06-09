@@ -2,11 +2,11 @@ import { Icon } from "../lib/icons.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Button } from "./ui/Button.jsx";
 
-/**
- * Drawer d'apercu structure, alimente par la sortie parse du serveur.
- * @param {{preview:object|null, onClose:Function}} props Dernier apercu.
- * @returns {JSX.Element|null} Panneau flottant ou rien.
- */
+/*
+Drawer d'apercu structure, alimente par la sortie parse du serveur.
+@param {{preview:object|null, onClose:Function}} props Dernier apercu.
+@returns {JSX.Element|null} Panneau flottant ou rien.
+*/
 export function PreviewDrawer({ preview, onClose }) {
     const { t } = useI18n();
 

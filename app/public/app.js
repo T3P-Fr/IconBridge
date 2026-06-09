@@ -1,10 +1,10 @@
 /*
- * IconBridge - interface locale sans framework.
- * Ce fichier joue trois roles :
- * 1. conserver l'etat front minimal ;
- * 2. rendre les pages de l'application ;
- * 3. appeler les endpoints locaux exposes par app/server.mjs.
- */
+IconBridge - interface locale sans framework.
+Ce fichier joue trois roles :
+1. conserver l'etat front minimal ;
+2. rendre les pages de l'application ;
+3. appeler les endpoints locaux exposes par app/server.mjs.
+*/
 
 const state = {
     // Donnees fraiches exposees par /api/state.
@@ -38,9 +38,9 @@ const state = {
 };
 
 /*
- * Pictogrammes inline. On garde cette petite banque SVG pour eviter une dependance
- * front tant que l'app n'est pas encore migree vers Tauri/React.
- */
+Pictogrammes inline. On garde cette petite banque SVG pour eviter une dependance
+front tant que l'app n'est pas encore migree vers Tauri/React.
+*/
 const iconPaths = {
     home: "M3 11l9-8 9 8 M5 10v10h14V10 M9 20v-6h6v6",
     code: "M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16",
@@ -64,10 +64,10 @@ const iconPaths = {
 };
 
 /*
- * Taxonomie de filtrage. Elle est volontairement plus large que le mapping actif :
- * IconBridge peut ainsi afficher des familles vides aujourd'hui, puis les remplir
- * lorsque le mapping complet sera reintegre.
- */
+Taxonomie de filtrage. Elle est volontairement plus large que le mapping actif :
+IconBridge peut ainsi afficher des familles vides aujourd'hui, puis les remplir
+lorsque le mapping complet sera reintegre.
+*/
 const filterGroups = [
     {
         id: "development",
@@ -223,28 +223,28 @@ const subfilterFolderMap = new Map([
     ["folders:docs", ["docs", "logs", "package", "plugins", "scripts", "tools"]]
 ]);
 
-/**
- * Point d'entree de l'interface.
- * @returns {Promise<void>} Termine lorsque la premiere vue est affichee.
- */
+/*
+Point d'entree de l'interface.
+@returns {Promise<void>} Termine lorsque la premiere vue est affichee.
+*/
 async function init() {
     bindNavigation();
     await refreshState();
 }
 
-/**
- * Recharge l'etat serveur puis redessine la vue active.
- * @returns {Promise<void>} Termine quand le DOM est synchronise avec les donnees.
- */
+/*
+Recharge l'etat serveur puis redessine la vue active.
+@returns {Promise<void>} Termine quand le DOM est synchronise avec les donnees.
+*/
 async function refreshState() {
     const response = await fetch("/api/state");
     const previousSelection = state.selectedExtensions;
     state.data = await response.json();
 
     /*
-     * On selectionne quelques extensions au premier lancement pour rendre le bouton
-     * "Appliquer la selection" immediatement comprehensible.
-     */
+    On selectionne quelques extensions au premier lancement pour rendre le bouton
+    "Appliquer la selection" immediatement comprehensible.
+    */
     state.selectedExtensions = previousSelection.size > 0
         ? previousSelection
         : new Set(state.data.extensions.slice(0, 5).map((item) => item.extension));
@@ -252,10 +252,10 @@ async function refreshState() {
     renderActiveView();
 }
 
-/**
- * Branche la sidebar une seule fois.
- * @returns {void}
- */
+/*
+Branche la sidebar une seule fois.
+@returns {void}
+*/
 function bindNavigation() {
     document.querySelectorAll("[data-view]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -265,20 +265,20 @@ function bindNavigation() {
     });
 }
 
-/**
- * Met a jour l'etat visuel de la sidebar.
- * @returns {void}
- */
+/*
+Met a jour l'etat visuel de la sidebar.
+@returns {void}
+*/
 function syncNavigation() {
     document.querySelectorAll("[data-view]").forEach((item) => {
         item.classList.toggle("active", item.dataset.view === state.activeView);
     });
 }
 
-/**
- * Redessine la vue courante dans #viewHost.
- * @returns {void}
- */
+/*
+Redessine la vue courante dans #viewHost.
+@returns {void}
+*/
 function renderActiveView() {
     syncNavigation();
 
@@ -298,10 +298,10 @@ function renderActiveView() {
     bindViewEvents();
 }
 
-/**
- * Remplace les marqueurs data-icon par leurs SVG.
- * @returns {void}
- */
+/*
+Remplace les marqueurs data-icon par leurs SVG.
+@returns {void}
+*/
 function renderIcons() {
     document.querySelectorAll("[data-icon]").forEach((container) => {
         const key = container.getAttribute("data-icon");
@@ -310,10 +310,10 @@ function renderIcons() {
     });
 }
 
-/**
- * Branche les controles presents dans la vue fraichement rendue.
- * @returns {void}
- */
+/*
+Branche les controles presents dans la vue fraichement rendue.
+@returns {void}
+*/
 function bindViewEvents() {
     // Toutes les actions PowerShell passent par le meme canal controle.
     document.querySelectorAll("[data-action]").forEach((button) => {
@@ -333,10 +333,10 @@ function bindViewEvents() {
     bindSettingsControls();
 }
 
-/**
- * Construit le cockpit Accueil : vision globale, etat et raccourcis.
- * @returns {string} HTML de la page Accueil.
- */
+/*
+Construit le cockpit Accueil : vision globale, etat et raccourcis.
+@returns {string} HTML de la page Accueil.
+*/
 function renderHomePage() {
     const watcher = state.data.system.find((item) => item.title === "Watcher dossiers");
     const agentLabel = watcher?.value === "Actif" ? "Agent actif" : "Agent a verifier";
@@ -381,10 +381,10 @@ function renderHomePage() {
     `;
 }
 
-/**
- * Page Extensions : selection, recherche, apercu et application selective.
- * @returns {string} HTML de la page Extensions.
- */
+/*
+Page Extensions : selection, recherche, apercu et application selective.
+@returns {string} HTML de la page Extensions.
+*/
 function renderExtensionsPage() {
     return `
         <section class="page page-full">
@@ -394,10 +394,10 @@ function renderExtensionsPage() {
     `;
 }
 
-/**
- * Page Dossiers : racines, watcher et catalogue des noms reconnus.
- * @returns {string} HTML de la page Dossiers.
- */
+/*
+Page Dossiers : racines, watcher et catalogue des noms reconnus.
+@returns {string} HTML de la page Dossiers.
+*/
 function renderFoldersPage() {
     const folders = getFilteredFolders();
 
@@ -439,10 +439,10 @@ function renderFoldersPage() {
     `;
 }
 
-/**
- * Page Maintenance : operations sensibles, previews et etat systeme.
- * @returns {string} HTML de la page Maintenance.
- */
+/*
+Page Maintenance : operations sensibles, previews et etat systeme.
+@returns {string} HTML de la page Maintenance.
+*/
 function renderMaintenancePage() {
     const rollback = state.data.rollback;
 
@@ -484,10 +484,10 @@ function renderMaintenancePage() {
     `;
 }
 
-/**
- * Rend le dernier apercu parse dans un panneau flottant non bloquant.
- * @returns {string} HTML du panneau d'apercu.
- */
+/*
+Rend le dernier apercu parse dans un panneau flottant non bloquant.
+@returns {string} HTML du panneau d'apercu.
+*/
 function renderPreviewDrawer() {
     if (!state.lastPreview || !state.lastPreview.items?.length) {
         return "";
@@ -525,10 +525,10 @@ function renderPreviewDrawer() {
     `;
 }
 
-/**
- * Page Journal : historique complet des actions connues par le serveur local.
- * @returns {string} HTML de la page Journal.
- */
+/*
+Page Journal : historique complet des actions connues par le serveur local.
+@returns {string} HTML de la page Journal.
+*/
 function renderJournalPage() {
     const log = state.data.activityLog.length > 0 ? state.data.activityLog : state.data.activity;
 
@@ -549,10 +549,10 @@ function renderJournalPage() {
     `;
 }
 
-/**
- * Page Parametres : chemins projet et racines surveillees editables.
- * @returns {string} HTML de la page Parametres.
- */
+/*
+Page Parametres : chemins projet et racines surveillees editables.
+@returns {string} HTML de la page Parametres.
+*/
 function renderSettingsPage() {
     const rootsText = state.data.roots.map((root) => root.path).join("\n");
 
@@ -592,10 +592,10 @@ function renderSettingsPage() {
     `;
 }
 
-/**
- * Page A propos : recap utile pour ne pas perdre le cap produit.
- * @returns {string} HTML de la page A propos.
- */
+/*
+Page A propos : recap utile pour ne pas perdre le cap produit.
+@returns {string} HTML de la page A propos.
+*/
 function renderAboutPage() {
     return `
         <section class="page page-full">
@@ -609,14 +609,14 @@ function renderAboutPage() {
     `;
 }
 
-/**
- * Rend l'en-tete standard de page.
- * @param {string} title Titre principal.
- * @param {string} subtitle Sous-titre operationnel.
- * @param {string} badge Texte du badge d'etat.
- * @param {string} kind Type visuel du badge.
- * @returns {string} HTML de l'en-tete.
- */
+/*
+Rend l'en-tete standard de page.
+@param {string} title Titre principal.
+@param {string} subtitle Sous-titre operationnel.
+@param {string} badge Texte du badge d'etat.
+@param {string} kind Type visuel du badge.
+@returns {string} HTML de l'en-tete.
+*/
 function renderPageHeader(title, subtitle, badge, kind) {
     return `
         <header class="hero">
@@ -629,10 +629,10 @@ function renderPageHeader(title, subtitle, badge, kind) {
     `;
 }
 
-/**
- * Rend les trois compteurs principaux du cockpit.
- * @returns {string} HTML des compteurs.
- */
+/*
+Rend les trois compteurs principaux du cockpit.
+@returns {string} HTML des compteurs.
+*/
 function renderMetrics() {
     const metrics = [
         ["code", state.data.counts.extensions, "extensions"],
@@ -645,11 +645,11 @@ function renderMetrics() {
     `).join("")}</div>`;
 }
 
-/**
- * Rend une ligne d'etat systeme.
- * @param {{icon:string,title:string,value:string,detail:string,kind:string}} item Etat serveur.
- * @returns {string} HTML de ligne.
- */
+/*
+Rend une ligne d'etat systeme.
+@param {{icon:string,title:string,value:string,detail:string,kind:string}} item Etat serveur.
+@returns {string} HTML de ligne.
+*/
 function renderSystemRow(item) {
     return `
         <div class="system-row">
@@ -661,10 +661,10 @@ function renderSystemRow(item) {
     `;
 }
 
-/**
- * Rend la table des racines surveillees.
- * @returns {string} HTML de table.
- */
+/*
+Rend la table des racines surveillees.
+@returns {string} HTML de table.
+*/
 function renderRootsTable() {
     return `
         <div class="table compact-table">
@@ -681,11 +681,11 @@ function renderRootsTable() {
     `;
 }
 
-/**
- * Rend les lignes d'activite courte.
- * @param {Array<{kind:string,message:string,time:string,detail?:string}>} items Entrees d'activite.
- * @returns {string} HTML des lignes.
- */
+/*
+Rend les lignes d'activite courte.
+@param {Array<{kind:string,message:string,time:string,detail?:string}>} items Entrees d'activite.
+@returns {string} HTML des lignes.
+*/
 function renderActivityRows(items) {
     return items.map((item) => `
         <div class="activity-row">
@@ -696,11 +696,11 @@ function renderActivityRows(items) {
     `).join("");
 }
 
-/**
- * Rend le panneau de travail extensions, partage entre Accueil et page dediee.
- * @param {"compact"|"wide"} mode Densite visuelle souhaitee.
- * @returns {string} HTML du panneau extensions.
- */
+/*
+Rend le panneau de travail extensions, partage entre Accueil et page dediee.
+@param {"compact"|"wide"} mode Densite visuelle souhaitee.
+@returns {string} HTML du panneau extensions.
+*/
 function renderExtensionWorkbench(mode) {
     const extensions = getFilteredExtensions();
     const isFolderCategory = isFolderFilterActive();
@@ -747,11 +747,11 @@ function renderExtensionWorkbench(mode) {
     `;
 }
 
-/**
- * Rend une categorie accordéon et ses sous-filtres.
- * @param {{id:string,label:string,subfilters:Array<{id:string,label:string}>}} group Groupe de filtres.
- * @returns {string} HTML du groupe.
- */
+/*
+Rend une categorie accordéon et ses sous-filtres.
+@param {{id:string,label:string,subfilters:Array<{id:string,label:string}>}} group Groupe de filtres.
+@returns {string} HTML du groupe.
+*/
 function renderFilterGroup(group) {
     const isOpen = state.openFilterCategories.has(group.id);
     const checkedCount = group.subfilters.filter((subfilter) => state.selectedFilterKeys.has(getFilterKey(group.id, subfilter.id))).length;
@@ -769,12 +769,12 @@ function renderFilterGroup(group) {
     `;
 }
 
-/**
- * Rend un sous-filtre comme une ligne cliquable, sans case a cocher.
- * @param {{id:string}} group Groupe parent.
- * @param {{id:string,label:string}} subfilter Sous-filtre.
- * @returns {string} HTML du sous-filtre.
- */
+/*
+Rend un sous-filtre comme une ligne cliquable, sans case a cocher.
+@param {{id:string}} group Groupe parent.
+@param {{id:string,label:string}} subfilter Sous-filtre.
+@returns {string} HTML du sous-filtre.
+*/
 function renderSubfilter(group, subfilter) {
     const filterKey = getFilterKey(group.id, subfilter.id);
     const isSelected = state.selectedFilterKeys.has(filterKey);
@@ -788,11 +788,11 @@ function renderSubfilter(group, subfilter) {
     `;
 }
 
-/**
- * Rend la table standard des extensions.
- * @param {object[]} extensions Extensions visibles.
- * @returns {string} HTML de la table.
- */
+/*
+Rend la table standard des extensions.
+@param {object[]} extensions Extensions visibles.
+@returns {string} HTML de la table.
+*/
 function renderExtensionCategoryTable(extensions) {
     if (extensions.length === 0) {
         return renderEmptyRow("Aucune extension dans cette categorie pour le mapping actif.");
@@ -810,11 +810,11 @@ function renderExtensionCategoryTable(extensions) {
     `;
 }
 
-/**
- * Rend le mode Dossiers dans le panneau de filtrage.
- * @param {Array<{name:string,iconUrl:string}>} folders Dossiers visibles.
- * @returns {string} HTML de la table.
- */
+/*
+Rend le mode Dossiers dans le panneau de filtrage.
+@param {Array<{name:string,iconUrl:string}>} folders Dossiers visibles.
+@returns {string} HTML de la table.
+*/
 function renderFolderCategoryTable(folders) {
     if (folders.length === 0) {
         return renderEmptyRow("Aucun dossier ne correspond a la recherche.");
@@ -840,20 +840,20 @@ function renderFolderCategoryTable(folders) {
     `;
 }
 
-/**
- * Rend une ligne vide propre pour les categories sans donnees.
- * @param {string} message Message utilisateur.
- * @returns {string} HTML de l'etat vide.
- */
+/*
+Rend une ligne vide propre pour les categories sans donnees.
+@param {string} message Message utilisateur.
+@returns {string} HTML de l'etat vide.
+*/
 function renderEmptyRow(message) {
     return `<div class="empty-row"><span data-icon="filter"></span><strong>${escapeHtml(message)}</strong></div>`;
 }
 
-/**
- * Rend une ligne extension.
- * @param {object} item Extension enrichie par le serveur.
- * @returns {string} HTML de ligne.
- */
+/*
+Rend une ligne extension.
+@param {object} item Extension enrichie par le serveur.
+@returns {string} HTML de ligne.
+*/
 function renderExtensionRow(item) {
     return `
         <div class="extension-row">
@@ -866,11 +866,11 @@ function renderExtensionRow(item) {
     `;
 }
 
-/**
- * Rend une tuile de dossier reconnu.
- * @param {{name:string,iconUrl:string}} folder Dossier issu de la config.
- * @returns {string} HTML de tuile.
- */
+/*
+Rend une tuile de dossier reconnu.
+@param {{name:string,iconUrl:string}} folder Dossier issu de la config.
+@returns {string} HTML de tuile.
+*/
 function renderFolderTile(folder) {
     return `
         <div class="folder-tile">
@@ -880,14 +880,14 @@ function renderFolderTile(folder) {
     `;
 }
 
-/**
- * Rend une carte action compacte pour le dashboard.
- * @param {string} action Action API.
- * @param {string} icon Icone.
- * @param {string} lineOne Premiere ligne.
- * @param {string} lineTwo Deuxieme ligne.
- * @returns {string} HTML de bouton.
- */
+/*
+Rend une carte action compacte pour le dashboard.
+@param {string} action Action API.
+@param {string} icon Icone.
+@param {string} lineOne Premiere ligne.
+@param {string} lineTwo Deuxieme ligne.
+@returns {string} HTML de bouton.
+*/
 function renderActionCard(action, icon, lineOne, lineTwo) {
     return `
         <button class="action-card" data-action="${action}" type="button">
@@ -897,14 +897,14 @@ function renderActionCard(action, icon, lineOne, lineTwo) {
     `;
 }
 
-/**
- * Rend une action horizontale avec description.
- * @param {string} action Action API.
- * @param {string} icon Icone.
- * @param {string} title Titre.
- * @param {string} detail Detail.
- * @returns {string} HTML de bouton.
- */
+/*
+Rend une action horizontale avec description.
+@param {string} action Action API.
+@param {string} icon Icone.
+@param {string} title Titre.
+@param {string} detail Detail.
+@returns {string} HTML de bouton.
+*/
 function renderInlineAction(action, icon, title, detail) {
     return `
         <button class="inline-action" data-action="${action}" type="button">
@@ -914,14 +914,14 @@ function renderInlineAction(action, icon, title, detail) {
     `;
 }
 
-/**
- * Rend une carte maintenance.
- * @param {string} action Action API.
- * @param {string} icon Icone.
- * @param {string} title Titre.
- * @param {string} detail Detail.
- * @returns {string} HTML de carte.
- */
+/*
+Rend une carte maintenance.
+@param {string} action Action API.
+@param {string} icon Icone.
+@param {string} title Titre.
+@param {string} detail Detail.
+@returns {string} HTML de carte.
+*/
 function renderMaintenanceCard(action, icon, title, detail) {
     return `
         <button class="maintenance-card" data-action="${action}" type="button">
@@ -932,11 +932,11 @@ function renderMaintenanceCard(action, icon, title, detail) {
     `;
 }
 
-/**
- * Rend une ligne du journal complet.
- * @param {{kind:string,message:string,time:string,detail?:string,createdAt?:string}} item Entree journal.
- * @returns {string} HTML de ligne.
- */
+/*
+Rend une ligne du journal complet.
+@param {{kind:string,message:string,time:string,detail?:string,createdAt?:string}} item Entree journal.
+@returns {string} HTML de ligne.
+*/
 function renderJournalRow(item) {
     return `
         <div class="journal-row">
@@ -950,12 +950,12 @@ function renderJournalRow(item) {
     `;
 }
 
-/**
- * Rend un chemin technique dans Parametres.
- * @param {string} label Libelle.
- * @param {string} value Chemin.
- * @returns {string} HTML de ligne.
- */
+/*
+Rend un chemin technique dans Parametres.
+@param {string} label Libelle.
+@param {string} value Chemin.
+@returns {string} HTML de ligne.
+*/
 function renderPathItem(label, value) {
     return `
         <div class="path-item">
@@ -965,10 +965,10 @@ function renderPathItem(label, value) {
     `;
 }
 
-/**
- * Filtre les extensions selon la recherche courante.
- * @returns {object[]} Extensions visibles.
- */
+/*
+Filtre les extensions selon la recherche courante.
+@returns {object[]} Extensions visibles.
+*/
 function getFilteredExtensions() {
     const query = state.extensionQuery.trim().toLowerCase();
     return state.data.extensions.filter((item) => {
@@ -979,11 +979,11 @@ function getFilteredExtensions() {
     });
 }
 
-/**
- * Indique si une extension appartient aux sous-filtres actifs.
- * @param {object} item Extension enrichie par le serveur.
- * @returns {boolean} Vrai si l'extension doit etre visible.
- */
+/*
+Indique si une extension appartient aux sous-filtres actifs.
+@param {object} item Extension enrichie par le serveur.
+@returns {boolean} Vrai si l'extension doit etre visible.
+*/
 function matchesExtensionFilters(item) {
     if (state.useAdvancedFilter) {
         return getAdvancedExtensionTokens().has(item.extension.toLowerCase());
@@ -993,21 +993,21 @@ function matchesExtensionFilters(item) {
     return filterKeys.some((filterKey) => state.selectedFilterKeys.has(filterKey));
 }
 
-/**
- * Construit la cle stable d'un sous-filtre.
- * @param {string} groupId Groupe parent.
- * @param {string} subfilterId Sous-filtre.
- * @returns {string} Cle stable.
- */
+/*
+Construit la cle stable d'un sous-filtre.
+@param {string} groupId Groupe parent.
+@param {string} subfilterId Sous-filtre.
+@returns {string} Cle stable.
+*/
 function getFilterKey(groupId, subfilterId) {
     return `${groupId}:${subfilterId}`;
 }
 
-/**
- * Retourne les sous-filtres connus pour une extension.
- * @param {string} extension Extension avec point.
- * @returns {string[]} Cles de sous-filtres.
- */
+/*
+Retourne les sous-filtres connus pour une extension.
+@param {string} extension Extension avec point.
+@returns {string[]} Cles de sous-filtres.
+*/
 function getExtensionFilterKeys(extension) {
     const normalizedExtension = extension.toLowerCase();
     const keys = [];
@@ -1021,11 +1021,11 @@ function getExtensionFilterKeys(extension) {
     return keys;
 }
 
-/**
- * Retourne les sous-filtres connus pour un nom de dossier.
- * @param {string} folderName Nom du dossier.
- * @returns {string[]} Cles de sous-filtres.
- */
+/*
+Retourne les sous-filtres connus pour un nom de dossier.
+@param {string} folderName Nom du dossier.
+@returns {string[]} Cles de sous-filtres.
+*/
 function getFolderFilterKeys(folderName) {
     const normalizedFolder = folderName.toLowerCase();
     const keys = [];
@@ -1039,11 +1039,11 @@ function getFolderFilterKeys(folderName) {
     return keys;
 }
 
-/**
- * Compte les elements actuellement disponibles pour un sous-filtre.
- * @param {string} filterKey Cle groupe:sous-filtre.
- * @returns {number} Nombre affiche.
- */
+/*
+Compte les elements actuellement disponibles pour un sous-filtre.
+@param {string} filterKey Cle groupe:sous-filtre.
+@returns {number} Nombre affiche.
+*/
 function getSubfilterCount(filterKey) {
     if (filterKey.startsWith("folders:")) {
         return state.data.folders.filter((folder) => getFolderFilterKeys(folder.name).includes(filterKey)).length;
@@ -1052,10 +1052,10 @@ function getSubfilterCount(filterKey) {
     return state.data.extensions.filter((extension) => getExtensionFilterKeys(extension.extension).includes(filterKey)).length;
 }
 
-/**
- * Indique si les filtres actifs ciblent seulement les dossiers.
- * @returns {boolean} Vrai si le panneau doit afficher les dossiers.
- */
+/*
+Indique si les filtres actifs ciblent seulement les dossiers.
+@returns {boolean} Vrai si le panneau doit afficher les dossiers.
+*/
 function isFolderFilterActive() {
     const selectedKeys = [...state.selectedFilterKeys];
     const hasFolderFilter = selectedKeys.some((filterKey) => filterKey.startsWith("folders:"));
@@ -1068,10 +1068,10 @@ function isFolderFilterActive() {
     return hasFolderFilter && !hasExtensionFilter;
 }
 
-/**
- * Genere la liste avancee visible depuis les cases cochees.
- * @returns {string} Liste separee par antislash.
- */
+/*
+Genere la liste avancee visible depuis les cases cochees.
+@returns {string} Liste separee par antislash.
+*/
 function buildAdvancedFilterText() {
     const extensionValues = state.data.extensions
         .filter((item) => matchesExtensionFilters({ ...item }))
@@ -1083,10 +1083,10 @@ function buildAdvancedFilterText() {
     return [...extensionValues, ...folderValues].join(" \\ ");
 }
 
-/**
- * Parse le mode avance : antislash, espaces, virgules et retours ligne sont acceptes.
- * @returns {string[]} Valeurs normalisees.
- */
+/*
+Parse le mode avance : antislash, espaces, virgules et retours ligne sont acceptes.
+@returns {string[]} Valeurs normalisees.
+*/
 function parseAdvancedFilterText() {
     return (state.advancedFilterText || "")
         .split(/[\\,\n\r\t ]+/)
@@ -1094,49 +1094,49 @@ function parseAdvancedFilterText() {
         .filter(Boolean);
 }
 
-/**
- * Retourne les extensions demandees par le champ avance.
- * @returns {Set<string>} Extensions en minuscules.
- */
+/*
+Retourne les extensions demandees par le champ avance.
+@returns {Set<string>} Extensions en minuscules.
+*/
 function getAdvancedExtensionTokens() {
     return new Set(parseAdvancedFilterText()
         .filter((token) => token.startsWith("."))
         .map((token) => token.toLowerCase()));
 }
 
-/**
- * Retourne les dossiers demandes par le champ avance.
- * @returns {Set<string>} Dossiers en minuscules.
- */
+/*
+Retourne les dossiers demandes par le champ avance.
+@returns {Set<string>} Dossiers en minuscules.
+*/
 function getAdvancedFolderTokens() {
     return new Set(parseAdvancedFilterText()
         .filter((token) => !token.startsWith("."))
         .map((token) => token.toLowerCase()));
 }
 
-/**
- * Filtre les dossiers selon la recherche courante.
- * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
- */
+/*
+Filtre les dossiers selon la recherche courante.
+@returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
+*/
 function getFilteredFolders() {
     return getFilteredFoldersForQuery(state.folderQuery);
 }
 
-/**
- * Filtre les dossiers avec une requete explicite.
- * @param {string} rawQuery Recherche brute.
- * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
- */
+/*
+Filtre les dossiers avec une requete explicite.
+@param {string} rawQuery Recherche brute.
+@returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
+*/
 function getFilteredFoldersForQuery(rawQuery) {
     const query = rawQuery.trim().toLowerCase();
     return state.data.folders.filter((folder) => folder.name.toLowerCase().includes(query));
 }
 
-/**
- * Filtre les dossiers depuis les sous-filtres du panneau Extensions.
- * @param {string} rawQuery Recherche brute.
- * @returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
- */
+/*
+Filtre les dossiers depuis les sous-filtres du panneau Extensions.
+@param {string} rawQuery Recherche brute.
+@returns {Array<{name:string,iconUrl:string}>} Dossiers visibles.
+*/
 function getFilteredFoldersForWorkbench(rawQuery) {
     const query = rawQuery.trim().toLowerCase();
     const advancedFolders = getAdvancedFolderTokens();
@@ -1155,10 +1155,10 @@ function getFilteredFoldersForWorkbench(rawQuery) {
     });
 }
 
-/**
- * Branche les controles de la page Extensions.
- * @returns {void}
- */
+/*
+Branche les controles de la page Extensions.
+@returns {void}
+*/
 function bindExtensionControls() {
     const search = document.getElementById("extensionSearch");
     if (search) {
@@ -1248,10 +1248,10 @@ function bindExtensionControls() {
     }
 }
 
-/**
- * Branche les controles de la page Dossiers.
- * @returns {void}
- */
+/*
+Branche les controles de la page Dossiers.
+@returns {void}
+*/
 function bindFolderControls() {
     const search = document.getElementById("folderSearch");
     if (search) {
@@ -1264,12 +1264,12 @@ function bindFolderControls() {
     }
 }
 
-/**
- * Rend la recherche agreable malgre le rerender complet de la page.
- * @param {string} inputId Identifiant du champ a refocaliser.
- * @param {number} cursorPosition Position du curseur avant rerender.
- * @returns {void}
- */
+/*
+Rend la recherche agreable malgre le rerender complet de la page.
+@param {string} inputId Identifiant du champ a refocaliser.
+@param {number} cursorPosition Position du curseur avant rerender.
+@returns {void}
+*/
 function restoreInputFocus(inputId, cursorPosition) {
     const input = document.getElementById(inputId);
     if (!input) {
@@ -1280,10 +1280,10 @@ function restoreInputFocus(inputId, cursorPosition) {
     input.setSelectionRange(cursorPosition, cursorPosition);
 }
 
-/**
- * Applique le champ avance et resynchronise les cases connues.
- * @returns {void}
- */
+/*
+Applique le champ avance et resynchronise les cases connues.
+@returns {void}
+*/
 function applyAdvancedFilter() {
     const input = document.getElementById("advancedFilterInput");
     state.advancedFilterText = input ? input.value : "";
@@ -1307,11 +1307,11 @@ function applyAdvancedFilter() {
     renderActiveView();
 }
 
-/**
- * Applique les raccourcis rapides sous l'accordeon.
- * @param {string} shortcut Nom du raccourci.
- * @returns {void}
- */
+/*
+Applique les raccourcis rapides sous l'accordeon.
+@param {string} shortcut Nom du raccourci.
+@returns {void}
+*/
 function applyFilterShortcut(shortcut) {
     state.useAdvancedFilter = false;
     state.advancedFilterText = "";
@@ -1346,10 +1346,10 @@ function applyFilterShortcut(shortcut) {
     }
 }
 
-/**
- * Branche les controles de la page Parametres et Journal.
- * @returns {void}
- */
+/*
+Branche les controles de la page Parametres et Journal.
+@returns {void}
+*/
 function bindSettingsControls() {
     const saveRootsButton = document.getElementById("saveRootsButton");
     if (saveRootsButton) {
@@ -1370,12 +1370,12 @@ function bindSettingsControls() {
     }
 }
 
-/**
- * Execute une action serveur en indiquant clairement l'etat a l'utilisateur.
- * @param {string} actionName Nom de l'action API.
- * @param {HTMLButtonElement} button Bouton declencheur.
- * @returns {Promise<void>} Termine apres rafraichissement de l'etat.
- */
+/*
+Execute une action serveur en indiquant clairement l'etat a l'utilisateur.
+@param {string} actionName Nom de l'action API.
+@param {HTMLButtonElement} button Bouton declencheur.
+@returns {Promise<void>} Termine apres rafraichissement de l'etat.
+*/
 async function runAction(actionName, button) {
     button.classList.add("loading");
     button.setAttribute("disabled", "disabled");
@@ -1406,11 +1406,11 @@ async function runAction(actionName, button) {
     }
 }
 
-/**
- * Sauvegarde les racines depuis la page Parametres.
- * @param {HTMLButtonElement} button Bouton declencheur.
- * @returns {Promise<void>} Termine apres ecriture config et refresh.
- */
+/*
+Sauvegarde les racines depuis la page Parametres.
+@param {HTMLButtonElement} button Bouton declencheur.
+@returns {Promise<void>} Termine apres ecriture config et refresh.
+*/
 async function saveRoots(button) {
     button.classList.add("loading");
     button.setAttribute("disabled", "disabled");
@@ -1433,10 +1433,10 @@ async function saveRoots(button) {
     }
 }
 
-/**
- * Exporte la selection courante en fichier JSON telechargeable.
- * @returns {void}
- */
+/*
+Exporte la selection courante en fichier JSON telechargeable.
+@returns {void}
+*/
 function exportSelection() {
     const selected = isFolderFilterActive()
         ? getFilteredFoldersForWorkbench(state.extensionQuery)
@@ -1449,11 +1449,11 @@ function exportSelection() {
     URL.revokeObjectURL(link.href);
 }
 
-/**
- * Affiche une notification temporaire en bas de l'ecran.
- * @param {string} message Texte a presenter.
- * @returns {void}
- */
+/*
+Affiche une notification temporaire en bas de l'ecran.
+@param {string} message Texte a presenter.
+@returns {void}
+*/
 function showToast(message) {
     const existing = document.querySelector(".toast");
     existing?.remove();
@@ -1465,11 +1465,11 @@ function showToast(message) {
     window.setTimeout(() => toast.remove(), 7000);
 }
 
-/**
- * Protege les insertions texte pour eviter de melanger donnees et HTML.
- * @param {string} value Texte brut.
- * @returns {string} Texte echappe.
- */
+/*
+Protege les insertions texte pour eviter de melanger donnees et HTML.
+@param {string} value Texte brut.
+@returns {string} Texte echappe.
+*/
 function escapeHtml(value) {
     return String(value)
         .replaceAll("&", "&amp;")

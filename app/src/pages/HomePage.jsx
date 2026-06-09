@@ -6,11 +6,11 @@ import { Panel } from "../components/ui/Panel.jsx";
 import { Page } from "../components/ui/Page.jsx";
 import { Button } from "../components/ui/Button.jsx";
 
-/**
- * Page d'accueil : cockpit compact + lecture des extensions actives.
- * @param {object} props Donnees et callbacks venant de App.
- * @returns {JSX.Element} Tableau de bord.
- */
+/*
+Page d'accueil : cockpit compact + lecture des extensions actives.
+@param {object} props Donnees et callbacks venant de App.
+@returns {JSX.Element} Tableau de bord.
+*/
 export function HomePage({ data, resources, watcher, setActiveView, onRunAction }) {
     const { t } = useI18n();
 

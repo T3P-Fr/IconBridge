@@ -28,11 +28,11 @@ const contentTypes = new Map([
     [".ico", "image/x-icon"]
 ]);
 
-/**
- * Lit une liste texte en ignorant les lignes vides et les commentaires.
- * @param {string} relativePath Chemin relatif depuis la racine du projet.
- * @returns {Promise<string[]>} Valeurs utiles preservees dans l'ordre du fichier.
- */
+/*
+Lit une liste texte en ignorant les lignes vides et les commentaires.
+@param {string} relativePath Chemin relatif depuis la racine du projet.
+@returns {Promise<string[]>} Valeurs utiles preservees dans l'ordre du fichier.
+*/
 async function readListFile(relativePath) {
     const filePath = path.join(projectRoot, relativePath);
     const content = await readFile(filePath, "utf8");
@@ -43,22 +43,22 @@ async function readListFile(relativePath) {
         .filter((line) => line.length > 0 && !line.startsWith("#"));
 }
 
-/**
- * Lit les racines surveillees avec repli sur la racine du projet.
- * @returns {Promise<string[]>} Chemins absolus que l'application peut scanner.
- */
+/*
+Lit les racines surveillees avec repli sur la racine du projet.
+@returns {Promise<string[]>} Chemins absolus que l'application peut scanner.
+*/
 async function readWatchedRoots() {
     const configuredRoots = await readListFile("config/iconbridge-roots.txt").catch(() => []);
     const roots = configuredRoots.length > 0 ? configuredRoots : [projectRoot];
     return roots.map((root) => path.resolve(root));
 }
 
-/**
- * Enregistre les racines suivies depuis la page Parametres.
- * Le fichier garde des commentaires afin de rester lisible hors interface.
- * @param {string[]} roots Racines absolues ou relatives saisies dans l'interface.
- * @returns {Promise<string[]>} Racines normalisees et conservees.
- */
+/*
+Enregistre les racines suivies depuis la page Parametres.
+Le fichier garde des commentaires afin de rester lisible hors interface.
+@param {string[]} roots Racines absolues ou relatives saisies dans l'interface.
+@returns {Promise<string[]>} Racines normalisees et conservees.
+*/
 async function writeWatchedRoots(roots) {
     const uniqueRoots = [...new Set(
         roots
@@ -84,19 +84,19 @@ async function writeWatchedRoots(roots) {
     return nextRoots;
 }
 
-/**
- * Charge le mapping central utilise par les scripts PowerShell.
- * @returns {Promise<object>} Mapping JSON parse.
- */
+/*
+Charge le mapping central utilise par les scripts PowerShell.
+@returns {Promise<object>} Mapping JSON parse.
+*/
 async function readMapping() {
     const content = await readFile(path.join(projectRoot, "windows-icon-mapping.json"), "utf8");
     return JSON.parse(content);
 }
 
-/**
- * Lit le journal d'activite persistant cree par les actions de l'interface.
- * @returns {Promise<Array<{kind:string,message:string,time:string,detail?:string}>>} Entrees recentes.
- */
+/*
+Lit le journal d'activite persistant cree par les actions de l'interface.
+@returns {Promise<Array<{kind:string,message:string,time:string,detail?:string}>>} Entrees recentes.
+*/
 async function readActivityLog() {
     try {
         const content = await readFile(activityLogPath, "utf8");
@@ -107,11 +107,11 @@ async function readActivityLog() {
     }
 }
 
-/**
- * Ajoute une entree au journal sans laisser le fichier grossir indefiniment.
- * @param {{kind:string,message:string,detail?:string}} entry Entree metier a conserver.
- * @returns {Promise<void>} Termine lorsque le fichier est ecrit.
- */
+/*
+Ajoute une entree au journal sans laisser le fichier grossir indefiniment.
+@param {{kind:string,message:string,detail?:string}} entry Entree metier a conserver.
+@returns {Promise<void>} Termine lorsque le fichier est ecrit.
+*/
 async function appendActivity(entry) {
     const entries = await readActivityLog();
     const nextEntries = [
@@ -127,11 +127,11 @@ async function appendActivity(entry) {
     await writeFile(activityLogPath, JSON.stringify(nextEntries, null, 4), "utf8");
 }
 
-/**
- * Execute une commande PowerShell sans bloquer l'interface sur stdin.
- * @param {string[]} args Arguments transmis a pwsh.
- * @returns {Promise<{code:number|null, stdout:string, stderr:string}>} Resultat complet de la commande.
- */
+/*
+Execute une commande PowerShell sans bloquer l'interface sur stdin.
+@param {string[]} args Arguments transmis a pwsh.
+@returns {Promise<{code:number|null, stdout:string, stderr:string}>} Resultat complet de la commande.
+*/
 function runPowerShell(args) {
     return new Promise((resolve) => {
         const child = spawn("pwsh", args, {
@@ -160,12 +160,12 @@ function runPowerShell(args) {
     });
 }
 
-/**
- * Execute un processus Windows generique, utile pour reg.exe et attrib.exe.
- * @param {string} command Executable a lancer.
- * @param {string[]} args Arguments transmis sans interpolation shell.
- * @returns {Promise<{code:number|null, stdout:string, stderr:string}>} Resultat complet.
- */
+/*
+Execute un processus Windows generique, utile pour reg.exe et attrib.exe.
+@param {string} command Executable a lancer.
+@param {string[]} args Arguments transmis sans interpolation shell.
+@returns {Promise<{code:number|null, stdout:string, stderr:string}>} Resultat complet.
+*/
 function runProcess(command, args) {
     return new Promise((resolve) => {
         const child = spawn(command, args, {
@@ -194,12 +194,12 @@ function runProcess(command, args) {
     });
 }
 
-/**
- * Lit un fichier JSON si disponible.
- * @param {string} filePath Chemin du fichier a lire.
- * @param {object|null} fallback Valeur retournee si le fichier n'existe pas.
- * @returns {Promise<object|null>} Objet JSON ou fallback.
- */
+/*
+Lit un fichier JSON si disponible.
+@param {string} filePath Chemin du fichier a lire.
+@param {object|null} fallback Valeur retournee si le fichier n'existe pas.
+@returns {Promise<object|null>} Objet JSON ou fallback.
+*/
 async function readJsonFile(filePath, fallback = null) {
     try {
         return JSON.parse(await readFile(filePath, "utf8"));
@@ -208,40 +208,40 @@ async function readJsonFile(filePath, fallback = null) {
     }
 }
 
-/**
- * Convertit une extension en ProgID IconBridge stable.
- * @param {string} extension Extension avec point.
- * @returns {string} ProgID dedie.
- */
+/*
+Convertit une extension en ProgID IconBridge stable.
+@param {string} extension Extension avec point.
+@returns {string} ProgID dedie.
+*/
 function getProgIdForExtension(extension) {
     return `VSCodeIcons_${extension.replace(/^\./, "").replace(/[^a-zA-Z0-9_]/g, "_")}`;
 }
 
-/**
- * Nettoie un segment de nom de fichier pour les exports rollback.
- * @param {string} value Valeur brute.
- * @returns {string} Nom de fichier sur.
- */
+/*
+Nettoie un segment de nom de fichier pour les exports rollback.
+@param {string} value Valeur brute.
+@returns {string} Nom de fichier sur.
+*/
 function safeFileSegment(value) {
     return value.replace(/[^a-zA-Z0-9_.-]+/g, "_").replace(/^\.+/, "");
 }
 
-/**
- * Retourne vrai si une cle registre existe.
- * @param {string} registryKey Cle au format reg.exe, par exemple HKCU\Software\Classes\.tsx.
- * @returns {Promise<boolean>} Existence de la cle.
- */
+/*
+Retourne vrai si une cle registre existe.
+@param {string} registryKey Cle au format reg.exe, par exemple HKCU\Software\Classes\.tsx.
+@returns {Promise<boolean>} Existence de la cle.
+*/
 async function registryKeyExists(registryKey) {
     const result = await runProcess("reg.exe", ["query", registryKey]);
     return result.code === 0;
 }
 
-/**
- * Lit une valeur registre sans modifier Windows.
- * @param {string} registryKey Cle au format reg.exe.
- * @param {string|null} valueName Nom de valeur, ou null pour la valeur par defaut.
- * @returns {Promise<string|null>} Valeur trouvee ou null.
- */
+/*
+Lit une valeur registre sans modifier Windows.
+@param {string} registryKey Cle au format reg.exe.
+@param {string|null} valueName Nom de valeur, ou null pour la valeur par defaut.
+@returns {Promise<string|null>} Valeur trouvee ou null.
+*/
 async function readRegistryValue(registryKey, valueName = null) {
     const args = valueName ? ["query", registryKey, "/v", valueName] : ["query", registryKey, "/ve"];
     const result = await runProcess("reg.exe", args);
@@ -258,14 +258,14 @@ async function readRegistryValue(registryKey, valueName = null) {
     return valueMatch ? valueMatch[1].trim() : null;
 }
 
-/**
- * Execute un mapping async avec une limite de concurrence pour eviter de lancer
- * trop de processus reg.exe en meme temps.
- * @param {Array} values Valeurs a traiter.
- * @param {number} limit Nombre de taches simultanees.
- * @param {Function} mapper Fonction async.
- * @returns {Promise<Array>} Resultats ordonnes.
- */
+/*
+Execute un mapping async avec une limite de concurrence pour eviter de lancer
+trop de processus reg.exe en meme temps.
+@param {Array} values Valeurs a traiter.
+@param {number} limit Nombre de taches simultanees.
+@param {Function} mapper Fonction async.
+@returns {Promise<Array>} Resultats ordonnes.
+*/
 async function mapWithConcurrency(values, limit, mapper) {
     const results = new Array(values.length);
     let cursor = 0;
@@ -282,13 +282,13 @@ async function mapWithConcurrency(values, limit, mapper) {
     return results;
 }
 
-/**
- * Lit l'etat reel d'une association d'extension IconBridge.
- * @param {string} extension Extension avec point.
- * @param {string} expectedProgId ProgID attendu.
- * @param {string} expectedIconPath Chemin d'icone attendu.
- * @returns {Promise<object>} Diagnostic registre non destructif.
- */
+/*
+Lit l'etat reel d'une association d'extension IconBridge.
+@param {string} extension Extension avec point.
+@param {string} expectedProgId ProgID attendu.
+@param {string} expectedIconPath Chemin d'icone attendu.
+@returns {Promise<object>} Diagnostic registre non destructif.
+*/
 async function getExtensionRegistryStatus(extension, expectedProgId, expectedIconPath) {
     const extensionKey = `HKCU\\Software\\Classes\\${extension}`;
     const progIdKey = `HKCU\\Software\\Classes\\${expectedProgId}`;
@@ -354,12 +354,12 @@ async function getExtensionRegistryStatus(extension, expectedProgId, expectedIco
     };
 }
 
-/**
- * Exporte une cle registre dans un fichier .reg si elle existe.
- * @param {string} registryKey Cle au format reg.exe.
- * @param {string} filePath Fichier .reg cible.
- * @returns {Promise<{key:string, existed:boolean, file:string|null}>} Descripteur rollback.
- */
+/*
+Exporte une cle registre dans un fichier .reg si elle existe.
+@param {string} registryKey Cle au format reg.exe.
+@param {string} filePath Fichier .reg cible.
+@returns {Promise<{key:string, existed:boolean, file:string|null}>} Descripteur rollback.
+*/
 async function exportRegistryKey(registryKey, filePath) {
     const existed = await registryKeyExists(registryKey);
     if (!existed) {
@@ -375,12 +375,12 @@ async function exportRegistryKey(registryKey, filePath) {
     return { key: registryKey, existed: true, file: filePath };
 }
 
-/**
- * Capture les cles registre qui peuvent etre modifiees par Apply-FileTypeIcons.ps1.
- * @param {string[]} extensions Extensions concernees par l'action.
- * @param {string} snapshotDirectory Dossier de sauvegarde.
- * @returns {Promise<object[]>} Snapshots par extension.
- */
+/*
+Capture les cles registre qui peuvent etre modifiees par Apply-FileTypeIcons.ps1.
+@param {string[]} extensions Extensions concernees par l'action.
+@param {string} snapshotDirectory Dossier de sauvegarde.
+@returns {Promise<object[]>} Snapshots par extension.
+*/
 async function captureRegistrySnapshot(extensions, snapshotDirectory) {
     const snapshots = [];
 
@@ -406,12 +406,12 @@ async function captureRegistrySnapshot(extensions, snapshotDirectory) {
     return snapshots;
 }
 
-/**
- * Scanne les dossiers cibles actuels pour sauvegarder leurs desktop.ini avant ecriture.
- * @param {string[]} roots Racines surveillees.
- * @param {string[]} folderNames Noms de dossiers pris en charge.
- * @returns {Promise<object[]>} Etat desktop.ini avant application.
- */
+/*
+Scanne les dossiers cibles actuels pour sauvegarder leurs desktop.ini avant ecriture.
+@param {string[]} roots Racines surveillees.
+@param {string[]} folderNames Noms de dossiers pris en charge.
+@returns {Promise<object[]>} Etat desktop.ini avant application.
+*/
 async function captureFolderSnapshot(roots, folderNames) {
     const knownNames = new Set(folderNames.map((name) => name.toLowerCase()));
     const snapshots = [];
@@ -456,12 +456,12 @@ async function captureFolderSnapshot(roots, folderNames) {
     return snapshots;
 }
 
-/**
- * Cree une sauvegarde rollback avant une action destructive.
- * @param {string} reason Action qui motive la sauvegarde.
- * @param {{extensions?:string[], includeRegistry?:boolean, includeFolders?:boolean}} options Perimetre a capturer.
- * @returns {Promise<object>} Snapshot complet.
- */
+/*
+Cree une sauvegarde rollback avant une action destructive.
+@param {string} reason Action qui motive la sauvegarde.
+@param {{extensions?:string[], includeRegistry?:boolean, includeFolders?:boolean}} options Perimetre a capturer.
+@returns {Promise<object>} Snapshot complet.
+*/
 async function createRollbackSnapshot(reason, options = {}) {
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     const snapshotDirectory = path.join(rollbackDirectory, timestamp);
@@ -493,11 +493,11 @@ async function createRollbackSnapshot(reason, options = {}) {
     return snapshot;
 }
 
-/**
- * Restaure une cle registre exportee avant application.
- * @param {{key:string,existed:boolean,file:string|null}} keySnapshot Cle sauvegardee.
- * @returns {Promise<{ok:boolean,message:string}>} Resultat de restauration.
- */
+/*
+Restaure une cle registre exportee avant application.
+@param {{key:string,existed:boolean,file:string|null}} keySnapshot Cle sauvegardee.
+@returns {Promise<{ok:boolean,message:string}>} Resultat de restauration.
+*/
 async function restoreRegistryKey(keySnapshot) {
     await runProcess("reg.exe", ["delete", keySnapshot.key, "/f"]);
 
@@ -514,11 +514,11 @@ async function restoreRegistryKey(keySnapshot) {
     };
 }
 
-/**
- * Restaure les desktop.ini sauvegardes.
- * @param {object[]} folderSnapshots Etat capture avant application.
- * @returns {Promise<string[]>} Messages de restauration.
- */
+/*
+Restaure les desktop.ini sauvegardes.
+@param {object[]} folderSnapshots Etat capture avant application.
+@returns {Promise<string[]>} Messages de restauration.
+*/
 async function restoreFolderSnapshot(folderSnapshots) {
     const messages = [];
 
@@ -537,10 +537,10 @@ async function restoreFolderSnapshot(folderSnapshots) {
     return messages;
 }
 
-/**
- * Restaure la derniere sauvegarde rollback.
- * @returns {Promise<object>} Resultat serialisable pour l'UI.
- */
+/*
+Restaure la derniere sauvegarde rollback.
+@returns {Promise<object>} Resultat serialisable pour l'UI.
+*/
 async function restoreLatestRollback() {
     const snapshot = await readJsonFile(latestRollbackPath, null);
     if (!snapshot) {
@@ -569,11 +569,11 @@ async function restoreLatestRollback() {
     };
 }
 
-/**
- * Transforme la sortie texte du script extensions en objets affichables.
- * @param {string} output Sortie PowerShell brute.
- * @returns {object[]} Apercus d'extensions.
- */
+/*
+Transforme la sortie texte du script extensions en objets affichables.
+@param {string} output Sortie PowerShell brute.
+@returns {object[]} Apercus d'extensions.
+*/
 function parseExtensionPreview(output) {
     const lines = output.split(/\r?\n/);
     const previews = [];
@@ -624,11 +624,11 @@ function parseExtensionPreview(output) {
     return previews;
 }
 
-/**
- * Transforme la sortie texte du script dossiers en objets affichables.
- * @param {string} output Sortie PowerShell brute.
- * @returns {object[]} Apercus de dossiers.
- */
+/*
+Transforme la sortie texte du script dossiers en objets affichables.
+@param {string} output Sortie PowerShell brute.
+@returns {object[]} Apercus de dossiers.
+*/
 function parseFolderPreview(output) {
     return output
         .split(/\r?\n/)
@@ -643,12 +643,12 @@ function parseFolderPreview(output) {
         }));
 }
 
-/**
- * Ajoute une representation structuree aux reponses d'apercu.
- * @param {string} actionName Action executee.
- * @param {string} output Sortie brute.
- * @returns {object[]|null} Donnees parsees ou null.
- */
+/*
+Ajoute une representation structuree aux reponses d'apercu.
+@param {string} actionName Action executee.
+@param {string} output Sortie brute.
+@returns {object[]|null} Donnees parsees ou null.
+*/
 function parsePreview(actionName, output) {
     if (actionName === "preview-icons") {
         return parseExtensionPreview(output);
@@ -661,10 +661,10 @@ function parsePreview(actionName, output) {
     return null;
 }
 
-/**
- * Detecte l'etat de la tache planifiee du watcher sans supposer qu'elle existe.
- * @returns {Promise<{state:string, label:string}>} Etat lisible pour le tableau de bord.
- */
+/*
+Detecte l'etat de la tache planifiee du watcher sans supposer qu'elle existe.
+@returns {Promise<{state:string, label:string}>} Etat lisible pour le tableau de bord.
+*/
 async function getWatcherState() {
     const command = "$task = Get-ScheduledTask -TaskName 'IconBridgeFolderIconWatcher' -ErrorAction SilentlyContinue; if ($null -eq $task) { 'absent' } else { $task.State }";
     const result = await runPowerShell(["-NoProfile", "-Command", command]);
@@ -685,21 +685,21 @@ async function getWatcherState() {
     return { state: "warning", label: result.stdout.trim() || "Inconnu" };
 }
 
-/**
- * Transforme un chemin d'icone local en URL servie par l'application.
- * @param {string} iconPath Chemin absolu venant du mapping.
- * @returns {string} URL relative exploitable dans le navigateur.
- */
+/*
+Transforme un chemin d'icone local en URL servie par l'application.
+@param {string} iconPath Chemin absolu venant du mapping.
+@returns {string} URL relative exploitable dans le navigateur.
+*/
 function toIconUrl(iconPath) {
     const iconName = path.basename(iconPath || "default_file.ico");
     return `/icons/${encodeURIComponent(iconName)}`;
 }
 
-/**
- * Produit un libelle humain court a partir d'une extension.
- * @param {string} extension Extension avec point.
- * @returns {string} Nom affiche dans la table.
- */
+/*
+Produit un libelle humain court a partir d'une extension.
+@param {string} extension Extension avec point.
+@returns {string} Nom affiche dans la table.
+*/
 function getExtensionLabel(extension) {
     const labels = new Map([
         [".tsx", "React TypeScript"],
@@ -719,10 +719,10 @@ function getExtensionLabel(extension) {
     return labels.get(extension) || extension.replace(".", "").toUpperCase();
 }
 
-/**
- * Construit l'etat applicatif depuis les fichiers de configuration et Windows.
- * @returns {Promise<object>} Donnees consommees par le front.
- */
+/*
+Construit l'etat applicatif depuis les fichiers de configuration et Windows.
+@returns {Promise<object>} Donnees consommees par le front.
+*/
 async function buildState() {
     const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog, latestRollback] = await Promise.all([
         readMapping(),
@@ -807,11 +807,11 @@ async function buildState() {
     };
 }
 
-/**
- * Associe un nom de dossier courant a une icone VSCode Icons probable.
- * @param {string} folderName Nom de dossier a presenter.
- * @returns {string} Nom de fichier ico.
- */
+/*
+Associe un nom de dossier courant a une icone VSCode Icons probable.
+@param {string} folderName Nom de dossier a presenter.
+@returns {string} Nom de fichier ico.
+*/
 function getFolderIconName(folderName) {
     const aliases = new Map([
         [".github", "folder_type_github.ico"],
@@ -830,12 +830,12 @@ function getFolderIconName(folderName) {
     return aliases.get(folderName.toLowerCase()) || `folder_type_${folderName.toLowerCase().replace(/[^a-z0-9]+/g, "_")}.ico`;
 }
 
-/**
- * Compte les dossiers connus sous une racine avec une profondeur volontairement limitee.
- * @param {string} root Racine a scanner.
- * @param {string[]} knownNames Noms suivis par IconBridge.
- * @returns {Promise<number>} Nombre de dossiers reconnus.
- */
+/*
+Compte les dossiers connus sous une racine avec une profondeur volontairement limitee.
+@param {string} root Racine a scanner.
+@param {string[]} knownNames Noms suivis par IconBridge.
+@returns {Promise<number>} Nombre de dossiers reconnus.
+*/
 async function countKnownFolders(root, knownNames) {
     const knownSet = new Set(knownNames.map((name) => name.toLowerCase()));
     let count = 0;
@@ -869,22 +869,22 @@ async function countKnownFolders(root, knownNames) {
     return count;
 }
 
-/**
- * Envoie une reponse JSON uniforme.
- * @param {import("node:http").ServerResponse} response Reponse HTTP.
- * @param {number} statusCode Code HTTP.
- * @param {object} payload Corps JSON.
- */
+/*
+Envoie une reponse JSON uniforme.
+@param {import("node:http").ServerResponse} response Reponse HTTP.
+@param {number} statusCode Code HTTP.
+@param {object} payload Corps JSON.
+*/
 function sendJson(response, statusCode, payload) {
     response.writeHead(statusCode, { "Content-Type": "application/json; charset=utf-8" });
     response.end(JSON.stringify(payload));
 }
 
-/**
- * Lit le corps JSON optionnel d'une requete.
- * @param {import("node:http").IncomingMessage} request Requete HTTP.
- * @returns {Promise<object>} Payload parse ou objet vide.
- */
+/*
+Lit le corps JSON optionnel d'une requete.
+@param {import("node:http").IncomingMessage} request Requete HTTP.
+@returns {Promise<object>} Payload parse ou objet vide.
+*/
 function readJsonBody(request) {
     return new Promise((resolve) => {
         let body = "";
@@ -901,11 +901,11 @@ function readJsonBody(request) {
     });
 }
 
-/**
- * Lance une action metier en reutilisant les scripts existants comme source de verite.
- * @param {string} actionName Nom d'action venant du front.
- * @returns {Promise<object>} Resultat serialisable.
- */
+/*
+Lance une action metier en reutilisant les scripts existants comme source de verite.
+@param {string} actionName Nom d'action venant du front.
+@returns {Promise<object>} Resultat serialisable.
+*/
 async function runAction(actionName, payload = {}) {
     const actions = {
         "apply-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1"), "-Apply", "-ResetUserChoice", "-ConfirmationText", "OUI"],
@@ -995,9 +995,9 @@ async function runAction(actionName, payload = {}) {
     const selectedExtensions = Array.isArray(payload.extensions) ? payload.extensions : [];
     if ((actionName === "apply-icons" || actionName === "preview-icons") && selectedExtensions.length > 0) {
         /*
-         * On passe la selection par fichier plutot que par tableau CLI.
-         * C'est plus fiable avec PowerShell et les extensions qui commencent par un point.
-         */
+        On passe la selection par fichier plutot que par tableau CLI.
+        C'est plus fiable avec PowerShell et les extensions qui commencent par un point.
+        */
         await mkdir(dataDirectory, { recursive: true });
         await writeFile(selectedExtensionsPath, selectedExtensions.join("\r\n") + "\r\n", "utf8");
         args.push("-ExtensionListPath", selectedExtensionsPath);
@@ -1032,12 +1032,12 @@ async function runAction(actionName, payload = {}) {
     return response;
 }
 
-/**
- * Produit un libelle journalise stable pour une action serveur.
- * @param {string} actionName Identifiant interne.
- * @param {boolean} ok Statut final de l'action.
- * @returns {string} Message court pour l'activite recente.
- */
+/*
+Produit un libelle journalise stable pour une action serveur.
+@param {string} actionName Identifiant interne.
+@param {boolean} ok Statut final de l'action.
+@returns {string} Message court pour l'activite recente.
+*/
 function getActionLabel(actionName, ok) {
     const labels = new Map([
         ["apply-icons", "Associations d'extensions appliquees"],
@@ -1050,11 +1050,11 @@ function getActionLabel(actionName, ok) {
     return ok ? label : `${label} avec erreur`;
 }
 
-/**
- * Sert les fichiers statiques de l'application et du dossier icons.
- * @param {URL} url URL normalisee.
- * @param {import("node:http").ServerResponse} response Reponse HTTP.
- */
+/*
+Sert les fichiers statiques de l'application et du dossier icons.
+@param {URL} url URL normalisee.
+@param {import("node:http").ServerResponse} response Reponse HTTP.
+*/
 async function serveStatic(url, response) {
     const isIconRequest = url.pathname.startsWith("/icons/");
     const baseDirectory = isIconRequest ? path.join(projectRoot, "icons") : publicDirectory;

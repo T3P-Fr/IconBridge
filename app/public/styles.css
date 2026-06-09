@@ -1,8 +1,8 @@
 /*
- * IconBridge - design system local.
- * La feuille reste volontairement simple : pas de framework, pas de theme externe,
- * seulement des primitives reutilisables pour préparer la migration Tauri.
- */
+IconBridge - design system local.
+La feuille reste volontairement simple : pas de framework, pas de theme externe,
+seulement des primitives reutilisables pour préparer la migration Tauri.
+*/
 
 :root {
     /* Couleurs principales : sombre utilitaire, avec accents bleus/verts/jaunes. */
@@ -51,9 +51,9 @@ button {
 }
 
 /*
- * Layout racine : sidebar fixe + zone applicative.
- * Le scroll global est interdit pour garder Parametres/A propos visibles en bas.
- */
+Layout racine : sidebar fixe + zone applicative.
+Le scroll global est interdit pour garder Parametres/A propos visibles en bas.
+*/
 .app-shell {
     display: grid;
     grid-template-columns: 224px minmax(940px, 1fr);
@@ -141,10 +141,10 @@ button {
 }
 
 /*
- * #viewHost reçoit toutes les pages.
- * Sur Accueil : deux colonnes cockpit + extensions.
- * Sur les pages dediees : .page-full occupe toute la largeur.
- */
+#viewHost reçoit toutes les pages.
+Sur Accueil : deux colonnes cockpit + extensions.
+Sur les pages dediees : .page-full occupe toute la largeur.
+*/
 .workspace {
     display: grid;
     grid-template-columns: minmax(620px, 1fr) 630px;
@@ -178,8 +178,8 @@ button {
 }
 
 /*
- * En-tetes : hauteur contenue pour preserver la densite dashboard.
- */
+En-tetes : hauteur contenue pour preserver la densite dashboard.
+*/
 .hero {
     display: flex;
     align-items: start;
@@ -228,9 +228,9 @@ button {
 }
 
 /*
- * Primitives de panneaux. Les sections pleine page utilisent ces blocs,
- * mais les listes longues scrollent a l'interieur de .scroll-area.
- */
+Primitives de panneaux. Les sections pleine page utilisent ces blocs,
+mais les listes longues scrollent a l'interieur de .scroll-area.
+*/
 .panel,
 .right-panel,
 .action-card,
@@ -287,8 +287,8 @@ button {
 }
 
 /*
- * Compteurs du cockpit.
- */
+Compteurs du cockpit.
+*/
 .metric-row {
     display: flex;
     gap: 26px;
@@ -313,8 +313,8 @@ button {
 }
 
 /*
- * Tables et lignes partagees : etat systeme, racines, activite.
- */
+Tables et lignes partagees : etat systeme, racines, activite.
+*/
 .system-list,
 .activity-list {
     display: grid;
@@ -386,8 +386,8 @@ button {
 }
 
 /*
- * Actions rapides et maintenance.
- */
+Actions rapides et maintenance.
+*/
 .quick-actions {
     display: grid;
     gap: 0;
@@ -499,9 +499,9 @@ button {
 }
 
 /*
- * Panneau extensions. En mode wide, la page Extensions occupe toute la largeur
- * mais conserve la meme ergonomie que le panneau d'accueil.
- */
+Panneau extensions. En mode wide, la page Extensions occupe toute la largeur
+mais conserve la meme ergonomie que le panneau d'accueil.
+*/
 .right-panel {
     display: grid;
     grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr);
@@ -750,8 +750,8 @@ button {
 }
 
 /*
- * Page Dossiers et Parametres.
- */
+Page Dossiers et Parametres.
+*/
 .split-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(330px, 0.55fr);
@@ -834,8 +834,8 @@ button {
 }
 
 /*
- * Journal.
- */
+Journal.
+*/
 .journal-list {
     display: grid;
 }
@@ -863,8 +863,8 @@ button {
 }
 
 /*
- * Icones et etats de chargement.
- */
+Icones et etats de chargement.
+*/
 [data-icon] {
     width: 24px;
     height: 24px;
@@ -924,9 +924,9 @@ button {
 }
 
 /*
- * Le drawer d'apercu donne une lecture structuree des scripts PowerShell
- * sans obliger l'utilisateur a parser la sortie brute.
- */
+Le drawer d'apercu donne une lecture structuree des scripts PowerShell
+sans obliger l'utilisateur a parser la sortie brute.
+*/
 .preview-drawer {
     position: fixed;
     right: 22px;
@@ -989,8 +989,8 @@ button:disabled {
 }
 
 /*
- * Mode plus etroit : on garde la lisibilite en empilant les zones principales.
- */
+Mode plus etroit : on garde la lisibilite en empilant les zones principales.
+*/
 @media (max-width: 1280px) {
     body {
         min-width: 980px;
