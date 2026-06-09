@@ -63,7 +63,11 @@ export const messages = {
             previewExtensions: "Apercu extensions",
             applySelection: "Appliquer selection",
             previewFolders: "Apercu dossiers",
-            scanFolders: "Scanner dossiers"
+            scanFolders: "Scanner dossiers",
+            activeExtensions: "Extensions actives",
+            activeExtensionsHint: "Liste de consultation des extensions actuellement prises en charge. La gestion se fait dans la page Extensions.",
+            manageExtensions: "Gerer",
+            noActiveExtensions: "Aucune extension active."
         },
         resources: {
             extensionsTitle: "Extensions",
@@ -273,7 +277,11 @@ export const messages = {
             previewExtensions: "Preview extensions",
             applySelection: "Apply selection",
             previewFolders: "Preview folders",
-            scanFolders: "Scan folders"
+            scanFolders: "Scan folders",
+            activeExtensions: "Active extensions",
+            activeExtensionsHint: "Read-only list of currently supported extensions. Manage them from the Extensions page.",
+            manageExtensions: "Manage",
+            noActiveExtensions: "No active extension."
         },
         resources: {
             extensionsTitle: "Extensions",
@@ -483,7 +491,11 @@ export const messages = {
             previewExtensions: "Vista previa de extensiones",
             applySelection: "Aplicar seleccion",
             previewFolders: "Vista previa de carpetas",
-            scanFolders: "Escanear carpetas"
+            scanFolders: "Escanear carpetas",
+            activeExtensions: "Extensiones activas",
+            activeExtensionsHint: "Lista de consulta de las extensiones actualmente compatibles. La gestion se hace en la pagina Extensiones.",
+            manageExtensions: "Gestionar",
+            noActiveExtensions: "Ninguna extension activa."
         },
         resources: {
             extensionsTitle: "Extensiones",
@@ -693,7 +705,11 @@ export const messages = {
             previewExtensions: "Erweiterungen vorschauen",
             applySelection: "Auswahl anwenden",
             previewFolders: "Ordner vorschauen",
-            scanFolders: "Ordner scannen"
+            scanFolders: "Ordner scannen",
+            activeExtensions: "Aktive Erweiterungen",
+            activeExtensionsHint: "Nur-Lesen-Liste der aktuell unterstutzten Erweiterungen. Die Verwaltung erfolgt auf der Seite Erweiterungen.",
+            manageExtensions: "Verwalten",
+            noActiveExtensions: "Keine aktive Erweiterung."
         },
         resources: {
             extensionsTitle: "Erweiterungen",

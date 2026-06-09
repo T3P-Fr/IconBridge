@@ -150,6 +150,8 @@ Dashboard :
 - etat systeme ;
 - actions rapides ;
 - activite recente.
+- liste simple des extensions actives en lecture seule ;
+- la gestion des extensions se fait uniquement dans la page `Extensions`.
 
 Atelier ressources :
 

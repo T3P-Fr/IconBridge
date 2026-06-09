@@ -1,5 +1,5 @@
 import { ActionButton } from "../components/ActionButton.jsx";
-import { ResourceWorkbench } from "../components/ResourceWorkbench.jsx";
+import { ActiveExtensionsList } from "../components/ActiveExtensionsList.jsx";
 import { ActivityList, Metrics, RootsTable, SystemList } from "../components/SystemPanels.jsx";
 import { useI18n } from "../i18n/I18nProvider.jsx";
 import { Panel } from "../components/ui/Panel.jsx";
@@ -7,11 +7,11 @@ import { Page } from "../components/ui/Page.jsx";
 import { Button } from "../components/ui/Button.jsx";
 
 /**
- * Page d'accueil : cockpit compact + atelier extensions.
+ * Page d'accueil : cockpit compact + lecture des extensions actives.
  * @param {object} props Donnees et callbacks venant de App.
  * @returns {JSX.Element} Tableau de bord.
  */
-export function HomePage({ data, resources, watcher, setActiveView, selectedFiles, setSelectedFiles, onRunAction }) {
+export function HomePage({ data, resources, watcher, setActiveView, onRunAction }) {
     const { t } = useI18n();
 
     return (
@@ -55,15 +55,7 @@ export function HomePage({ data, resources, watcher, setActiveView, selectedFile
             </Page>
 
             <aside className="side-workbench">
-                <ResourceWorkbench
-                    title={t("resources.extensionsTitle")}
-                    resources={resources.files}
-                    selectedIds={selectedFiles}
-                    setSelectedIds={setSelectedFiles}
-                    onRunAction={onRunAction}
-                    mode="files"
-                    compact
-                />
+                <ActiveExtensionsList extensions={resources.files} onManage={() => setActiveView("extensions")} />
             </aside>
         </>
     );

@@ -114,8 +114,6 @@ export default function App() {
                     resources={resources}
                     watcher={watcher}
                     setActiveView={setActiveView}
-                    selectedFiles={selectedFiles}
-                    setSelectedFiles={setSelectedFiles}
                     onRunAction={handleAction}
                 />
             );

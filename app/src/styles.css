@@ -332,6 +332,13 @@ button {
     font-size: 22px;
 }
 
+.panel-intro {
+    margin: 0;
+    padding: 0 16px 12px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
 .fill-panel {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -735,6 +742,11 @@ button {
     object-fit: contain;
 }
 
+.icon-preview.small {
+    width: 34px;
+    height: 34px;
+}
+
 .check-cell input {
     width: 18px;
     height: 18px;
@@ -800,6 +812,51 @@ button {
 
 .about-panel {
     padding: 18px;
+}
+
+.active-extensions-panel {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    height: calc(100vh - 60px);
+}
+
+.active-extension-list {
+    display: grid;
+    align-content: start;
+    min-height: 0;
+    border-top: 1px solid var(--line);
+}
+
+.active-extension-item {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 112px;
+    align-items: center;
+    gap: 10px;
+    min-height: 62px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+}
+
+.active-extension-item:first-child {
+    border-top: 0;
+}
+
+.active-extension-name {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+}
+
+.active-extension-name strong,
+.active-extension-name small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.active-extension-name small {
+    color: var(--muted);
+    font-size: 13px;
 }
 
 .package-layout {
@@ -992,6 +1049,10 @@ button:disabled {
     }
 
     .right-panel {
+        height: 620px;
+    }
+
+    .active-extensions-panel {
         height: 620px;
     }
 
