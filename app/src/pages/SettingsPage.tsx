@@ -1,7 +1,7 @@
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Page } from "../components/ui/Page.jsx";
-import { Panel } from "../components/ui/Panel.jsx";
-import { Button } from "../components/ui/Button.jsx";
+import { useI18n } from "../i18n/I18nProvider";
+import { Page } from "../components/ui/Page";
+import { Panel } from "../components/ui/Panel";
+import { Button } from "../components/ui/Button";
 
 /*
 Page parametres pour racines et chemins techniques.
@@ -44,7 +44,7 @@ export function SettingsPage({ data, rootsDraft, setRootsDraft, onSaveRoots, onR
 
                 <Panel title={t("settings.files")}>
                     <div className="path-list">
-                        {Object.entries(data.configPaths).map(([label, value]) => (
+                        {Object.entries(data.configPaths as Record<string, string>).map(([label, value]) => (
                             <div className="path-item" key={label}>
                                 <span>{label}</span>
                                 <code>{value}</code>

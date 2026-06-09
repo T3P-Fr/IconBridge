@@ -1,8 +1,8 @@
-import { ActivityList } from "../components/SystemPanels.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Page } from "../components/ui/Page.jsx";
-import { Panel } from "../components/ui/Panel.jsx";
-import { Button } from "../components/ui/Button.jsx";
+import { ActivityList } from "../components/SystemPanels";
+import { useI18n } from "../i18n/I18nProvider";
+import { Page } from "../components/ui/Page";
+import { Panel } from "../components/ui/Panel";
+import { Button } from "../components/ui/Button";
 
 /*
 Page journal avec rafraichissement manuel.

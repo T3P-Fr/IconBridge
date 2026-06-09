@@ -1,6 +1,6 @@
-import { Icon } from "../lib/icons.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { LanguageSelect } from "./ui/LanguageSelect.jsx";
+import { Icon } from "../lib/icons";
+import { useI18n } from "../i18n/I18nProvider";
+import { LanguageSelect } from "./ui/LanguageSelect";
 
 const navigation = [
     { id: "home", labelKey: "nav.home", icon: "home" },

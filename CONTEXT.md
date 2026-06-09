@@ -70,8 +70,8 @@ Fichiers :
 
 - `app/server.mjs`
 - `app/index.html`
-- `app/src/main.jsx`
-- `app/src/App.jsx`
+- `app/src/main.tsx`
+- `app/src/App.tsx`
 - `app/src/components/`
 - `app/src/components/ui/`
 - `app/src/pages/`
@@ -103,14 +103,16 @@ Le serveur Node :
 
 `app/data/*`, `app/dist/` et `app/node_modules/` sont ignores par Git.
 
-Le front est maintenant une app React/Vite. `npm --prefix app run build` compile l'interface ; `npm --prefix app start` build puis lance `app/server.mjs`.
+Le front est maintenant une app React/Vite en TypeScript. `npm --prefix app run typecheck` verifie les types ; `npm --prefix app run build` compile l'interface ; `npm --prefix app start` build puis lance `app/server.mjs`.
 
 Architecture front actuelle :
 
 - `App.jsx` orchestre seulement l'etat, les actions et le routage local ;
 - les vues sont dans `app/src/pages/` ;
 - les composants reutilisables sont dans `app/src/components/` et `app/src/components/ui/` ;
-- `ItemList` dans `app/src/components/item-list/` sert aux etats systeme, racines, activites, extensions et dossiers ;
+- `FrameList` structure les cadres de listes avec header, actions, controles d'affichage et contenu scrollable ;
+- `ActionCard` et `ActionButton` separent les cartes d'action des boutons compacts ;
+- `ItemList` dans `app/src/components/item-list/` orchestre `ItemLine` et `ItemCard` pour les etats systeme, racines, activites, extensions et dossiers ;
 - `ResourceWorkbench` et `ResourceTable` restent communs aux fichiers et dossiers ;
 - `I18nProvider` gere les langues et le fallback ;
 - `features/icon-packages/` prepare le chargement de packages d'icones en mode apercu client.

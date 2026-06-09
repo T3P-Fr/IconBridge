@@ -1,9 +1,9 @@
-import { ActionButton } from "../components/ActionButton.jsx";
-import { SystemList } from "../components/SystemPanels.jsx";
-import { Icon } from "../lib/icons.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Page } from "../components/ui/Page.jsx";
-import { Panel } from "../components/ui/Panel.jsx";
+import { ActionButton } from "../components/ActionButton";
+import { SystemList } from "../components/SystemPanels";
+import { Icon } from "../lib/icons";
+import { useI18n } from "../i18n/I18nProvider";
+import { Page } from "../components/ui/Page";
+import { Panel } from "../components/ui/Panel";
 
 /*
 Page des operations sensibles et de restauration.

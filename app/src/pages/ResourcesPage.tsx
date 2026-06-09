@@ -1,6 +1,6 @@
-import { ResourceWorkbench } from "../components/ResourceWorkbench.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Page } from "../components/ui/Page.jsx";
+import { ResourceWorkbench } from "../components/ResourceWorkbench";
+import { useI18n } from "../i18n/I18nProvider";
+import { Page } from "../components/ui/Page";
 
 /*
 Page generique pour les ressources selectionnables.

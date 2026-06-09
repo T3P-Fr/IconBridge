@@ -1,10 +1,10 @@
-import { ActionButton } from "../components/ActionButton.jsx";
-import { ActiveExtensionsList } from "../components/ActiveExtensionsList.jsx";
-import { ActivityList, Metrics, RootsTable, SystemList } from "../components/SystemPanels.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Panel } from "../components/ui/Panel.jsx";
-import { Page } from "../components/ui/Page.jsx";
-import { Button } from "../components/ui/Button.jsx";
+import { ActionButton } from "../components/ActionButton";
+import { ActiveExtensionsList } from "../components/ActiveExtensionsList";
+import { ActivityList, Metrics, RootsTable, SystemList } from "../components/SystemPanels";
+import { useI18n } from "../i18n/I18nProvider";
+import { Panel } from "../components/ui/Panel";
+import { Page } from "../components/ui/Page";
+import { Button } from "../components/ui/Button";
 
 /*
 Page d'accueil : cockpit compact + lecture des extensions actives.

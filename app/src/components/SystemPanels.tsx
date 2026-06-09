@@ -1,7 +1,7 @@
-import { Icon } from "../lib/icons.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { ItemList } from "./item-list/ItemList.jsx";
-import { adaptActivityItems, adaptRootItems, adaptSystemItems } from "./item-list/itemAdapters.js";
+import { Icon } from "../lib/icons";
+import { useI18n } from "../i18n/I18nProvider";
+import { ItemList } from "./item-list/ItemList";
+import { adaptActivityItems, adaptRootItems, adaptSystemItems } from "./item-list/itemAdapters";
 
 /*
 Rend les compteurs principaux du tableau de bord.

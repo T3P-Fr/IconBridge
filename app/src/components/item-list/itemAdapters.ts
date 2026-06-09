@@ -1,10 +1,45 @@
+import type { ItemStatusModel, ListItemModel, Translator } from "../../types";
+
+type ServerSystemItem = {
+    icon: string;
+    title: string;
+    value: string;
+    detail: string;
+    kind: string;
+};
+
+type ServerRootItem = {
+    path: string;
+    folders: number;
+    activity: string;
+    state: string;
+};
+
+type ServerActivityItem = {
+    kind?: string;
+    message: string;
+    time: string;
+    detail?: string;
+    createdAt?: string;
+};
+
+export type ResourceItem = {
+    id: string;
+    name: string;
+    label: string;
+    iconUrl: string;
+    detail: string;
+    statusKind: string;
+    status: string;
+};
+
 /*
 Traduit les titres serveur connus sans imposer au backend de changer maintenant.
 @param {string} title Titre serveur francais.
 @param {Function} t Fonction de traduction.
 @returns {string} Titre localise.
 */
-export function translateSystemTitle(title, t) {
+export function translateSystemTitle(title: string, t: Translator) {
     const keys = new Map([
         ["Extensions programmation", "home.previewExtensions"],
         ["Watcher dossiers", "home.scanFolders"],
@@ -21,7 +56,7 @@ Traduit les petits statuts serveur recurrents.
 @param {Function} t Fonction de traduction.
 @returns {string} Valeur localisee.
 */
-export function translateStatusValue(value, t) {
+export function translateStatusValue(value: string, t: Translator) {
     const keys = new Map([
         ["OK", "common.ok"],
         ["Attention", "common.warning"],
@@ -41,7 +76,7 @@ Construit un statut visuel commun.
 @param {string} description Detail optionnel.
 @returns {object} Statut normalise.
 */
-export function buildStatus(kind, label, description = "") {
+export function buildStatus(kind: string, label: string, description = ""): ItemStatusModel {
     return {
         kind,
         label,
@@ -61,7 +96,7 @@ Adapte les etats systeme vers ItemList.
 @param {Function} t Fonction i18n.
 @returns {object[]} Items normalises.
 */
-export function adaptSystemItems(items, t) {
+export function adaptSystemItems(items: ServerSystemItem[], t: Translator): ListItemModel[] {
     return items.map((item) => ({
         id: `system:${item.title}`,
         icon: { type: "symbol", name: item.icon },
@@ -77,7 +112,7 @@ Adapte les racines surveillees vers ItemList.
 @param {Function} t Fonction i18n.
 @returns {object[]} Items normalises.
 */
-export function adaptRootItems(roots, t) {
+export function adaptRootItems(roots: ServerRootItem[], t: Translator): ListItemModel[] {
     return roots.map((root) => {
         const kind = root.state === "Actif" ? "ok" : "warning";
 
@@ -98,7 +133,7 @@ Adapte l'activite recente et le journal complet vers ItemList.
 @param {{formatDate:Function}} helpers Helpers de formatage.
 @returns {object[]} Items normalises.
 */
-export function adaptActivityItems(entries, { formatDate }) {
+export function adaptActivityItems(entries: ServerActivityItem[], { formatDate }: { formatDate: (value: string) => string }): ListItemModel[] {
     return entries.map((entry, index) => ({
         id: `activity:${entry.createdAt || entry.time}:${index}`,
         icon: { type: "symbol", name: entry.kind || "info" },
@@ -115,7 +150,7 @@ Adapte les ressources fichiers/dossiers vers ItemList.
 @param {Function} t Fonction i18n.
 @returns {object[]} Items normalises.
 */
-export function adaptResourceItems(resources, t) {
+export function adaptResourceItems(resources: ResourceItem[], t: Translator): ListItemModel[] {
     return resources.map((resource) => ({
         id: resource.id,
         selectable: true,

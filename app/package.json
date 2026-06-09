@@ -6,13 +6,18 @@
     "scripts": {
         "dev": "vite --host 127.0.0.1",
         "build": "vite build",
-        "start": "npm run build && node server.mjs"
+        "start": "npm run build && node server.mjs",
+        "typecheck": "tsc --noEmit"
     },
     "dependencies": {
         "@vitejs/plugin-react": "^5.1.1",
-        "vite": "^7.2.7",
         "react": "^19.2.1",
-        "react-dom": "^19.2.1"
+        "react-dom": "^19.2.1",
+        "vite": "^7.2.7"
     },
-    "devDependencies": {}
+    "devDependencies": {
+        "@types/react": "^19.2.17",
+        "@types/react-dom": "^19.2.3",
+        "typescript": "^6.0.3"
+    }
 }

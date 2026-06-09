@@ -1,4 +1,4 @@
-import { useI18n } from "../../i18n/I18nProvider.jsx";
+import { useI18n } from "../../i18n/I18nProvider";
 
 /*
 Selecteur de langue compact place dans la sidebar.

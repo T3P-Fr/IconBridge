@@ -1,4 +1,4 @@
-import { Icon } from "../../lib/icons.jsx";
+import { Icon } from "../../lib/icons";
 
 /*
 Etat vide partage pour les listes filtrables.

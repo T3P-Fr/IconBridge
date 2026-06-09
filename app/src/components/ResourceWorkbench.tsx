@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { countFilters, filterResources } from "../lib/filters.js";
-import { ActionButton } from "./ActionButton.jsx";
-import { FilterAccordion } from "./FilterAccordion.jsx";
-import { ResourceTable } from "./ResourceTable.jsx";
-import { Button } from "./ui/Button.jsx";
+import { useI18n } from "../i18n/I18nProvider";
+import { countFilters, filterResources } from "../lib/filters";
+import { ActionButton } from "./ActionButton";
+import { FilterAccordion } from "./FilterAccordion";
+import { ResourceTable } from "./ResourceTable";
+import { Button } from "./ui/Button";
+import { FrameList } from "./ui/FrameList";
 
 /*
 Atelier partage par les fichiers et les dossiers.
@@ -87,13 +88,8 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
     const previewAction = mode === "folders" ? "preview-folders" : "preview-icons";
     const searchPlaceholder = mode === "folders" ? t("resources.searchFolder") : t("resources.searchExtension");
 
-    return (
-        <section className={`right-panel ${compact ? "" : "wide-panel"}`}>
-            <div className="panel-header large">
-                <h2>{title}</h2>
-            </div>
-
-            <div className="toolbar">
+    const toolbar = (
+        <div className="toolbar">
                 <input value={query} onChange={(event) => setQuery(event.target.value)} type="search" placeholder={searchPlaceholder} />
                 <Button variant="icon" icon="filter" title={t("resources.toggleAdvanced")} onClick={() => setUseAdvanced((value) => !value)} />
                 <Button variant="icon" icon="more" title={t("resources.showAll")} onClick={() => {
@@ -101,14 +97,25 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
                     setAdvancedText("");
                     setSelectedFilterKeys(new Set());
                 }} />
-            </div>
+        </div>
+    );
 
-            <div className="selection-bar">
+    const actions = (
+        <div className="selection-bar">
                 <span>{t("resources.selectedCount", { selected: selectedCount, total: resources.length })}</span>
                 <ActionButton action={previewAction} icon="eye" title={t("common.preview")} variant="secondary-button" onRun={onRunAction} selectedOnly={mode === "files"} />
                 <ActionButton action={applyAction} icon="check" title={mode === "folders" ? t("resources.applyFolders") : t("resources.applySelection")} variant="primary-button" onRun={onRunAction} selectedOnly={mode === "files"} />
                 <Button variant="secondary" icon="download" onClick={exportSelection}>{t("common.export")}</Button>
-            </div>
+        </div>
+    );
+
+    return (
+        <FrameList
+            title={title}
+            toolbar={toolbar}
+            actions={actions}
+            className={`right-panel ${compact ? "" : "wide-panel"}`}
+        >
 
             <FilterAccordion
                 resources={resources}
@@ -128,6 +135,6 @@ export function ResourceWorkbench({ title, resources, selectedIds, setSelectedId
             </details>
 
             <ResourceTable resources={visibleResources} selectedIds={selectedIds} onToggle={toggleResource} />
-        </section>
+        </FrameList>
     );
 }

@@ -1,6 +1,6 @@
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { filterGroups, filterLabelKeys } from "../lib/filters.js";
-import { EmptyState } from "./ui/EmptyState.jsx";
+import { useI18n } from "../i18n/I18nProvider";
+import { filterGroups, filterLabelKeys } from "../lib/filters";
+import { EmptyState } from "./ui/EmptyState";
 
 /*
 Accordéon de filtres sans cases a cocher.

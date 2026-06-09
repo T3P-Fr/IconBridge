@@ -1,6 +1,6 @@
-import { Icon } from "../lib/icons.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Button } from "./ui/Button.jsx";
+import { Icon } from "../lib/icons";
+import { useI18n } from "../i18n/I18nProvider";
+import { Button } from "./ui/Button";
 
 /*
 Drawer d'apercu structure, alimente par la sortie parse du serveur.

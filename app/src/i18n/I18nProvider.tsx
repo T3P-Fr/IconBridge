@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState } from "react";
-import { messages, supportedLanguages } from "./locales.js";
+import { messages, supportedLanguages } from "./locales";
 
 const I18nContext = createContext(null);
 const storageKey = "iconbridge.language";

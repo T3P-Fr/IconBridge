@@ -1,6 +1,6 @@
-import { IconPackageLoader } from "../features/icon-packages/IconPackageLoader.jsx";
-import { useI18n } from "../i18n/I18nProvider.jsx";
-import { Page } from "../components/ui/Page.jsx";
+import { IconPackageLoader } from "../features/icon-packages/IconPackageLoader";
+import { useI18n } from "../i18n/I18nProvider";
+import { Page } from "../components/ui/Page";
 
 /*
 Page de preparation des packages d'icones.

@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import { fetchState, runServerAction, saveWatchedRoots } from "./lib/api.js";
-import { buildResources } from "./lib/filters.js";
-import { applyAccentTheme } from "./lib/theme.js";
-import { Layout } from "./components/Layout.jsx";
-import { PreviewDrawer } from "./components/PreviewDrawer.jsx";
-import { Toast } from "./components/ui/Toast.jsx";
-import { Page } from "./components/ui/Page.jsx";
-import { useI18n } from "./i18n/I18nProvider.jsx";
-import { AboutPage } from "./pages/AboutPage.jsx";
-import { HomePage } from "./pages/HomePage.jsx";
-import { IconPackagesPage } from "./pages/IconPackagesPage.jsx";
-import { JournalPage } from "./pages/JournalPage.jsx";
-import { MaintenancePage } from "./pages/MaintenancePage.jsx";
-import { ResourcesPage } from "./pages/ResourcesPage.jsx";
-import { SettingsPage } from "./pages/SettingsPage.jsx";
+import type { ActionRunner } from "./types";
+import { fetchState, runServerAction, saveWatchedRoots } from "./lib/api";
+import { buildResources } from "./lib/filters";
+import { applyAccentTheme } from "./lib/theme";
+import { Layout } from "./components/Layout";
+import { PreviewDrawer } from "./components/PreviewDrawer";
+import { Toast } from "./components/ui/Toast";
+import { Page } from "./components/ui/Page";
+import { useI18n } from "./i18n/I18nProvider";
+import { AboutPage } from "./pages/AboutPage";
+import { HomePage } from "./pages/HomePage";
+import { IconPackagesPage } from "./pages/IconPackagesPage";
+import { JournalPage } from "./pages/JournalPage";
+import { MaintenancePage } from "./pages/MaintenancePage";
+import { ResourcesPage } from "./pages/ResourcesPage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 /*
 Application React racine.
@@ -60,7 +61,7 @@ export default function App() {
     @param {string} actionName Action API.
     @param {{selectedOnly?:boolean}} options Options venant du bouton.
     */
-    async function handleAction(actionName, options = {}) {
+    const handleAction: ActionRunner = async (actionName, options = {}) => {
         try {
             const payload = options.selectedOnly ? { extensions: Array.from(selectedFiles) } : {};
             const result = await runServerAction(actionName, payload);
@@ -74,9 +75,9 @@ export default function App() {
                 : result.message);
             await refresh();
         } catch (error) {
-            setToast(error.message);
+            setToast(error instanceof Error ? error.message : String(error));
         }
-    }
+    };
 
     /*
     Sauvegarde les racines de dossiers sans lancer de scan immediat.
@@ -87,7 +88,7 @@ export default function App() {
             setToast(t("toast.rootsSaved"));
             await refresh();
         } catch (error) {
-            setToast(error.message);
+            setToast(error instanceof Error ? error.message : String(error));
         }
     }
 

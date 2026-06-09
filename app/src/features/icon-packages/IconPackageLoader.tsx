@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { useI18n } from "../../i18n/I18nProvider.jsx";
-import { Panel } from "../../components/ui/Panel.jsx";
-import { StatusBadge } from "../../components/ui/StatusBadge.jsx";
-import { Icon } from "../../lib/icons.jsx";
-import { countMappingEntries, detectPackageType, filterIconFiles, readMappingFile } from "./iconPackageUtils.js";
+import { useI18n } from "../../i18n/I18nProvider";
+import { Panel } from "../../components/ui/Panel";
+import { StatusBadge } from "../../components/ui/StatusBadge";
+import { Icon } from "../../lib/icons";
+import { countMappingEntries, detectPackageType, filterIconFiles, readMappingFile } from "./iconPackageUtils";
 
 /*
 Chargeur de package d'icones en mode apercu.
