@@ -340,6 +340,43 @@ function buildAccentTheme({ rawValue, source, order = "abgr", available = true }
 }
 
 /*
+Prepare un vrai bloc :root CSS avec les valeurs calculees cote serveur.
+Cela evite de livrer le mot-cle CSS AccentColor dans la feuille finale.
+@param {object} accent Couleur d'accent normalisee.
+@returns {string} Declaration CSS injectable dans le HTML.
+*/
+function buildAccentRootCss(accent) {
+    const variables = {
+        "--accent": accent.color,
+        "--accent-text": accent.text,
+        "--accent-soft": accent.soft,
+        "--accent-border": accent.border,
+        "--blue": accent.color,
+        "--blue-soft": accent.soft
+    };
+
+    const declarations = Object.entries(variables)
+        .map(([name, value]) => `    ${name}: ${value};`)
+        .join("\n");
+
+    return `:root {\n${declarations}\n}`;
+}
+
+/*
+Injecte les variables d'accent Windows dans le HTML servi.
+@param {string} html Document HTML source.
+@returns {Promise<string>} HTML enrichi avec un :root concret.
+*/
+async function injectAccentRootCss(html) {
+    const accent = await getWindowsAccentTheme();
+    const style = `<style id="iconbridge-windows-accent">\n${buildAccentRootCss(accent)}\n</style>`;
+
+    return html.includes("</head>")
+        ? html.replace("</head>", `${style}\n</head>`)
+        : `${style}\n${html}`;
+}
+
+/*
 Lit la couleur d'accent Windows sans modifier le registre.
 @returns {Promise<object>} Variables d'accent applicables au :root CSS.
 */
@@ -1210,6 +1247,12 @@ async function serveStatic(url, response) {
 
     const extension = path.extname(finalPath).toLowerCase();
     response.writeHead(200, { "Content-Type": contentTypes.get(extension) || "application/octet-stream" });
+
+    if (extension === ".html" && !isIconRequest) {
+        response.end(await injectAccentRootCss(await readFile(finalPath, "utf8")));
+        return;
+    }
+
     response.end(await readFile(finalPath));
 }
 

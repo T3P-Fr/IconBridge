@@ -124,7 +124,7 @@ Theme :
 - utilise `prefers-color-scheme` pour clair/sombre ;
 - lit l'accent Windows en registre via `/api/state`, sans ecriture registre ;
 - injecte l'accent dans `:root` avec `--accent`, `--accent-text`, `--accent-soft` et `--accent-border` ;
-- utilise `AccentColor`/`AccentColorText` en fallback CSS avant le chargement serveur ;
+- injecte aussi ces variables dans le HTML servi pour eviter le mot-cle CSS `AccentColor` dans le `:root` inspectable ;
 - garde un fallback bleu IconBridge.
 
 Langues :

@@ -25,18 +25,9 @@
 }
 
 /*
-Windows expose parfois la couleur d'accent via les couleurs systeme CSS.
-Quand ce n'est pas disponible, les variables gardent le bleu IconBridge.
-Le serveur local remplace ensuite ces variables par l'accent Windows lu en registre.
+Ces variables restent le fallback IconBridge.
+Le serveur local injecte ensuite les vraies valeurs Windows dans un :root dedie.
 */
-@supports (color: AccentColor) {
-    :root {
-        --accent: AccentColor;
-        --accent-text: AccentColorText;
-        --accent-soft: color-mix(in srgb, AccentColor 18%, transparent);
-        --accent-border: color-mix(in srgb, AccentColor 42%, transparent);
-    }
-}
 
 /*
 Le theme clair s'active automatiquement si l'utilisateur l'a choisi dans l'OS.
