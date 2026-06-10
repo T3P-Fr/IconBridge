@@ -1,62 +1,95 @@
-import { ActionButton } from "../components/ActionButton";
-import { ActiveExtensionsList } from "../components/ActiveExtensionsList";
-import { ActivityList, Metrics, RootsTable, SystemList } from "../components/SystemPanels";
+import type { ActionRunner, ServerState, SystemItemModel } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
-import { Panel } from "../components/ui/Panel";
-import { Page } from "../components/ui/Page";
-import { Button } from "../components/ui/Button";
+import { systemToItems, rootsToItems, activityToItems } from "../lib/adapters";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { StatCard } from "../components/StatCard";
+import { ActionCard } from "../components/ActionCard";
+import { Button } from "../components/Button";
+import { IconList } from "../components/IconList";
+
+type HomePageProps = {
+    data: ServerState;
+    watcher?: SystemItemModel;
+    setActiveView: (id: string) => void;
+    onRunAction: ActionRunner;
+    busy?: boolean;
+};
 
 /*
-Page d'accueil : cockpit compact + lecture des extensions actives.
-@param {object} props Donnees et callbacks venant de App.
+Page d'accueil : tableau de bord de synthese.
+Reunit l'etat de l'agent, les indicateurs principaux, les actions rapides, l'etat
+systeme detaille, les racines surveillees et l'activite recente.
+@param {HomePageProps} props Etat serveur, agent, navigation et lanceur d'action.
 @returns {JSX.Element} Tableau de bord.
 */
-export function HomePage({ data, resources, watcher, setActiveView, onRunAction }) {
+export function HomePage({ data, watcher, setActiveView, onRunAction, busy = false }: HomePageProps) {
     const { t } = useI18n();
 
+    // L'agent est "actif" si le watcher renvoie une tonalite OK, sinon "a verifier".
+    const agentOk = watcher?.kind === "ok";
+    const agentPill = { label: agentOk ? t("home.agentActive") : t("home.agentCheck"), tone: agentOk ? "ok" : "warning" } as const;
+
     return (
-        <>
-            <Page
-                title={t("common.brand")}
+        <div className="page">
+            <PageHeader
+                pretitle={t("common.brand")}
+                title={t("nav.home")}
                 subtitle={t("home.subtitle")}
-                pill={watcher?.value === "Actif" ? t("home.agentActive") : t("home.agentCheck")}
-                kind={watcher?.kind || "warning"}
-                variant="page-dashboard"
-            >
-                <Metrics counts={data.counts} />
+                pill={agentPill}
+                actions={(
+                    <>
+                        <Button variant="secondary" icon="eye" onClick={() => onRunAction("preview-icons")} disabled={busy}>
+                            {t("home.previewExtensions")}
+                        </Button>
+                        <Button variant="primary" icon="scan" onClick={() => onRunAction("scan-folders")} disabled={busy}>
+                            {t("home.scanFolders")}
+                        </Button>
+                    </>
+                )}
+            />
 
-                <Panel title={t("home.systemState")}>
-                    <SystemList items={data.system} />
-                </Panel>
+            {/* Indicateurs principaux. */}
+            <section className="stat-grid">
+                <StatCard label={t("nav.extensions")} value={String(data.counts.extensions)} icon="code" color="var(--system-accent)" />
+                <StatCard label={t("nav.folders")} value={String(data.counts.folders)} icon="folder" color="var(--green)" />
+                <StatCard label={t("home.watchedRoots")} value={String(data.counts.roots)} icon="folder-search" color="var(--violet)" />
+                <StatCard
+                    label={t("maintenance.rollback")}
+                    value={data.rollback ? t("common.ok") : t("common.unavailable")}
+                    icon="restore"
+                    color={data.rollback ? "var(--green)" : "var(--yellow)"}
+                />
+            </section>
 
-                <section className="quick-actions">
-                    <h2>{t("home.quickActions")}</h2>
-                    <div className="action-grid">
-                        <ActionButton action="preview-icons" icon="scan" title={t("home.previewExtensions")} variant="action-card" onRun={onRunAction} />
-                        <ActionButton action="apply-icons" icon="download" title={t("home.applySelection")} variant="action-card" onRun={onRunAction} selectedOnly />
-                        <ActionButton action="preview-folders" icon="eye" title={t("home.previewFolders")} variant="action-card" onRun={onRunAction} />
-                        <ActionButton action="scan-folders" icon="folder" title={t("home.scanFolders")} variant="action-card" onRun={onRunAction} />
-                    </div>
-                </section>
+            {/* Actions rapides : apercu / application pour extensions et dossiers. */}
+            <Panel title={t("home.quickActions")} bodyClassName="quick-actions">
+                <ActionCard size="md" icon="eye" title={t("home.previewExtensions")} description={t("maintenance.previewExtensionsDetail")} onClick={() => onRunAction("preview-icons")} disabled={busy} />
+                <ActionCard size="md" icon="check" title={t("home.applySelection")} description={t("maintenance.applyExtensionsDetail")} onClick={() => onRunAction("apply-icons", { selectedOnly: true })} disabled={busy} />
+                <ActionCard size="md" icon="folder-search" title={t("home.previewFolders")} description={t("maintenance.previewFoldersDetail")} onClick={() => onRunAction("preview-folders")} disabled={busy} />
+                <ActionCard size="md" icon="scan" title={t("home.scanFolders")} description={t("maintenance.applyFoldersDetail")} onClick={() => onRunAction("scan-folders")} disabled={busy} />
+            </Panel>
 
-                <Panel
-                    title={t("home.watchedRoots")}
-                    action={<Button variant="link" onClick={() => setActiveView("settings")}>{t("common.configure")}</Button>}
-                >
-                    <RootsTable roots={data.roots} />
-                </Panel>
+            <section className="page-split">
+                <div className="page-split-main">
+                    <Panel title={t("home.systemState")}>
+                        <IconList items={systemToItems(data.system)} variant="line" />
+                    </Panel>
 
-                <Panel
-                    title={t("home.recentActivity")}
-                    action={<Button variant="link" onClick={() => setActiveView("journal")}>{t("home.openJournal")}</Button>}
-                >
-                    <ActivityList items={data.activity} />
-                </Panel>
-            </Page>
+                    <Panel title={t("home.watchedRoots")}>
+                        <IconList items={rootsToItems(data.roots, t)} variant="line" />
+                    </Panel>
+                </div>
 
-            <aside className="side-workbench">
-                <ActiveExtensionsList extensions={resources.files} onManage={() => setActiveView("extensions")} />
-            </aside>
-        </>
+                <aside className="page-split-aside">
+                    <Panel
+                        title={t("home.recentActivity")}
+                        action={<Button variant="link" onClick={() => setActiveView("journal")}>{t("home.openJournal")}</Button>}
+                    >
+                        <IconList items={activityToItems(data.activity)} variant="line" emptyMessage={t("journal.activity")} />
+                    </Panel>
+                </aside>
+            </section>
+        </div>
     );
 }

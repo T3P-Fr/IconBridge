@@ -1,47 +1,66 @@
-import { useI18n } from "../i18n/I18nProvider";
 import { filterGroups, filterLabelKeys } from "../lib/filters";
-import { EmptyState } from "./ui/EmptyState";
+import { Icon } from "../lib/icons";
+import { useI18n } from "../i18n/I18nProvider";
+
+type FilterAccordionProps = {
+    counts: Map<string, number>;
+    openGroups: Set<string>;
+    selectedKeys: Set<string>;
+    onToggleGroup: (groupId: string) => void;
+    onToggleKey: (filterKey: string) => void;
+};
 
 /*
-Accordéon de filtres sans cases a cocher.
-Les sous-filtres sont des boutons actifs/inactifs pour garder l'interface dense.
-@param {{resources:object[], counts:Map<string, number>, openGroups:Set<string>, selectedKeys:Set<string>, onToggleGroup:Function, onToggleKey:Function}} props Etat de filtrage.
-@returns {JSX.Element} Accordéon partage entre fichiers et dossiers.
+Accordeon de filtres par famille (developpement, bureautique, etc.).
+Chaque famille se replie ; ses sous-filtres non vides apparaissent en pastilles
+cliquables affichant le nombre de ressources concernees. Une famille sans ressource
+visible est masquee pour ne pas encombrer l'interface.
+@param {FilterAccordionProps} props Compteurs, etat d'ouverture et selection.
+@returns {JSX.Element} Accordeon de filtres.
 */
-export function FilterAccordion({ resources, counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }) {
+export function FilterAccordion({ counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }: FilterAccordionProps) {
     const { t } = useI18n();
 
     return (
         <div className="filter-accordion">
             {filterGroups.map((group) => {
-                const groupCount = group.keys.reduce((total, key) => total + (counts.get(key) || 0), 0);
-                const selectedCount = group.keys.filter((key) => selectedKeys.has(key)).length;
+                // On ne garde que les sous-filtres qui ont au moins une ressource visible.
+                const activeKeys = group.keys.filter((key) => (counts.get(key) || 0) > 0);
+                if (activeKeys.length === 0) {
+                    return null;
+                }
+
                 const isOpen = openGroups.has(group.id);
+                // Nombre de sous-filtres selectionnes dans la famille, pour un badge d'en-tete.
+                const selectedInGroup = activeKeys.filter((key) => selectedKeys.has(key)).length;
 
                 return (
-                    <section className={`filter-group ${isOpen ? "open" : ""}`} key={group.id}>
+                    <div className={`filter-group ${isOpen ? "open" : ""}`.trim()} key={group.id}>
                         <button className="filter-group-header" type="button" onClick={() => onToggleGroup(group.id)}>
-                            <span>{t(group.labelKey)}</span>
-                            <strong>{selectedCount}/{groupCount}</strong>
+                            <Icon name={isOpen ? "chevron-down" : "chevron-right"} className="filter-group-chevron" />
+                            <span className="filter-group-label heading-text">{t(group.labelKey)}</span>
+                            {selectedInGroup > 0 ? <span className="filter-group-badge">{selectedInGroup}</span> : null}
                         </button>
 
-                        <div className="filter-group-body">
-                            {group.keys.map((key) => (
-                                <button
-                                    className={`subfilter-option ${selectedKeys.has(key) ? "active" : ""}`}
-                                    key={key}
-                                    type="button"
-                                    onClick={() => onToggleKey(key)}
-                                >
-                                    <span>{t(filterLabelKeys.get(key) || key)}</span>
-                                    <strong>{counts.get(key) || 0}</strong>
-                                </button>
-                            ))}
-                        </div>
-                    </section>
+                        {isOpen ? (
+                            <div className="filter-group-keys">
+                                {activeKeys.map((key) => (
+                                    <button
+                                        key={key}
+                                        type="button"
+                                        className={`filter-chip ${selectedKeys.has(key) ? "active" : ""}`.trim()}
+                                        onClick={() => onToggleKey(key)}
+                                        aria-pressed={selectedKeys.has(key)}
+                                    >
+                                        <span className="filter-chip-label">{t(filterLabelKeys.get(key) || key)}</span>
+                                        <span className="filter-chip-count">{counts.get(key)}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        ) : null}
+                    </div>
                 );
             })}
-            {resources.length === 0 ? <EmptyState message={t("resources.empty")} /> : null}
         </div>
     );
 }

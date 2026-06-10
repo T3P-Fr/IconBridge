@@ -1,32 +1,48 @@
-import { ResourceWorkbench } from "../components/ResourceWorkbench";
+import type { ActionRunner, ResourceModel } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
-import { Page } from "../components/ui/Page";
+import { PageHeader } from "../components/PageHeader";
+import { ResourceWorkbench } from "../components/ResourceWorkbench";
+
+type ResourcesPageProps = {
+    mode: "files" | "folders";
+    resources: ResourceModel[];
+    selectedIds: Set<string>;
+    setSelectedIds: (next: Set<string>) => void;
+    onRunAction: ActionRunner;
+    busy?: boolean;
+};
 
 /*
-Page generique pour les ressources selectionnables.
-Fichiers et dossiers gardent la meme structure, seul le mode change.
-@param {{mode:"files"|"folders", data:object, resources:object[], selectedIds:Set<string>, setSelectedIds:Function, onRunAction:Function}} props Configuration.
-@returns {JSX.Element} Page ressource.
+Page Ressources : pilote les extensions (fichiers) ou les dossiers selon `mode`.
+L'en-tete change de libelles ; l'atelier (recherche, filtres, selection, actions)
+est partage entre les deux usages.
+@param {ResourcesPageProps} props Mode, ressources, selection et lanceur d'action.
+@returns {JSX.Element} Page de gestion des ressources.
 */
-export function ResourcesPage({ mode, data, resources, selectedIds, setSelectedIds, onRunAction }) {
+export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false }: ResourcesPageProps) {
     const { t } = useI18n();
-    const isFolderMode = mode === "folders";
-    const title = isFolderMode ? t("resources.foldersTitle") : t("resources.extensionsTitle");
-    const subtitle = isFolderMode ? t("resources.foldersSubtitle") : t("resources.extensionsSubtitle");
-    const pill = isFolderMode
-        ? t("resources.names", { count: data.counts.folders })
-        : t("resources.mappings", { count: data.counts.extensions });
+    const isFiles = mode === "files";
 
     return (
-        <Page title={title} subtitle={subtitle} pill={pill} kind="ok">
+        <div className="page">
+            <PageHeader
+                pretitle={t("common.brand")}
+                title={isFiles ? t("resources.extensionsTitle") : t("resources.foldersTitle")}
+                subtitle={isFiles ? t("resources.extensionsSubtitle") : t("resources.foldersSubtitle")}
+                pill={{
+                    label: isFiles ? t("resources.mappings", { count: resources.length }) : t("resources.names", { count: resources.length }),
+                    tone: "neutral"
+                }}
+            />
+
             <ResourceWorkbench
-                title={title}
+                mode={mode}
                 resources={resources}
                 selectedIds={selectedIds}
                 setSelectedIds={setSelectedIds}
                 onRunAction={onRunAction}
-                mode={mode}
+                busy={busy}
             />
-        </Page>
+        </div>
     );
 }

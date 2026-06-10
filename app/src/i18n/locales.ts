@@ -247,11 +247,21 @@ export const messages = {
         },
         toast: {
             rootsSaved: "Racines enregistrees.",
-            actionPreview: "{message} {count} element(s) dans l'apercu."
+            actionPreview: "{message} {count} element(s) dans l'apercu.",
+            actionRunning: "Action en cours...",
+            actionFailed: "Action impossible."
         },
         preview: {
             folders: "Apercu dossiers",
-            extensions: "Apercu extensions"
+            extensions: "Apercu extensions",
+            empty: "Aucun element dans l'apercu.",
+            close: "Fermer l'apercu"
+        },
+        theme: {
+            label: "Theme",
+            auto: "Automatique (systeme)",
+            light: "Clair",
+            dark: "Sombre"
         }
     },
     en: {
@@ -488,11 +498,21 @@ export const messages = {
         },
         toast: {
             rootsSaved: "Roots saved.",
-            actionPreview: "{message} {count} item(s) in preview."
+            actionPreview: "{message} {count} item(s) in preview.",
+            actionRunning: "Action running...",
+            actionFailed: "Action failed."
         },
         preview: {
             folders: "Folder preview",
-            extensions: "Extension preview"
+            extensions: "Extension preview",
+            empty: "No item in preview.",
+            close: "Close preview"
+        },
+        theme: {
+            label: "Theme",
+            auto: "Automatic (system)",
+            light: "Light",
+            dark: "Dark"
         }
     },
     es: {

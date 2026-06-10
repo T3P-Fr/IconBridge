@@ -1,26 +1,42 @@
-import { ActivityList } from "../components/SystemPanels";
+import type { ServerState } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
-import { Page } from "../components/ui/Page";
-import { Panel } from "../components/ui/Panel";
-import { Button } from "../components/ui/Button";
+import { activityToItems } from "../lib/adapters";
+import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { Button } from "../components/Button";
+import { IconList } from "../components/IconList";
+
+type JournalPageProps = {
+    data: ServerState;
+    onRefresh: () => void;
+    busy?: boolean;
+};
 
 /*
-Page journal avec rafraichissement manuel.
-@param {{data:object, onRefresh:Function}} props Donnees et callback.
-@returns {JSX.Element} Journal complet.
+Page Journal : historique complet et local des actions lancees par IconBridge.
+Contrairement a l'accueil, la liste n'est pas tronquee.
+@param {JournalPageProps} props Etat serveur et rafraichissement.
+@returns {JSX.Element} Page de journal.
 */
-export function JournalPage({ data, onRefresh }) {
+export function JournalPage({ data, onRefresh, busy = false }: JournalPageProps) {
     const { t } = useI18n();
+    const entries = data.activityLog || [];
 
     return (
-        <Page title={t("journal.title")} subtitle={t("journal.subtitle")} pill={t("journal.entries", { count: data.activityLog.length })} kind="ok">
+        <div className="page">
+            <PageHeader
+                pretitle={t("common.brand")}
+                title={t("journal.title")}
+                subtitle={t("journal.subtitle")}
+                pill={{ label: t("journal.entries", { count: entries.length }), tone: "ok" }}
+            />
+
             <Panel
                 title={t("journal.activity")}
-                action={<Button variant="secondary" icon="refresh" onClick={onRefresh}>{t("common.refresh")}</Button>}
-                className="fill-panel"
+                action={<Button variant="ghost" icon="refresh" onClick={onRefresh} disabled={busy}>{t("common.refresh")}</Button>}
             >
-                <ActivityList items={data.activityLog} full />
+                <IconList items={activityToItems(entries)} variant="line" emptyMessage={t("journal.activity")} />
             </Panel>
-        </Page>
+        </div>
     );
 }

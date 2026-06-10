@@ -24,6 +24,7 @@ const contentTypes = new Map([
     [".css", "text/css; charset=utf-8"],
     [".js", "text/javascript; charset=utf-8"],
     [".json", "application/json; charset=utf-8"],
+    [".png", "image/png"],
     [".svg", "image/svg+xml"],
     [".ico", "image/x-icon"]
 ]);
@@ -346,13 +347,12 @@ Cela evite de livrer le mot-cle CSS AccentColor dans la feuille finale.
 @returns {string} Declaration CSS injectable dans le HTML.
 */
 function buildAccentRootCss(accent) {
+    // On n'injecte que la graine et son texte de contraste : --system-accent-soft et
+    // --system-accent-border sont derives en CSS via color-mix, donc inutile (et nuisible)
+    // de les figer ici sous peine d'ecraser la derivation.
     const variables = {
-        "--accent": accent.color,
-        "--accent-text": accent.text,
-        "--accent-soft": accent.soft,
-        "--accent-border": accent.border,
-        "--blue": accent.color,
-        "--blue-soft": accent.soft
+        "--system-accent": accent.color,
+        "--system-accent-text": accent.text
     };
 
     const declarations = Object.entries(variables)
@@ -1219,14 +1219,24 @@ function getActionLabel(actionName, ok) {
 }
 
 /*
-Sert les fichiers statiques de l'application et du dossier icons.
+Sert les fichiers statiques de l'application, des icones et des sources visuelles.
+Le dossier source reste a la racine du projet pour garder les assets de design hors du build.
 @param {URL} url URL normalisee.
 @param {import("node:http").ServerResponse} response Reponse HTTP.
 */
 async function serveStatic(url, response) {
     const isIconRequest = url.pathname.startsWith("/icons/");
-    const baseDirectory = isIconRequest ? path.join(projectRoot, "icons") : publicDirectory;
-    const requestedPath = isIconRequest ? decodeURIComponent(url.pathname.replace("/icons/", "")) : decodeURIComponent(url.pathname.slice(1) || "index.html");
+    const isSourceRequest = url.pathname.startsWith("/source/");
+    const baseDirectory = isIconRequest
+        ? path.join(projectRoot, "icons")
+        : isSourceRequest
+            ? path.join(projectRoot, "source")
+            : publicDirectory;
+    const requestedPath = isIconRequest
+        ? decodeURIComponent(url.pathname.replace("/icons/", ""))
+        : isSourceRequest
+            ? decodeURIComponent(url.pathname.replace("/source/", ""))
+            : decodeURIComponent(url.pathname.slice(1) || "index.html");
     const filePath = path.resolve(baseDirectory, requestedPath);
 
     if (!filePath.startsWith(baseDirectory)) {

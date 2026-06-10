@@ -6,11 +6,25 @@ Le projet prepare un mapping entre les extensions, noms de fichiers et dossiers 
 
 ## Interface locale
 
-Une premiere interface locale est disponible dans `app/`. Elle lit le mapping, affiche l'etat du watcher et lance les scripts existants depuis des actions explicites.
+Une interface locale est disponible dans `app/`. Elle lit le mapping, affiche l'etat du watcher et lance les scripts existants depuis des actions explicites.
+
+### Lancement sans fenetre de terminal (recommande)
+
+Double-cliquer `scripts\Start-IconBridge.vbs` : le serveur demarre en arriere-plan (aucune console visible) et le navigateur s'ouvre automatiquement sur l'interface. Le premier lancement genere le build de production ; les suivants sont immediats.
+
+Pour arreter le serveur, double-cliquer `scripts\Stop-IconBridge.vbs` (il ne stoppe que le processus a l'ecoute sur le port 4173).
+
+### Lancement en ligne de commande
 
 ```powershell
 cd C:\Dev\IconBridge
 npm --prefix app start
+```
+
+Pour le developpement du front (rechargement a chaud, proxy vers le serveur Node) :
+
+```powershell
+npm --prefix app run dev
 ```
 
 Ouvrir ensuite :
