@@ -2,6 +2,12 @@
 
 Projet local : `C:\Dev\IconBridge`
 
+## Etat de base
+
+Base stable visee : `Beta 0.1`.
+
+Apres le commit Beta 0.1, creer et utiliser la branche `Design` pour les experimentations de composants. Les composants valides sur `Design` devront ensuite etre rapatries proprement dans la branche principale.
+
 ## Langue et habitudes
 
 - Repondre en francais.
@@ -53,6 +59,7 @@ Fichiers importants :
 
 - `windows-icon-mapping.json`
 - `icons/`
+- `source/`
 - `config/programming-extensions.txt`
 - `config/programming-folder-names.txt`
 - `config/iconbridge-roots.txt`
@@ -79,7 +86,7 @@ Fichiers :
 - `app/src/features/icon-packages/`
 - `app/src/lib/`
 - `app/src/styles.css`
-- `app/vite.config.js`
+- `app/vite.config.ts`
 - `app/package.json`
 
 URL locale :
@@ -107,7 +114,7 @@ Le front est maintenant une app React/Vite en TypeScript. `npm --prefix app run 
 
 Architecture front actuelle :
 
-- `App.jsx` orchestre seulement l'etat, les actions et le routage local ;
+- `App.tsx` orchestre seulement l'etat, les actions et le routage local ;
 - les vues sont dans `app/src/pages/` ;
 - les composants reutilisables sont dans `app/src/components/` et `app/src/components/ui/` ;
 - `FrameList` structure les cadres de listes avec header, actions, controles d'affichage et contenu scrollable ;
@@ -116,6 +123,7 @@ Architecture front actuelle :
 - `ResourceWorkbench` et `ResourceTable` restent communs aux fichiers et dossiers ;
 - `I18nProvider` gere les langues et le fallback ;
 - `features/icon-packages/` prepare le chargement de packages d'icones en mode apercu client.
+- `source/IconDevBridge.png` est une ressource design/source pour l'identite visuelle.
 
 ## Etat UI actuel
 
@@ -214,9 +222,15 @@ Packs d'icones :
   - compteurs OK : `54 extensions`, `52 dossiers`.
 - Lecture registre testee : `.html` remonte en `userChoiceConflict`, systeme `53/54 appliquees`.
 - Build React/Vite teste avec `npm --prefix app run build`.
+- TypeScript teste avec `npm --prefix app run typecheck`.
+- Verification HTTP locale testee : page `/` en `200`, `/api/state` en `200`, accent Windows injecte dans le HTML.
 
 ## Derniers commits connus
 
+- `4d5df59 Structure les composants et migre le front en TypeScript`
+- `02b6a7b Injecte la vraie couleur Windows dans le root`
+- `86a1284 Ajoute l'accent Windows a l'interface`
+- `f0f02cc Normalise le style des commentaires`
 - `07fe759 Ajoute l'interface locale IconBridge`
 - `54b1368 Configure les racines surveillees de l'interface`
 - `387262e Reorganise le panneau des extensions`
@@ -224,8 +238,10 @@ Packs d'icones :
 
 ## Prochaines etapes probables
 
-1. Stabiliser le statut reel par extension depuis le registre.
-2. Ajouter un affichage plus fin des conflits `.ts` et `.js`.
-3. Ajouter une gestion plus complete du rollback historique, pas seulement la derniere sauvegarde.
-4. Ameliorer la page Parametres : chemin VS Code configurable, ouvrir les dossiers config, reset.
-5. Preparer la migration vers Tauri pour app Windows packagee.
+1. Sur `Design`, affiner les composants visuels `FrameList`, `ActionCard`, `ItemLine`, `ItemCard` et leurs variantes.
+2. Rapatrier ensuite uniquement les composants valides dans la branche principale.
+3. Stabiliser le statut reel par extension depuis le registre.
+4. Ajouter un affichage plus fin des conflits `.ts` et `.js`.
+5. Ajouter une gestion plus complete du rollback historique, pas seulement la derniere sauvegarde.
+6. Ameliorer la page Parametres : chemin VS Code configurable, ouvrir les dossiers config, reset.
+7. Preparer la migration vers Tauri pour app Windows packagee.

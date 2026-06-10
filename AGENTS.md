@@ -4,6 +4,12 @@
 
 Lire aussi `CONTEXT.md` pour reprendre l'etat produit, les choix techniques, l'interface locale et les prochaines etapes probables.
 
+## Etat de reprise
+
+La base stable courante est `Beta 0.1`.
+
+Pour les travaux visuels experimentaux, utiliser la branche `Design`. Cette branche sert a creer, tester et raffiner les composants avant de les rapatrier ensuite dans la branche principale.
+
 ## Objectif
 
 IconBridge applique les icones de themes d'IDE, notamment VSCode Icons, dans Windows Explorer sans casser le comportement du double-clic.
@@ -86,4 +92,4 @@ Extensions a reprendre :
 
 ## Prochaine etape
 
-Recreer un generateur fiable de `windows-icon-mapping.json` depuis l'extension VSCode Icons source, puis generaliser les ProgID au-dela des extensions de test.
+Sur la branche principale, stabiliser l'app Beta 0.1. Sur la branche `Design`, travailler les composants visuels avant integration.
