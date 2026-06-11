@@ -211,6 +211,7 @@ export const messages = {
             subtitle: "Apparence, langue et fichiers de configuration.",
             watchedRoots: "Racines surveillees",
             watchedRootsHint: "Une racine par ligne. Ces dossiers sont scannes pour appliquer les icones.",
+            pickFolder: "Choisir un dossier",
             appearance: "Apparence",
             accentApplied: "Accent Windows applique",
             accentFallback: "Fallback IconBridge applique",
@@ -259,6 +260,7 @@ export const messages = {
         },
         toast: {
             rootsSaved: "Racines enregistrees.",
+            rootExists: "Ce dossier est deja surveille.",
             actionPreview: "{message} {count} element(s) dans l'apercu.",
             actionRunning: "Action en cours...",
             actionFailed: "Action impossible."
@@ -477,6 +479,7 @@ export const messages = {
             subtitle: "Appearance, language and configuration files.",
             watchedRoots: "Watched roots",
             watchedRootsHint: "One root per line. These folders are scanned to apply icons.",
+            pickFolder: "Choose a folder",
             appearance: "Appearance",
             accentApplied: "Windows accent applied",
             accentFallback: "IconBridge fallback applied",
@@ -525,6 +528,7 @@ export const messages = {
         },
         toast: {
             rootsSaved: "Roots saved.",
+            rootExists: "This folder is already watched.",
             actionPreview: "{message} {count} item(s) in preview.",
             actionRunning: "Action running...",
             actionFailed: "Action failed."

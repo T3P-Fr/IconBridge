@@ -86,6 +86,25 @@ async function writeWatchedRoots(roots) {
 }
 
 /*
+Ouvre le selecteur de dossier natif de Windows et renvoie le chemin choisi.
+On passe par Shell.Application (BrowseForFolder), qui affiche le dialogue Explorer
+standard ; la console pwsh reste masquee (windowsHide), seul le dialogue apparait.
+@returns {Promise<{ok:boolean, path?:string, cancelled?:boolean}>} Chemin retenu ou annulation.
+*/
+async function pickFolderDialog() {
+    const command = "$f = (New-Object -ComObject Shell.Application).BrowseForFolder(0, 'IconBridge : choisir un dossier a surveiller', 0); if ($f -and $f.Self) { $f.Self.Path }";
+    const result = await runPowerShell(["-NoProfile", "-Command", command]);
+    const selectedPath = result.stdout.trim();
+
+    if (!selectedPath) {
+        // Aucune sortie : l'utilisateur a annule le dialogue.
+        return { ok: true, cancelled: true };
+    }
+
+    return { ok: true, path: selectedPath };
+}
+
+/*
 Charge le mapping central utilise par les scripts PowerShell.
 @returns {Promise<object>} Mapping JSON parse.
 */
@@ -1329,6 +1348,11 @@ const server = createServer(async (request, response) => {
         if (request.method === "POST" && url.pathname === "/api/reveal") {
             const payload = await readJsonBody(request);
             sendJson(response, 200, await revealInExplorer(payload.path));
+            return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/settings/pick-folder") {
+            sendJson(response, 200, await pickFolderDialog());
             return;
         }
 

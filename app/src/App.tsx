@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionRunner, PreviewModel, ServerState, ThemeMode } from "./types";
-import { fetchState, revealPath, runServerAction, saveWatchedRoots } from "./lib/api";
+import { fetchState, pickWatchedFolder, revealPath, runServerAction, saveWatchedRoots } from "./lib/api";
 import { buildResources } from "./lib/filters";
 import { applyAccent, applyAccentTheme, applyThemeMode, currentAccent, readThemeMode } from "./lib/theme";
 import { clearState, loadState, saveState } from "./lib/store";
@@ -209,6 +209,36 @@ export default function App() {
     };
 
     /*
+    Ouvre le selecteur de dossier natif, ajoute le dossier choisi aux racines
+    surveillees (s'il n'y est pas deja) et sauvegarde immediatement.
+    */
+    async function handlePickFolder() {
+        setBusy(true);
+        try {
+            const result = await pickWatchedFolder();
+            if (!result.path) {
+                return;
+            }
+
+            const lines = rootsDraft.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+            if (lines.some((line) => line.toLowerCase() === result.path.toLowerCase())) {
+                setToast(t("toast.rootExists"));
+                return;
+            }
+
+            const nextRoots = [...lines, result.path];
+            setRootsDraft(nextRoots.join("\n"));
+            await saveWatchedRoots(nextRoots);
+            setToast(t("toast.rootsSaved"));
+            await refresh(true);
+        } catch (error) {
+            setToast(error instanceof Error ? error.message : String(error));
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    /*
     Sauvegarde les racines de dossiers sans lancer de scan immediat.
     */
     async function handleSaveRoots() {
@@ -261,6 +291,7 @@ export default function App() {
                     rootsDraft={rootsDraft}
                     setRootsDraft={setRootsDraft}
                     onSaveRoots={handleSaveRoots}
+                    onPickFolder={handlePickFolder}
                 />
             );
         }

@@ -16,6 +16,7 @@ type ResourcesPageProps = {
     rootsDraft?: string;
     setRootsDraft?: (value: string) => void;
     onSaveRoots?: () => void;
+    onPickFolder?: () => void;
 };
 
 /*
@@ -25,7 +26,7 @@ definissent ou les icones de dossiers sont appliquees (relation directe).
 @param {ResourcesPageProps} props Mode, ressources, selection, racines et lanceur d'action.
 @returns {JSX.Element} Page de gestion des ressources.
 */
-export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots }: ResourcesPageProps) {
+export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots, onPickFolder }: ResourcesPageProps) {
     const { t } = useI18n();
     const isFiles = mode === "files";
     const showRoots = !isFiles && typeof setRootsDraft === "function" && typeof onSaveRoots === "function";
@@ -54,6 +55,9 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                         spellCheck={false}
                     />
                     <div className="panel-footer">
+                        {onPickFolder ? (
+                            <Button variant="secondary" icon="folder-plus" onClick={onPickFolder} disabled={busy}>{t("settings.pickFolder")}</Button>
+                        ) : null}
                         <Button variant="primary" icon="save" onClick={onSaveRoots} disabled={busy}>{t("common.save")}</Button>
                     </div>
                 </Panel>

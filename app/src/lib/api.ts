@@ -51,6 +51,19 @@ export async function revealPath(targetPath) {
 }
 
 /*
+Demande au serveur d'ouvrir le selecteur de dossier natif de Windows.
+@returns {Promise<{ok:boolean, path?:string, cancelled?:boolean}>} Dossier choisi ou annulation.
+*/
+export async function pickWatchedFolder() {
+    const response = await fetch("/api/settings/pick-folder", { method: "POST" });
+    if (!response.ok) {
+        throw new Error("Selection de dossier impossible.");
+    }
+
+    return response.json();
+}
+
+/*
 Enregistre les racines surveillees depuis la page Parametres.
 @param {string[]} roots Chemins saisis par l'utilisateur.
 @returns {Promise<object>} Reponse de sauvegarde.
