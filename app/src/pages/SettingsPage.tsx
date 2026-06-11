@@ -2,6 +2,7 @@ import type { ServerState, ThemeMode } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { contrastRatio } from "../lib/theme";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
 import { ThemeToggle } from "../components/ThemeToggle";
@@ -47,6 +48,8 @@ export function SettingsPage({ data, themeMode, setThemeMode, accent, onAccentCo
                 pretitle={t("common.brand")}
                 title={t("settings.title")}
                 subtitle={t("settings.subtitle")}
+                icon={navMeta.settings.icon}
+                iconColor={navMeta.settings.color}
                 pill={{ label: t("common.local"), tone: "ok" }}
             />
 

@@ -14,11 +14,13 @@
     --system-accent-border: color-mix(in oklab, var(--system-accent) 40%, transparent);
     /* bordure teintee */
 
-    /* .agent NE PAS TOUCHER **/
+    /* .agent NE PAS TOUCHER / COLOR DEPTH */
+    /* Paliers non lineaires : pas plus court pres du noir (black->bottom adouci),
+       paliers qui s'elargissent vers le clair. % = part de --color__Background conservee. */
     --color__Background: #010101;
-    --color__Underground: color-mix(in oklab, var(--color__Background) 75%, var(--color__Foreground));
-    --color__Middleground: color-mix(in oklab, var(---color__Background) 50%, var(--color__Foreground));
-    --color__Overground: color-mix(in oklab, var(--color__Background) 25%, var(--color__Foreground));
+    --color__Underground: color-mix(in oklab, var(--color__Background) 50%, var(--color__Middleground) 50%);
+    --color__Middleground: var(red, color-mix(in oklab, var(--color__Background) 50%, var(--color__Middleground) 50%));
+    --color__Overground: color-mix(in oklab, var(--color__Middleground) 50%, var(--color__Foreground) 50%);
     --color__Foreground: #efefef;
 
     /* Surfaces : valeurs sombres par defaut, surchargees en clair via @media plus bas. */
@@ -32,9 +34,10 @@
     --muted: #b3b3b3;
     --subtle: #7d7d7d;
     --sidebar-bg: linear-gradient(180deg, #111111, #070707);
-    --blue: var(--system-accent);
+    --blue: #4f7cff;
     --green: #49c66a;
     --yellow: #f1c84c;
+    --orange: #e6892f;
     --violet: #b162e5;
     --red: #e5584d;
 
@@ -478,17 +481,15 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     color: var(--status-color, var(--muted));
 }
 
-.status-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--status-color, var(--muted));
+/* Icone de statut (apres le libelle) : circle-check / alert-circle / alert. */
+.status-icon {
     flex: none;
 }
 
 .status-copy {
     display: flex;
     flex-direction: column;
+    text-align: right;
 }
 
 /* Variante ligne : tout sur une rangee, statut a droite. */
@@ -661,9 +662,23 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 
 .page-header {
     display: flex;
-    align-items: flex-end;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 16px;
+}
+
+/* Cote droit de l'en-tete : pastille de statut puis actions. */
+.page-header-aside {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: none;
+}
+
+/* Icone du titre : meme couleur que la rubrique, a la taille du titre. */
+.page-title-icon {
+    width: 28px;
+    height: 28px;
 }
 
 .page-pretitle {
@@ -881,7 +896,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 }
 
 .tone-warning {
-    --pill-color: var(--yellow);
+    --pill-color: var(--orange);
 }
 
 .tone-danger {

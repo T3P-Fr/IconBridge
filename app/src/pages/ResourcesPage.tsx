@@ -1,6 +1,7 @@
 import type { ActionRunner, ResourceModel } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
 import { ResourceWorkbench } from "../components/ResourceWorkbench";
@@ -37,6 +38,8 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                 pretitle={t("common.brand")}
                 title={isFiles ? t("resources.extensionsTitle") : t("resources.foldersTitle")}
                 subtitle={isFiles ? t("resources.extensionsSubtitle") : t("resources.foldersSubtitle")}
+                icon={navMeta[isFiles ? "extensions" : "folders"].icon}
+                iconColor={navMeta[isFiles ? "extensions" : "folders"].color}
                 pill={{
                     label: isFiles ? t("resources.mappings", { count: resources.length }) : t("resources.names", { count: resources.length }),
                     tone: "neutral"

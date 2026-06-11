@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { IconItemModel } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
 import { ActionCard } from "../components/ActionCard";
@@ -33,11 +34,11 @@ On se contente de referencer les variables CSS : la source reste le theme, ici o
 ne fait que les visualiser dans l'ordre du degrade.
 */
 const groundScale = [
-    { name: "Back", variable: "--colorBack" },
-    { name: "Bottom", variable: "--colorBottom" },
-    { name: "Center", variable: "--colorCenter" },
-    { name: "Top", variable: "--colorTop" },
-    { name: "Front", variable: "--colorFront" }
+    { name: "Background", variable: "--color__Background" },
+    { name: "Underground", variable: "--color__Underground" },
+    { name: "Middleground", variable: "--color__Middleground" },
+    { name: "Overground", variable: "--color__Overground" },
+    { name: "Foreground", variable: "--color__Foreground" }
 ];
 
 /*
@@ -100,6 +101,8 @@ export function DesignSystemPage() {
                 pretitle={t("common.brand")}
                 title={t("nav.designSystem")}
                 subtitle={t("designSystem.subtitle")}
+                icon={navMeta.designSystem.icon}
+                iconColor={navMeta.designSystem.color}
                 pill={{ label: t("common.local"), tone: "neutral" }}
             />
 

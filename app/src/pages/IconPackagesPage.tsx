@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { countMappingEntries, detectPackageType, filterIconFiles, readMappingFile } from "../features/icon-packages/iconPackageUtils";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { StatusPill } from "../components/StatusPill";
 import { Icon } from "../lib/icons";
@@ -65,6 +66,8 @@ export function IconPackagesPage() {
                 pretitle={t("common.brand")}
                 title={t("packages.title")}
                 subtitle={t("packages.subtitle")}
+                icon={navMeta.iconPackages.icon}
+                iconColor={navMeta.iconPackages.color}
                 pill={{ label: t("packages.pill"), tone: "neutral" }}
             />
 

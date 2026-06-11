@@ -2,6 +2,7 @@ import type { ServerState } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { activityToItems } from "../lib/adapters";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
 import { IconList } from "../components/IconList";
@@ -28,6 +29,8 @@ export function JournalPage({ data, onRefresh, busy = false }: JournalPageProps)
                 pretitle={t("common.brand")}
                 title={t("journal.title")}
                 subtitle={t("journal.subtitle")}
+                icon={navMeta.journal.icon}
+                iconColor={navMeta.journal.color}
                 pill={{ label: t("journal.entries", { count: entries.length }), tone: "ok" }}
             />
 

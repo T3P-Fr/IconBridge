@@ -2,6 +2,7 @@ import type { ActionRunner, ServerState } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { systemToItems } from "../lib/adapters";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { ActionCard } from "../components/ActionCard";
 import { Button } from "../components/Button";
@@ -31,6 +32,8 @@ export function MaintenancePage({ data, onRunAction, busy = false }: Maintenance
                 pretitle={t("common.brand")}
                 title={t("maintenance.title")}
                 subtitle={t("maintenance.subtitle")}
+                icon={navMeta.maintenance.icon}
+                iconColor={navMeta.maintenance.color}
                 pill={{ label: t("maintenance.mode"), tone: "warning" }}
             />
 

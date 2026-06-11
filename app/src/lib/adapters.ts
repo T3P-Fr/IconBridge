@@ -18,7 +18,7 @@ pour que toutes les listes affichent un point de statut coherent.
 export function toneColor(tone?: StatusKind): string {
     const palette: Record<string, string> = {
         ok: "var(--green)",
-        warning: "var(--yellow)",
+        warning: "var(--orange)",
         danger: "var(--red)",
         neutral: "var(--muted)"
     };

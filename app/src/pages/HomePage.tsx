@@ -2,6 +2,7 @@ import type { ActionRunner, ServerState, SystemItemModel } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { systemToItems, rootsToItems, activityToItems } from "../lib/adapters";
 import { PageHeader } from "../components/PageHeader";
+import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { StatCard } from "../components/StatCard";
 import { ActionCard } from "../components/ActionCard";
@@ -51,6 +52,8 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
                 pretitle={t("common.brand")}
                 title={t("nav.home")}
                 subtitle={t("home.subtitle")}
+                icon={navMeta.home.icon}
+                iconColor={navMeta.home.color}
                 pill={agentPill}
                 actions={(
                     <>
