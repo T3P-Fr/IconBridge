@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { Icon } from "../lib/icons";
 import { useI18n } from "../i18n/I18nProvider";
+import { Button } from "./Button";
 
 /*
 Entrees de navigation principales : identifiant de vue, clef i18n et icone.
@@ -35,20 +35,22 @@ export function Layout({ activeView, setActiveView, children }: LayoutProps) {
 
     /*
     Rend un bouton de navigation traduit, actif si la vue correspond.
+    C'est le meme composant Button que partout (icone via <i>, texte via <label>) :
+    la classe nav-item ne fait que l'etendre en pleine largeur, aligne a gauche.
     @param {{id:string,labelKey:string,icon:string}} item Entree de navigation.
     @returns {JSX.Element} Bouton de navigation.
     */
     function renderNavItem(item: { id: string; labelKey: string; icon: string }) {
         return (
-            <button
-                className={`nav-item ${activeView === item.id ? "active" : ""}`.trim()}
+            <Button
                 key={item.id}
-                type="button"
+                variant="ghost"
+                icon={item.icon}
+                className={`nav-item ${activeView === item.id ? "active" : ""}`.trim()}
                 onClick={() => setActiveView(item.id)}
             >
-                <Icon name={item.icon} />
                 {t(item.labelKey)}
-            </button>
+            </Button>
         );
     }
 

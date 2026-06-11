@@ -162,44 +162,17 @@ body {
     border-top: 1px solid var(--line);
 }
 
-.nav-item {
-    display: grid;
-    grid-template-columns: 24px 1fr;
-    align-items: center;
-    gap: 10px;
+/*
+Boutons de navigation : exactement le meme composant Button que partout
+(.btn.btn-ghost, icone via <i>, texte via <label>). La classe nav-item ne fait que
+l'etendre en pleine largeur et l'aligner a gauche. Le survol vient de .btn-ghost:hover
+et l'etat actif (remplissage accent, non cliquable) de .btn.active.
+*/
+.btn.nav-item {
+    width: 100%;
+    justify-content: flex-start;
     min-height: 44px;
     padding: 0 12px;
-    /* Meme aspect que le bouton ghost : transparent au repos (la bordure 1px reste
-       transparente pour eviter tout saut quand .active pose une bordure accent). */
-    border: 1px solid transparent;
-    border-radius: var(--radius);
-    background: transparent;
-    color: var(--text);
-    font-size: 14px;
-    text-align: left;
-    cursor: pointer;
-    transition: border-color var(--transition-fast), background var(--transition-fast);
-}
-
-.nav-item .glyph,
-.nav-item .icon {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-}
-
-/* Survol : comme le bouton ghost (simple fond doux, sans bordure). */
-.nav-item:hover {
-    background: var(--panel-soft);
-}
-
-/* Actif : remplissage accent, texte contraste calcule en JS (repli #0a0a0b). */
-.nav-item.active {
-    border-color: var(--system-accent);
-    background: var(--system-accent);
-    color: var(--system-accent-text);
-    pointer-events: none;
-    cursor: move;
 }
 
 .version {
