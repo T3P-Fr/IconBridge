@@ -14,10 +14,11 @@ import { ResourcesPage } from "./pages/ResourcesPage";
 import { IconPackagesPage } from "./pages/IconPackagesPage";
 import { MaintenancePage } from "./pages/MaintenancePage";
 import { JournalPage } from "./pages/JournalPage";
+import { DesignSystemPage } from "./pages/DesignSystemPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 // Vues connues du routeur local ; toute valeur persistee inconnue retombe sur l'accueil.
-const knownViews = new Set(["home", "extensions", "folders", "iconPackages", "maintenance", "journal", "settings"]);
+const knownViews = new Set(["home", "extensions", "folders", "iconPackages", "maintenance", "journal", "designSystem", "settings"]);
 
 type AccentChoice = { color: string; text: string };
 type Counts = { extensions: number; folders: number; roots: number };
@@ -274,6 +275,10 @@ export default function App() {
 
         if (activeView === "journal") {
             return <JournalPage data={state} onRefresh={() => refresh(true)} busy={busy} />;
+        }
+
+        if (activeView === "designSystem") {
+            return <DesignSystemPage />;
         }
 
         if (activeView === "settings") {

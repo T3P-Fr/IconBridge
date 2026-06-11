@@ -49,6 +49,7 @@ export const messages = {
             iconPackages: "Packs d'icones",
             maintenance: "Maintenance",
             journal: "Journal",
+            designSystem: "Design system",
             settings: "Parametres",
             about: "A propos"
         },
@@ -273,6 +274,9 @@ export const messages = {
             auto: "Automatique (systeme)",
             light: "Clair",
             dark: "Sombre"
+        },
+        designSystem: {
+            subtitle: "Galerie vivante des composants reels du kit : boutons, pastilles, cartes, listes, cadre et icones."
         }
     },
     en: {
@@ -311,6 +315,7 @@ export const messages = {
             iconPackages: "Icon packs",
             maintenance: "Maintenance",
             journal: "Log",
+            designSystem: "Design system",
             settings: "Settings",
             about: "About"
         },
@@ -535,6 +540,9 @@ export const messages = {
             auto: "Automatic (system)",
             light: "Light",
             dark: "Dark"
+        },
+        designSystem: {
+            subtitle: "Live gallery of the kit's real components: buttons, pills, cards, lists, frame and icons."
         }
     },
     es: {

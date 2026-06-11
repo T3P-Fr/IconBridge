@@ -11,7 +11,8 @@ export const navigation = [
     { id: "folders", labelKey: "nav.folders", icon: "folder" },
     { id: "iconPackages", labelKey: "nav.iconPackages", icon: "package" },
     { id: "maintenance", labelKey: "nav.maintenance", icon: "wrench" },
-    { id: "journal", labelKey: "nav.journal", icon: "log" }
+    { id: "journal", labelKey: "nav.journal", icon: "log" },
+    { id: "designSystem", labelKey: "nav.designSystem", icon: "palette" }
 ];
 
 export const footerNavigation = [
