@@ -6,13 +6,12 @@
     */
     --system-accent: #727b58;
     --system-accent-text: #0a0a0b;
-    --system-accent-soft: color-mix(in oklab, var(--system-accent) 20%, transparent);
     --system-accent-border: color-mix(in oklab, var(--system-accent) 40%, transparent);
 
     /* .agent NE PAS TOUCHER : COLOR DEPTH */
-    --background: #000000;
-    --middleground: #7f7f7f;
-    --foreground: #ffffff;
+    --background: #472020;
+    --middleground: #190d9c;
+    --foreground: #0cb9db;
 
     --color__AA: var(--background, #010101);
     --color__AB: color-mix(in oklab, var(--color__AA) 50%, var(--color__BB) 50%);
@@ -72,16 +71,9 @@ contraste (--system-accent-text) est recalcule en JS pour rester lisible.
 */
 @media (prefers-color-scheme: light) {
     :root {
-        --bg: color-mix(in oklab, var(--color__CC) 96%, var(--color__AA));
-        --panel: var(--color__CC);
-        --panel-soft: color-mix(in oklab, var(--color__CC) 94%, var(--color__AA));
-        --panel-strong: color-mix(in oklab, var(--color__CC) 89%, var(--color__AA));
-        --line: color-mix(in oklab, var(--color__AA) 10%, transparent);
-        --line-strong: color-mix(in oklab, var(--color__AA) 18%, transparent);
-        --text: color-mix(in oklab, var(--color__AA) 90%, var(--color__CC));
-        --muted: color-mix(in oklab, var(--color__AA) 58%, var(--color__CC));
-        --subtle: var(--color__BB);
-        --sidebar-bg: linear-gradient(180deg, var(--color__CC), color-mix(in oklab, var(--color__CC) 93%, var(--color__AA)));
+        --background: #000000;
+        --middleground: #7f7f7f;
+        --foreground: #ffffff;
     }
 }
 
@@ -92,29 +84,15 @@ ont une specificite superieure au media query, donc elles l'emportent quand l'ut
 choisit explicitement ; en mode "auto", l'attribut est absent et le media query reprend.
 */
 :root[data-theme="light"] {
-    --bg: color-mix(in oklab, var(--color__CC) 96%, var(--color__AA));
-    --panel: var(--color__CC);
-    --panel-soft: color-mix(in oklab, var(--color__CC) 94%, var(--color__AA));
-    --panel-strong: color-mix(in oklab, var(--color__CC) 89%, var(--color__AA));
-    --line: color-mix(in oklab, var(--color__AA) 10%, transparent);
-    --line-strong: color-mix(in oklab, var(--color__AA) 18%, transparent);
-    --text: color-mix(in oklab, var(--color__AA) 90%, var(--color__CC));
-    --muted: color-mix(in oklab, var(--color__AA) 58%, var(--color__CC));
-    --subtle: var(--color__BB);
-    --sidebar-bg: linear-gradient(180deg, var(--color__CC), color-mix(in oklab, var(--color__CC) 93%, var(--color__AA)));
+    --background: #000000;
+    --middleground: #7f7f7f;
+    --foreground: #ffffff;
 }
 
 :root[data-theme="dark"] {
-    --bg: var(--color__AA);
-    --panel: color-mix(in oklab, var(--color__AA) 92%, var(--color__CC));
-    --panel-soft: color-mix(in oklab, var(--color__AA) 88%, var(--color__CC));
-    --panel-strong: color-mix(in oklab, var(--color__AA) 84%, var(--color__CC));
-    --line: color-mix(in oklab, var(--color__CC) 12%, transparent);
-    --line-strong: color-mix(in oklab, var(--color__CC) 20%, transparent);
-    --text: var(--color__CC);
-    --muted: var(--color__BC);
-    --subtle: var(--color__BB);
-    --sidebar-bg: linear-gradient(180deg, color-mix(in oklab, var(--color__AA) 90%, var(--color__CC)), var(--color__AA));
+    --background: oklab(45.753% -0.02587 -0.29904);
+    --middleground: #dd00ff;
+    --foreground: oklab(87.202% -0.1071 0.1761);
 }
 
 * {
@@ -612,35 +590,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 /* ----------------------------------------------------------------------------
    Galerie de demonstration (phase Design)
 ---------------------------------------------------------------------------- */
-.gallery {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 40px 24px 80px;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-}
-
-.gallery-title {
-    margin: 0;
-    font-size: 30px;
-    letter-spacing: -0.02em;
-}
-
-.gallery-block {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.gallery-label {
-    margin: 0;
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--subtle);
-}
-
 .gallery-row {
     display: flex;
     flex-wrap: wrap;
@@ -801,11 +750,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     grid-template-columns: minmax(0, 1fr) 320px;
     gap: 16px;
     align-items: start;
-}
-
-.side-card .side-actions {
-    display: grid;
-    gap: 10px;
 }
 
 @media (max-width: 980px) {
@@ -1163,8 +1107,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 /* ----------------------------------------------------------------------------
    Parametres : chemins, accent et jetons de theme
 ---------------------------------------------------------------------------- */
-.path-list,
-.token-list {
+.path-list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -1221,8 +1164,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     cursor: not-allowed;
 }
 
-.path-value,
-.token-name {
+.path-value {
     font-family: "Cascadia Code", "Consolas", monospace;
     font-size: 12px;
     color: var(--muted);
@@ -1235,55 +1177,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     justify-content: space-between;
     gap: 12px;
     margin-bottom: 16px;
-}
-
-.accent-preview {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-
-.accent-swatch {
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 10px;
-    border: 1px solid var(--line-strong);
-    background: var(--system-accent);
-}
-
-.accent-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.token-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 10px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--panel-soft);
-}
-
-.token-value {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.token-dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    border: 1px solid var(--line-strong);
-    flex: none;
 }
 
 /* ----------------------------------------------------------------------------
