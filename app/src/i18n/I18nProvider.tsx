@@ -20,13 +20,58 @@ function detectInitialLanguage() {
 }
 
 /*
-Lit une cle profonde dans le dictionnaire courant.
-@param {object} source Dictionnaire cible.
-@param {string} key Chemin separe par des points.
-@returns {string|undefined} Texte trouve.
+Caches au niveau module : calcules une seule fois par langue puis reutilises a chaque
+rendu et a chaque rechargement (tant que l'onglet vit). On evite ainsi de reparcourir
+l'arbre des messages a chaque appel t().
 */
-function readMessage(source, key) {
-    return key.split(".").reduce((current, segment) => current?.[segment], source);
+const flatMessagesCache = new Map();
+const dateFormatterCache = new Map();
+
+/*
+Aplatit un dictionnaire imbrique en table plate { "nav.home": "Accueil", ... }
+pour transformer chaque lookup en acces direct O(1).
+@param {object} source Dictionnaire imbrique.
+@param {string} prefix Prefixe de chemin courant (usage interne).
+@param {object} target Accumulateur (usage interne).
+@returns {object} Table plate cle -> texte.
+*/
+function flattenMessages(source, prefix = "", target = {}) {
+    for (const [key, value] of Object.entries(source)) {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (value && typeof value === "object" && !Array.isArray(value)) {
+            flattenMessages(value, path, target);
+        } else {
+            target[path] = value;
+        }
+    }
+
+    return target;
+}
+
+/*
+Retourne la table plate d'une langue, calculee une seule fois puis mise en cache.
+@param {string} language Code de langue.
+@returns {object} Table plate cle -> texte.
+*/
+function getFlatMessages(language) {
+    if (!flatMessagesCache.has(language)) {
+        flatMessagesCache.set(language, flattenMessages(messages[language] || messages.fr));
+    }
+
+    return flatMessagesCache.get(language);
+}
+
+/*
+Retourne un formateur de date par langue, mis en cache (Intl.DateTimeFormat est couteux a creer).
+@param {string} language Code de langue.
+@returns {Intl.DateTimeFormat} Formateur reutilisable.
+*/
+function getDateFormatter(language) {
+    if (!dateFormatterCache.has(language)) {
+        dateFormatterCache.set(language, new Intl.DateTimeFormat(language, { dateStyle: "short", timeStyle: "medium" }));
+    }
+
+    return dateFormatterCache.get(language);
 }
 
 /*
@@ -68,7 +113,10 @@ export function I18nProvider({ children }) {
     }
 
     const value = useMemo(() => {
-        const currentMessages = messages[language] || messages.fr;
+        // Tables plates pre-calculees (langue active + repli francais) : lookups O(1).
+        const flatMessages = getFlatMessages(language);
+        const fallbackMessages = getFlatMessages("fr");
+        const dateFormatter = getDateFormatter(language);
 
         return {
             language,
@@ -82,7 +130,7 @@ export function I18nProvider({ children }) {
             @returns {string} Texte traduit.
             */
             t(key, values = {}) {
-                const template = readMessage(currentMessages, key) ?? readMessage(messages.fr, key) ?? key;
+                const template = flatMessages[key] ?? fallbackMessages[key] ?? key;
                 return interpolate(template, values);
             },
             /*
@@ -91,10 +139,7 @@ export function I18nProvider({ children }) {
             @returns {string} Date lisible.
             */
             formatDate(value) {
-                return new Intl.DateTimeFormat(language, {
-                    dateStyle: "short",
-                    timeStyle: "medium"
-                }).format(new Date(value));
+                return dateFormatter.format(new Date(value));
             }
         };
     }, [language]);
