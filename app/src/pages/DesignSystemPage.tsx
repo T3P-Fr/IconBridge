@@ -34,11 +34,11 @@ On se contente de referencer les variables CSS : la source reste le theme, ici o
 ne fait que les visualiser dans l'ordre du degrade.
 */
 const groundScale = [
-    { name: "Background", variable: "--color__Background" },
-    { name: "Underground", variable: "--color__Underground" },
-    { name: "Middleground", variable: "--color__Middleground" },
-    { name: "Overground", variable: "--color__Overground" },
-    { name: "Foreground", variable: "--color__Foreground" }
+    { name: "AA · Background", variable: "--color__AA" },
+    { name: "AB", variable: "--color__AB" },
+    { name: "BB · Middleground", variable: "--color__BB" },
+    { name: "BC", variable: "--color__BC" },
+    { name: "CC · Foreground", variable: "--color__CC" }
 ];
 
 /*

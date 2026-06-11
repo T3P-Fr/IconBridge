@@ -5,35 +5,34 @@
     en JS, soft et border via color-mix. Changer --system-accent suffit a tout adapter.
     */
     --system-accent: #727b58;
-    /* SEULE valeur a changer : graine OS injectee (script PS / serveur) */
     --system-accent-text: #0a0a0b;
-    /* texte lisible sur l'accent (recalcule en JS) */
-    /* soft et border DERIVES de l'accent : color-mix(in oklab, ...) => teinte translucide. */
     --system-accent-soft: color-mix(in oklab, var(--system-accent) 20%, transparent);
-    /* fond teinte discret */
     --system-accent-border: color-mix(in oklab, var(--system-accent) 40%, transparent);
-    /* bordure teintee */
 
-    /* .agent NE PAS TOUCHER / COLOR DEPTH */
-    /* Paliers non lineaires : pas plus court pres du noir (black->bottom adouci),
-       paliers qui s'elargissent vers le clair. % = part de --color__Background conservee. */
-    --color__Background: #010101;
-    --color__Underground: color-mix(in oklab, var(--color__Background) 50%, var(--color__Middleground) 50%);
-    --color__Middleground: var(red, color-mix(in oklab, var(--color__Background) 50%, var(--color__Middleground) 50%));
-    --color__Overground: color-mix(in oklab, var(--color__Middleground) 50%, var(--color__Foreground) 50%);
-    --color__Foreground: #efefef;
+    /* .agent NE PAS TOUCHER : COLOR DEPTH */
+    --background: #000000;
+    --middleground: #7f7f7f;
+    --foreground: #ffffff;
 
-    /* Surfaces : valeurs sombres par defaut, surchargees en clair via @media plus bas. */
-    --bg: #050505;
-    --panel: #101010;
-    --panel-soft: #151515;
-    --panel-strong: #1b1b1b;
-    --line: rgba(255, 255, 255, 0.11);
-    --line-strong: rgba(255, 255, 255, 0.19);
-    --text: #f5f5f5;
-    --muted: #b3b3b3;
-    --subtle: #7d7d7d;
-    --sidebar-bg: linear-gradient(180deg, #111111, #070707);
+    --color__AA: var(--background, #010101);
+    --color__AB: color-mix(in oklab, var(--color__AA) 50%, var(--color__BB) 50%);
+    --color__BB: var(--middleground, var(--color__AA) 50%, var(--color__CC) 50%);
+    --color__BC: color-mix(in oklab, var(--color__BB) 50%, var(--color__CC) 50%);
+    --color__CC: var(--foreground, white);
+    /** ---------------------- end agent */
+
+    /* Surfaces sombres DERIVEES de l'echelle de couleurs (--color__AA fond -> --color__CC avant-plan).
+       On n'utilise que les paliers valides de l'echelle (__AA, __BB, __BC, __CC). */
+    --bg: var(--color__AA);
+    --panel: color-mix(in oklab, var(--color__AA) 92%, var(--color__CC));
+    --panel-soft: color-mix(in oklab, var(--color__AA) 88%, var(--color__CC));
+    --panel-strong: color-mix(in oklab, var(--color__AA) 84%, var(--color__CC));
+    --line: color-mix(in oklab, var(--color__CC) 12%, transparent);
+    --line-strong: color-mix(in oklab, var(--color__CC) 20%, transparent);
+    --text: var(--color__CC);
+    --muted: var(--color__BC);
+    --subtle: var(--color__BB);
+    --sidebar-bg: linear-gradient(180deg, color-mix(in oklab, var(--color__AA) 90%, var(--color__CC)), var(--color__AA));
     --blue: #4f7cff;
     --green: #49c66a;
     --yellow: #f1c84c;
@@ -73,16 +72,16 @@ contraste (--system-accent-text) est recalcule en JS pour rester lisible.
 */
 @media (prefers-color-scheme: light) {
     :root {
-        --bg: #f6f6f7;
-        --panel: #ffffff;
-        --panel-soft: #f0f0f2;
-        --panel-strong: #e6e6e9;
-        --line: rgba(0, 0, 0, 0.1);
-        --line-strong: rgba(0, 0, 0, 0.18);
-        --text: #1a1a1c;
-        --muted: #5a5a5f;
-        --subtle: #8a8a90;
-        --sidebar-bg: linear-gradient(180deg, #ffffff, #eef0f2);
+        --bg: color-mix(in oklab, var(--color__CC) 96%, var(--color__AA));
+        --panel: var(--color__CC);
+        --panel-soft: color-mix(in oklab, var(--color__CC) 94%, var(--color__AA));
+        --panel-strong: color-mix(in oklab, var(--color__CC) 89%, var(--color__AA));
+        --line: color-mix(in oklab, var(--color__AA) 10%, transparent);
+        --line-strong: color-mix(in oklab, var(--color__AA) 18%, transparent);
+        --text: color-mix(in oklab, var(--color__AA) 90%, var(--color__CC));
+        --muted: color-mix(in oklab, var(--color__AA) 58%, var(--color__CC));
+        --subtle: var(--color__BB);
+        --sidebar-bg: linear-gradient(180deg, var(--color__CC), color-mix(in oklab, var(--color__CC) 93%, var(--color__AA)));
     }
 }
 
@@ -93,29 +92,29 @@ ont une specificite superieure au media query, donc elles l'emportent quand l'ut
 choisit explicitement ; en mode "auto", l'attribut est absent et le media query reprend.
 */
 :root[data-theme="light"] {
-    --bg: #f6f6f7;
-    --panel: #ffffff;
-    --panel-soft: #f0f0f2;
-    --panel-strong: #e6e6e9;
-    --line: rgba(0, 0, 0, 0.1);
-    --line-strong: rgba(0, 0, 0, 0.18);
-    --text: #1a1a1c;
-    --muted: #5a5a5f;
-    --subtle: #8a8a90;
-    --sidebar-bg: linear-gradient(180deg, #ffffff, #eef0f2);
+    --bg: color-mix(in oklab, var(--color__CC) 96%, var(--color__AA));
+    --panel: var(--color__CC);
+    --panel-soft: color-mix(in oklab, var(--color__CC) 94%, var(--color__AA));
+    --panel-strong: color-mix(in oklab, var(--color__CC) 89%, var(--color__AA));
+    --line: color-mix(in oklab, var(--color__AA) 10%, transparent);
+    --line-strong: color-mix(in oklab, var(--color__AA) 18%, transparent);
+    --text: color-mix(in oklab, var(--color__AA) 90%, var(--color__CC));
+    --muted: color-mix(in oklab, var(--color__AA) 58%, var(--color__CC));
+    --subtle: var(--color__BB);
+    --sidebar-bg: linear-gradient(180deg, var(--color__CC), color-mix(in oklab, var(--color__CC) 93%, var(--color__AA)));
 }
 
 :root[data-theme="dark"] {
-    --bg: #050505;
-    --panel: #101010;
-    --panel-soft: #151515;
-    --panel-strong: #1b1b1b;
-    --line: rgba(255, 255, 255, 0.11);
-    --line-strong: rgba(255, 255, 255, 0.19);
-    --text: #f5f5f5;
-    --muted: #b3b3b3;
-    --subtle: #7d7d7d;
-    --sidebar-bg: linear-gradient(180deg, #111111, #070707);
+    --bg: var(--color__AA);
+    --panel: color-mix(in oklab, var(--color__AA) 92%, var(--color__CC));
+    --panel-soft: color-mix(in oklab, var(--color__AA) 88%, var(--color__CC));
+    --panel-strong: color-mix(in oklab, var(--color__AA) 84%, var(--color__CC));
+    --line: color-mix(in oklab, var(--color__CC) 12%, transparent);
+    --line-strong: color-mix(in oklab, var(--color__CC) 20%, transparent);
+    --text: var(--color__CC);
+    --muted: var(--color__BC);
+    --subtle: var(--color__BB);
+    --sidebar-bg: linear-gradient(180deg, color-mix(in oklab, var(--color__AA) 90%, var(--color__CC)), var(--color__AA));
 }
 
 * {
