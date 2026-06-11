@@ -15,6 +15,9 @@ type ResourceWorkbenchProps = {
     setSelectedIds: (next: Set<string>) => void;
     onRunAction: ActionRunner;
     busy?: boolean;
+    // Choix du programme d'ouverture (mode fichiers uniquement) : agit sur la selection.
+    onChooseProgram?: () => void;
+    onResetProgram?: () => void;
 };
 
 /*
@@ -25,7 +28,7 @@ libelles changent selon `mode`.
 @param {ResourceWorkbenchProps} props Mode, ressources, selection et lanceur d'action.
 @returns {JSX.Element} Atelier complet.
 */
-export function ResourceWorkbench({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false }: ResourceWorkbenchProps) {
+export function ResourceWorkbench({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, onChooseProgram, onResetProgram }: ResourceWorkbenchProps) {
     const { t } = useI18n();
     const [query, setQuery] = useState("");
     const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -187,6 +190,13 @@ export function ResourceWorkbench({ mode, resources, selectedIds, setSelectedIds
                 <Button variant="primary" icon="check" onClick={runApply} disabled={busy}>
                     {isFiles ? t("resources.applySelection") : t("resources.applyFolders")}
                 </Button>
+                {/* Programme d'ouverture (extensions uniquement), applique a la selection. */}
+                {isFiles && onChooseProgram ? (
+                    <Button variant="ghost" icon="external-link" onClick={onChooseProgram} disabled={busy}>{t("resources.chooseProgram")}</Button>
+                ) : null}
+                {isFiles && onResetProgram ? (
+                    <Button variant="ghost" icon="restore" onClick={onResetProgram} disabled={busy}>{t("resources.resetProgram")}</Button>
+                ) : null}
                 <Button variant="ghost" icon="export" onClick={exportSelection}>{t("common.export")}</Button>
             </div>
 

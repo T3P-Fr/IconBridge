@@ -157,11 +157,13 @@ Transforme l'etat serveur en ressources homogenes pour la table React.
 @param {object} data Etat serveur.
 @returns {{files:object[], folders:object[]}} Ressources normalisees.
 */
-export function buildResources(data, t = (key) => key) {
+export function buildResources(data, t = (key, _values?) => key) {
     return {
         files: (data.extensions || []).map((item) => {
             const statusCode = item.statusCode || item.status || "unknown";
             const detailCode = item.detailCode || item.detail || "registryStatusUnknown";
+
+            const programName = item.programName || "VS Code";
 
             return {
                 id: item.extension,
@@ -171,10 +173,15 @@ export function buildResources(data, t = (key) => key) {
                 iconUrl: item.iconUrl,
                 status: t(`extensionStatus.${statusCode}`),
                 statusKind: item.statusKind,
-                detail: t(`extensionDetail.${detailCode}`),
+                // Ligne secondaire : programme d'ouverture courant de l'extension.
+                detail: t("resources.opensWith", { program: programName }),
+                statusDetail: t(`extensionDetail.${detailCode}`),
+                program: item.program,
+                programName,
+                programCustom: Boolean(item.programCustom),
                 technicalId: item.progId,
                 registry: item.registry,
-                searchText: `${item.extension} ${item.label} ${item.progId} ${statusCode}`.toLowerCase()
+                searchText: `${item.extension} ${item.label} ${item.progId} ${statusCode} ${programName}`.toLowerCase()
             };
         }),
         folders: (data.folders || []).map((item) => ({

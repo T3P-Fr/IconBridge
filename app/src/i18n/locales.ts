@@ -96,7 +96,10 @@ export const messages = {
             selectOne: "Selectionner {name}",
             dedicatedDesktopIni: "desktop.ini dedie",
             dedicatedAssociation: "Association dediee",
-            folderKnown: "Nom de dossier reconnu"
+            folderKnown: "Nom de dossier reconnu",
+            opensWith: "Ouvre avec : {program}",
+            chooseProgram: "Programme...",
+            resetProgram: "Programme par defaut"
         },
         roots: {
             folderCount: "{count} dossier(s) reconnu(s)"
@@ -261,6 +264,9 @@ export const messages = {
         toast: {
             rootsSaved: "Racines enregistrees.",
             rootExists: "Ce dossier est deja surveille.",
+            programSet: "Programme defini. Appliquez la selection pour l'activer.",
+            programReset: "Programme reinitialise sur VS Code. Appliquez pour activer.",
+            selectExtensions: "Selectionnez au moins une extension.",
             actionPreview: "{message} {count} element(s) dans l'apercu.",
             actionRunning: "Action en cours...",
             actionFailed: "Action impossible."
@@ -364,7 +370,10 @@ export const messages = {
             selectOne: "Select {name}",
             dedicatedDesktopIni: "Dedicated desktop.ini",
             dedicatedAssociation: "Dedicated association",
-            folderKnown: "Known folder name"
+            folderKnown: "Known folder name",
+            opensWith: "Opens with: {program}",
+            chooseProgram: "Program...",
+            resetProgram: "Default program"
         },
         roots: {
             folderCount: "{count} known folder(s)"
@@ -529,6 +538,9 @@ export const messages = {
         toast: {
             rootsSaved: "Roots saved.",
             rootExists: "This folder is already watched.",
+            programSet: "Program set. Apply the selection to activate it.",
+            programReset: "Program reset to VS Code. Apply to activate.",
+            selectExtensions: "Select at least one extension.",
             actionPreview: "{message} {count} item(s) in preview.",
             actionRunning: "Action running...",
             actionFailed: "Action failed."

@@ -5,7 +5,8 @@ param(
     [string[]]$Extensions = @(),
     [switch]$Apply,
     [switch]$ResetUserChoice,
-    [string]$ConfirmationText = ""
+    [string]$ConfirmationText = "",
+    [string]$OpenCommandMapPath = ""
 )
 
 <#
@@ -363,6 +364,21 @@ $fileExtensionIconMap = Get-RequestedIconMap -MappingText $mappingText -Extensio
 # que Windows lance dans cmd.exe, ce qui fait clignoter une fenetre de console avant
 # l'ouverture du fichier. Code.exe ouvre directement, sans aucune console.
 $openCommand = "`"$CodeCommandPath`" `"%1`""
+
+# Programmes d'ouverture par extension (override choisi par l'utilisateur).
+# Une extension absente de la map garde la commande VS Code par defaut ci-dessus.
+$openCommandMap = @{}
+if ($OpenCommandMapPath -and (Test-Path -LiteralPath $OpenCommandMapPath)) {
+    try {
+        $rawOpenMap = Get-Content -LiteralPath $OpenCommandMapPath -Raw
+        if (-not [string]::IsNullOrWhiteSpace($rawOpenMap)) {
+            $openCommandMap = $rawOpenMap | ConvertFrom-Json -AsHashtable
+        }
+    } catch {
+        Write-Warning "Table des programmes d'ouverture illisible : $($_.Exception.Message)"
+        $openCommandMap = @{}
+    }
+}
 $count = 0
 
 if ($Apply) {
@@ -407,6 +423,15 @@ foreach ($requestedExtension in $Extensions) {
     $progId = Get-ProgIdForExtension -Extension $extension
     $userChoiceProgId = Get-UserChoiceProgId -Extension $extension
 
+    # Commande d'ouverture : programme choisi pour cette extension, sinon VS Code par defaut.
+    $extOpenCommand = $openCommand
+    if ($openCommandMap.ContainsKey($extension)) {
+        $program = [string]$openCommandMap[$extension]
+        if (-not [string]::IsNullOrWhiteSpace($program)) {
+            $extOpenCommand = "`"$program`" `"%1`""
+        }
+    }
+
     if ($userChoiceProgId -and $userChoiceProgId -ne $progId) {
         Write-Warning "UserChoice actif pour $extension : $userChoiceProgId remplace $progId dans Explorer."
     }
@@ -419,7 +444,7 @@ foreach ($requestedExtension in $Extensions) {
             }
         }
 
-        Set-FileTypeProgId -Extension $extension -ProgId $progId -IconPath $iconPath -OpenCommand $openCommand
+        Set-FileTypeProgId -Extension $extension -ProgId $progId -IconPath $iconPath -OpenCommand $extOpenCommand
         Write-Host "Applique : $extension -> $progId -> $iconPath"
     } else {
         # Le mode par defaut documente exactement ce qui serait ecrit sans toucher au registre.
@@ -429,7 +454,7 @@ foreach ($requestedExtension in $Extensions) {
         Write-Host "  HKCU:\Software\Classes\$extension Content Type = text/plain"
         Write-Host "  HKCU:\Software\Classes\$extension PerceivedType = text"
         Write-Host "  HKCU:\Software\Classes\$progId\DefaultIcon = `"$iconPath`""
-        Write-Host "  HKCU:\Software\Classes\$progId\shell\open\command = $openCommand"
+        Write-Host "  HKCU:\Software\Classes\$progId\shell\open\command = $extOpenCommand"
         Write-Host "  HKCU:\Software\Classes\SystemFileAssociations\$extension\DefaultIcon = `"$iconPath`""
         if ($ResetUserChoice -and $userChoiceProgId -and $userChoiceProgId -ne $progId) {
             Write-Host "  UserChoice serait supprime : $userChoiceProgId"

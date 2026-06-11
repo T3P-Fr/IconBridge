@@ -17,7 +17,11 @@ const activityLogPath = path.join(dataDirectory, "activity-log.json");
 const latestRollbackPath = path.join(rollbackDirectory, "latest.json");
 const selectedExtensionsPath = path.join(dataDirectory, "selected-extensions.txt");
 const watchedRootsPath = path.join(projectRoot, "config", "iconbridge-roots.txt");
+const openCommandsPath = path.join(projectRoot, "config", "open-commands.json");
 const port = Number(process.env.ICONBRIDGE_PORT || process.env.PORT || 4173);
+
+// Programme d'ouverture par defaut : VS Code (memes valeurs que Apply-FileTypeIcons.ps1).
+const defaultOpenProgram = "C:\\Program Files\\Microsoft VS Code\\Code.exe";
 
 const contentTypes = new Map([
     [".html", "text/html; charset=utf-8"],
@@ -98,6 +102,98 @@ async function pickFolderDialog() {
 
     if (!selectedPath) {
         // Aucune sortie : l'utilisateur a annule le dialogue.
+        return { ok: true, cancelled: true };
+    }
+
+    return { ok: true, path: selectedPath };
+}
+
+/*
+Lit la table des programmes d'ouverture choisis par extension.
+@returns {Promise<object>} Map { ".ext": "chemin\\programme.exe" }, vide par defaut.
+*/
+async function readOpenCommands() {
+    const map = await readJsonFile(openCommandsPath, {});
+    return map && typeof map === "object" ? map : {};
+}
+
+/*
+Ecrit la table des programmes d'ouverture par extension.
+@param {object} map Map extension -> chemin de programme.
+@returns {Promise<void>} Termine lorsque le fichier est ecrit.
+*/
+async function writeOpenCommands(map) {
+    await mkdir(path.dirname(openCommandsPath), { recursive: true });
+    await writeFile(openCommandsPath, JSON.stringify(map, null, 4), "utf8");
+}
+
+/*
+Definit (ou retire) le programme d'ouverture de plusieurs extensions.
+Un programme vide / null retire l'override : l'extension repasse sur VS Code.
+La modification n'est ecrite dans le registre qu'a la prochaine application.
+@param {string[]} extensions Extensions concernees (avec le point).
+@param {string|null} program Chemin du programme, ou null/"" pour reinitialiser.
+@returns {Promise<{ok:boolean, program:string|null}>} Resultat serialisable.
+*/
+async function setOpenCommand(extensions, program) {
+    const targets = Array.isArray(extensions) ? extensions.filter((value) => typeof value === "string" && value.length > 0) : [];
+    if (targets.length === 0) {
+        return { ok: false, message: "Aucune extension selectionnee." };
+    }
+
+    const map = await readOpenCommands();
+    const trimmedProgram = String(program || "").trim();
+
+    for (const extension of targets) {
+        if (trimmedProgram) {
+            map[extension] = trimmedProgram;
+        } else {
+            delete map[extension];
+        }
+    }
+
+    await writeOpenCommands(map);
+    await appendActivity({
+        kind: "code",
+        message: trimmedProgram ? "Programme d'ouverture defini" : "Programme d'ouverture reinitialise",
+        detail: `${targets.join(", ")}${trimmedProgram ? ` -> ${friendlyProgramName(trimmedProgram)}` : ""}`
+    });
+
+    return { ok: true, program: trimmedProgram || null };
+}
+
+/*
+Produit un nom de programme lisible a partir d'un chemin d'executable.
+@param {string} program Chemin du programme (ou vide pour le defaut).
+@returns {string} Nom court (ex. "VS Code", "Obsidian").
+*/
+function friendlyProgramName(program) {
+    if (!program || /[\\/]code\.exe$/i.test(program)) {
+        return "VS Code";
+    }
+
+    return path.basename(program).replace(/\.exe$/i, "");
+}
+
+/*
+Ouvre la boite de dialogue native "Ouvrir" filtree sur les executables et renvoie
+le programme choisi. On passe par Windows PowerShell en STA (OpenFileDialog WinForms
+exige un thread STA) ; la console reste masquee, seul le dialogue apparait.
+@returns {Promise<{ok:boolean, path?:string, cancelled?:boolean}>} Programme retenu ou annulation.
+*/
+async function pickProgramDialog() {
+    const command = [
+        "Add-Type -AssemblyName System.Windows.Forms;",
+        "$dlg = New-Object System.Windows.Forms.OpenFileDialog;",
+        "$dlg.Filter = 'Programmes (*.exe)|*.exe|Tous les fichiers (*.*)|*.*';",
+        "$dlg.Title = 'IconBridge : choisir un programme';",
+        "if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $dlg.FileName }"
+    ].join(" ");
+
+    const result = await runProcess("powershell.exe", ["-NoProfile", "-STA", "-Command", command]);
+    const selectedPath = result.stdout.trim();
+
+    if (!selectedPath) {
         return { ok: true, cancelled: true };
     }
 
@@ -907,7 +1003,7 @@ Construit l'etat applicatif depuis les fichiers de configuration et Windows.
 @returns {Promise<object>} Donnees consommees par le front.
 */
 async function buildState() {
-    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog, latestRollback, windowsAccent] = await Promise.all([
+    const [mapping, extensionList, folderList, watchedRoots, watcher, activityLog, latestRollback, windowsAccent, openCommands] = await Promise.all([
         readMapping(),
         readListFile("config/programming-extensions.txt"),
         readListFile("config/programming-folder-names.txt"),
@@ -915,7 +1011,8 @@ async function buildState() {
         getWatcherState(),
         readActivityLog(),
         readJsonFile(latestRollbackPath, null),
-        getWindowsAccentTheme()
+        getWindowsAccentTheme(),
+        readOpenCommands()
     ]);
 
     const fileExtensions = mapping.fileExtensions || {};
@@ -928,6 +1025,10 @@ async function buildState() {
         const progId = `VSCodeIcons_${extension.slice(1).replace(/[^a-zA-Z0-9]/g, "_")}`;
         const registryStatus = await getExtensionRegistryStatus(extension, progId, iconPath);
 
+        // Programme d'ouverture : override choisi par l'utilisateur, sinon VS Code.
+        const overrideProgram = openCommands[extension];
+        const program = overrideProgram || defaultOpenProgram;
+
         return {
             extension,
             label: getExtensionLabel(extension),
@@ -939,7 +1040,10 @@ async function buildState() {
             statusKind: registryStatus.statusKind,
             detail: registryStatus.detailCode,
             detailCode: registryStatus.detailCode,
-            registry: registryStatus.registry
+            registry: registryStatus.registry,
+            program,
+            programName: friendlyProgramName(program),
+            programCustom: Boolean(overrideProgram)
         };
     });
     const appliedExtensionCount = extensions.filter((extension) => extension.statusCode === "applied").length;
@@ -1095,8 +1199,8 @@ Lance une action metier en reutilisant les scripts existants comme source de ver
 */
 async function runAction(actionName, payload = {}) {
     const actions = {
-        "apply-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1"), "-Apply", "-ResetUserChoice", "-ConfirmationText", "OUI"],
-        "preview-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1")],
+        "apply-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1"), "-Apply", "-ResetUserChoice", "-ConfirmationText", "OUI", "-OpenCommandMapPath", openCommandsPath],
+        "preview-icons": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Apply-FileTypeIcons.ps1"), "-OpenCommandMapPath", openCommandsPath],
         "repair-cache": ["-NoProfile", "-Command", "ie4uinit.exe -show; Stop-Process -Name explorer -Force; Start-Process explorer.exe"],
         "uninstall-agent": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(projectRoot, "scripts", "Uninstall-FolderIconWatcher.ps1"), "-ConfirmationText", "OUI"]
     };
@@ -1353,6 +1457,17 @@ const server = createServer(async (request, response) => {
 
         if (request.method === "POST" && url.pathname === "/api/settings/pick-folder") {
             sendJson(response, 200, await pickFolderDialog());
+            return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/settings/pick-program") {
+            sendJson(response, 200, await pickProgramDialog());
+            return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/settings/open-command") {
+            const payload = await readJsonBody(request);
+            sendJson(response, 200, await setOpenCommand(payload.extensions, payload.program));
             return;
         }
 

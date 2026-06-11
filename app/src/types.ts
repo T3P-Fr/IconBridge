@@ -105,6 +105,9 @@ export type ExtensionModel = {
     detail?: string;
     detailCode?: string;
     registry?: Record<string, unknown>;
+    program?: string;
+    programName?: string;
+    programCustom?: boolean;
 };
 
 export type FolderModel = {
@@ -156,6 +159,10 @@ export type ResourceModel = {
     status: string;
     statusKind?: StatusKind;
     detail: string;
+    statusDetail?: string;
+    program?: string;
+    programName?: string;
+    programCustom?: boolean;
     technicalId?: string;
     registry?: Record<string, unknown>;
     searchText: string;

@@ -18,6 +18,9 @@ type ResourcesPageProps = {
     setRootsDraft?: (value: string) => void;
     onSaveRoots?: () => void;
     onPickFolder?: () => void;
+    // Choix du programme d'ouverture : fourni uniquement en mode fichiers.
+    onChooseProgram?: () => void;
+    onResetProgram?: () => void;
 };
 
 /*
@@ -27,7 +30,7 @@ definissent ou les icones de dossiers sont appliquees (relation directe).
 @param {ResourcesPageProps} props Mode, ressources, selection, racines et lanceur d'action.
 @returns {JSX.Element} Page de gestion des ressources.
 */
-export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots, onPickFolder }: ResourcesPageProps) {
+export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots, onPickFolder, onChooseProgram, onResetProgram }: ResourcesPageProps) {
     const { t } = useI18n();
     const isFiles = mode === "files";
     const showRoots = !isFiles && typeof setRootsDraft === "function" && typeof onSaveRoots === "function";
@@ -72,6 +75,8 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                 setSelectedIds={setSelectedIds}
                 onRunAction={onRunAction}
                 busy={busy}
+                onChooseProgram={onChooseProgram}
+                onResetProgram={onResetProgram}
             />
         </div>
     );

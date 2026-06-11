@@ -64,6 +64,39 @@ export async function pickWatchedFolder() {
 }
 
 /*
+Demande au serveur d'ouvrir le selecteur de programme natif (boite "Ouvrir" .exe).
+@returns {Promise<{ok:boolean, path?:string, cancelled?:boolean}>} Programme choisi ou annulation.
+*/
+export async function pickProgram() {
+    const response = await fetch("/api/settings/pick-program", { method: "POST" });
+    if (!response.ok) {
+        throw new Error("Selection de programme impossible.");
+    }
+
+    return response.json();
+}
+
+/*
+Definit (ou reinitialise) le programme d'ouverture de plusieurs extensions.
+@param {string[]} extensions Extensions concernees.
+@param {string|null} program Chemin du programme, ou null pour revenir a VS Code.
+@returns {Promise<object>} Resultat de l'enregistrement.
+*/
+export async function setOpenCommand(extensions, program) {
+    const response = await fetch("/api/settings/open-command", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ extensions, program })
+    });
+
+    if (!response.ok) {
+        throw new Error("Enregistrement du programme impossible.");
+    }
+
+    return response.json();
+}
+
+/*
 Enregistre les racines surveillees depuis la page Parametres.
 @param {string[]} roots Chemins saisis par l'utilisateur.
 @returns {Promise<object>} Reponse de sauvegarde.

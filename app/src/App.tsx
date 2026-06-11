@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionRunner, PreviewModel, ServerState, ThemeMode } from "./types";
-import { fetchState, pickWatchedFolder, revealPath, runServerAction, saveWatchedRoots } from "./lib/api";
+import { fetchState, pickProgram, pickWatchedFolder, revealPath, runServerAction, saveWatchedRoots, setOpenCommand } from "./lib/api";
 import { buildResources } from "./lib/filters";
 import { applyAccent, applyAccentTheme, applyThemeMode, currentAccent, readThemeMode } from "./lib/theme";
 import { clearState, loadState, saveState } from "./lib/store";
@@ -239,6 +239,54 @@ export default function App() {
     }
 
     /*
+    Ouvre le selecteur de programme natif et l'associe aux extensions selectionnees.
+    L'override est enregistre ; il devient actif a la prochaine application des extensions.
+    */
+    async function handleChooseProgram() {
+        if (selectedFiles.size === 0) {
+            setToast(t("toast.selectExtensions"));
+            return;
+        }
+
+        setBusy(true);
+        try {
+            const result = await pickProgram();
+            if (!result.path) {
+                return;
+            }
+
+            await setOpenCommand(Array.from(selectedFiles), result.path);
+            setToast(t("toast.programSet"));
+            await refresh(true);
+        } catch (error) {
+            setToast(error instanceof Error ? error.message : String(error));
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    /*
+    Reinitialise le programme d'ouverture des extensions selectionnees sur VS Code.
+    */
+    async function handleResetProgram() {
+        if (selectedFiles.size === 0) {
+            setToast(t("toast.selectExtensions"));
+            return;
+        }
+
+        setBusy(true);
+        try {
+            await setOpenCommand(Array.from(selectedFiles), null);
+            setToast(t("toast.programReset"));
+            await refresh(true);
+        } catch (error) {
+            setToast(error instanceof Error ? error.message : String(error));
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    /*
     Sauvegarde les racines de dossiers sans lancer de scan immediat.
     */
     async function handleSaveRoots() {
@@ -276,7 +324,7 @@ export default function App() {
         const watcher = state.system.find((item) => item.title === "Watcher dossiers");
 
         if (activeView === "extensions") {
-            return <ResourcesPage mode="files" resources={resources.files} selectedIds={selectedFiles} setSelectedIds={setSelectedFiles} onRunAction={handleAction} busy={busy} />;
+            return <ResourcesPage mode="files" resources={resources.files} selectedIds={selectedFiles} setSelectedIds={setSelectedFiles} onRunAction={handleAction} busy={busy} onChooseProgram={handleChooseProgram} onResetProgram={handleResetProgram} />;
         }
 
         if (activeView === "folders") {

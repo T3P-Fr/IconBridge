@@ -6,3 +6,4 @@ app/data/*
 app/.logs/
 app/node_modules/
 app/dist/
+config/open-commands.json
