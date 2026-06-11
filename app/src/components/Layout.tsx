@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon } from "../lib/icons";
 import { useI18n } from "../i18n/I18nProvider";
-import { LanguageSelect } from "./LanguageSelect";
 
 /*
 Entrees de navigation principales : identifiant de vue, clef i18n et icone.
@@ -16,8 +15,7 @@ export const navigation = [
 ];
 
 export const footerNavigation = [
-    { id: "settings", labelKey: "nav.settings", icon: "settings" },
-    { id: "about", labelKey: "nav.about", icon: "info" }
+    { id: "settings", labelKey: "nav.settings", icon: "settings" }
 ];
 
 type LayoutProps = {
@@ -68,7 +66,6 @@ export function Layout({ activeView, setActiveView, children }: LayoutProps) {
 
                 <div className="sidebar-footer">
                     {footerNavigation.map(renderNavItem)}
-                    <LanguageSelect />
                     <span className="version">{t("common.version")}</span>
                 </div>
             </aside>

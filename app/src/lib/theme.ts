@@ -156,3 +156,84 @@ export function applyThemeMode(mode: ThemeChoice): void {
     // Le passage clair/sombre ne change pas l'accent, mais on rafraichit son texte par surete.
     applySystemAccent();
 }
+
+/*
+Convertit une couleur CSS en hexadecimal #rrggbb (pour alimenter un <input type=color>).
+@param {string} value Couleur CSS (#rgb, #rrggbb ou rgb()).
+@returns {string} Hex normalise, ou chaine vide si non reconnu.
+*/
+export function toHex(value: string): string {
+    const rgb = parseColor(value);
+    if (!rgb) {
+        return "";
+    }
+
+    return "#" + rgb.map((channel) => Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, "0")).join("");
+}
+
+/*
+Lit l'accent courant (couleur + texte) tel qu'applique sur :root, en hexadecimal.
+@returns {{color:string, text:string}} Couleurs actuelles, pretes pour les pickers.
+*/
+export function currentAccent(): { color: string; text: string } {
+    if (typeof document === "undefined") {
+        return { color: "#727b58", text: "#0a0a0b" };
+    }
+
+    const styles = getComputedStyle(document.documentElement);
+    return {
+        color: toHex(styles.getPropertyValue("--system-accent").trim()) || "#727b58",
+        text: toHex(styles.getPropertyValue("--system-accent-text").trim()) || "#0a0a0b"
+    };
+}
+
+/*
+Applique un accent personnalise sur :root.
+Si seule la couleur est fournie, le texte de contraste est recalcule automatiquement ;
+si le texte est fourni, il est pose tel quel (choix manuel de l'utilisateur).
+@param {string} [color] Nouvelle couleur d'accent.
+@param {string} [text] Nouvelle couleur de texte sur l'accent.
+@returns {{color:string, text:string}} Accent effectivement applique.
+*/
+export function applyAccent(color?: string, text?: string): { color: string; text: string } {
+    if (typeof document === "undefined") {
+        return currentAccent();
+    }
+
+    const root = document.documentElement;
+    if (color) {
+        root.style.setProperty("--system-accent", color);
+    }
+
+    if (text) {
+        root.style.setProperty("--system-accent-text", text);
+    } else if (color) {
+        // Pas de texte impose : on derive un noir/blanc lisible sur la nouvelle couleur.
+        applySystemAccent(color);
+    }
+
+    return currentAccent();
+}
+
+/*
+Calcule le ratio de contraste WCAG entre deux couleurs (pour afficher la lisibilite).
+@param {string} colorA Premiere couleur CSS.
+@param {string} colorB Seconde couleur CSS.
+@returns {number} Ratio de contraste (1 a 21), 0 si une couleur est invalide.
+*/
+export function contrastRatio(colorA: string, colorB: string): number {
+    const rgbA = parseColor(colorA);
+    const rgbB = parseColor(colorB);
+    if (!rgbA || !rgbB) {
+        return 0;
+    }
+
+    const luminance = ([red, green, blue]: [number, number, number]) =>
+        0.2126 * channelLuminance(red) + 0.7152 * channelLuminance(green) + 0.0722 * channelLuminance(blue);
+
+    const lumA = luminance(rgbA);
+    const lumB = luminance(rgbB);
+    const lighter = Math.max(lumA, lumB);
+    const darker = Math.min(lumA, lumB);
+    return (lighter + 0.05) / (darker + 0.05);
+}

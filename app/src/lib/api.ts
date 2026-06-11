@@ -32,6 +32,25 @@ export async function runServerAction(actionName, payload = {}) {
 }
 
 /*
+Demande au serveur d'ouvrir un chemin de configuration dans l'explorateur Windows.
+@param {string} targetPath Chemin a reveler (doit faire partie des chemins de config).
+@returns {Promise<object>} Resultat de l'ouverture.
+*/
+export async function revealPath(targetPath) {
+    const response = await fetch("/api/reveal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: targetPath })
+    });
+
+    if (!response.ok) {
+        throw new Error("Ouverture impossible.");
+    }
+
+    return response.json();
+}
+
+/*
 Enregistre les racines surveillees depuis la page Parametres.
 @param {string[]} roots Chemins saisis par l'utilisateur.
 @returns {Promise<object>} Reponse de sauvegarde.

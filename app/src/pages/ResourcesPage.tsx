@@ -1,6 +1,8 @@
 import type { ActionRunner, ResourceModel } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
 import { PageHeader } from "../components/PageHeader";
+import { Panel } from "../components/Panel";
+import { Button } from "../components/Button";
 import { ResourceWorkbench } from "../components/ResourceWorkbench";
 
 type ResourcesPageProps = {
@@ -10,18 +12,23 @@ type ResourcesPageProps = {
     setSelectedIds: (next: Set<string>) => void;
     onRunAction: ActionRunner;
     busy?: boolean;
+    // Edition des racines surveillees : fournie uniquement en mode dossiers.
+    rootsDraft?: string;
+    setRootsDraft?: (value: string) => void;
+    onSaveRoots?: () => void;
 };
 
 /*
 Page Ressources : pilote les extensions (fichiers) ou les dossiers selon `mode`.
-L'en-tete change de libelles ; l'atelier (recherche, filtres, selection, actions)
-est partage entre les deux usages.
-@param {ResourcesPageProps} props Mode, ressources, selection et lanceur d'action.
+En mode dossiers, elle expose aussi les racines surveillees, car ce sont elles qui
+definissent ou les icones de dossiers sont appliquees (relation directe).
+@param {ResourcesPageProps} props Mode, ressources, selection, racines et lanceur d'action.
 @returns {JSX.Element} Page de gestion des ressources.
 */
-export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false }: ResourcesPageProps) {
+export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots }: ResourcesPageProps) {
     const { t } = useI18n();
     const isFiles = mode === "files";
+    const showRoots = !isFiles && typeof setRootsDraft === "function" && typeof onSaveRoots === "function";
 
     return (
         <div className="page">
@@ -34,6 +41,23 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                     tone: "neutral"
                 }}
             />
+
+            {/* Racines surveillees (mode dossiers) : definissent les dossiers scannes. */}
+            {showRoots ? (
+                <Panel title={t("settings.watchedRoots")}>
+                    <p className="comment-text">{t("settings.watchedRootsHint")}</p>
+                    <textarea
+                        className="roots-textarea"
+                        value={rootsDraft}
+                        onChange={(event) => setRootsDraft?.(event.target.value)}
+                        rows={4}
+                        spellCheck={false}
+                    />
+                    <div className="panel-footer">
+                        <Button variant="primary" icon="save" onClick={onSaveRoots} disabled={busy}>{t("common.save")}</Button>
+                    </div>
+                </Panel>
+            ) : null}
 
             <ResourceWorkbench
                 mode={mode}

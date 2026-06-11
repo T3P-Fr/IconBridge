@@ -1219,6 +1219,43 @@ function getActionLabel(actionName, ok) {
 }
 
 /*
+Ouvre un chemin de configuration dans l'explorateur Windows, en le selectionnant.
+Pour la securite, seuls les chemins reellement exposes par l'interface sont autorises :
+on ne laisse jamais l'UI ouvrir un chemin arbitraire de la machine.
+@param {string} targetPath Chemin demande par le front.
+@returns {Promise<{ok:boolean, message?:string}>} Resultat de l'ouverture.
+*/
+async function revealInExplorer(targetPath) {
+    const resolved = path.resolve(String(targetPath || ""));
+
+    // Liste blanche : exactement les chemins listes dans configPaths cote /api/state.
+    const allowed = new Set([
+        path.join(projectRoot, "windows-icon-mapping.json"),
+        path.join(projectRoot, "config", "programming-extensions.txt"),
+        path.join(projectRoot, "config", "programming-folder-names.txt"),
+        watchedRootsPath,
+        activityLogPath,
+        projectRoot
+    ].map((entry) => path.resolve(entry).toLowerCase()));
+
+    if (!allowed.has(resolved.toLowerCase())) {
+        return { ok: false, message: "Chemin non autorise." };
+    }
+
+    if (!existsSync(resolved)) {
+        return { ok: false, message: "Chemin introuvable." };
+    }
+
+    // explorer.exe /select, ouvre le dossier parent avec l'element mis en evidence.
+    // Note : explorer renvoie souvent un code 1 meme en cas de succes, on ne s'y fie pas.
+    return new Promise((resolve) => {
+        const child = spawn("explorer.exe", [`/select,${resolved}`], { windowsHide: true });
+        child.on("error", (error) => resolve({ ok: false, message: error.message }));
+        child.on("close", () => resolve({ ok: true }));
+    });
+}
+
+/*
 Sert les fichiers statiques de l'application, des icones et des sources visuelles.
 Le dossier source reste a la racine du projet pour garder les assets de design hors du build.
 @param {URL} url URL normalisee.
@@ -1286,6 +1323,12 @@ const server = createServer(async (request, response) => {
             const payload = await readJsonBody(request);
             const roots = Array.isArray(payload.roots) ? payload.roots : [];
             sendJson(response, 200, { ok: true, roots: await writeWatchedRoots(roots) });
+            return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/reveal") {
+            const payload = await readJsonBody(request);
+            sendJson(response, 200, await revealInExplorer(payload.path));
             return;
         }
 

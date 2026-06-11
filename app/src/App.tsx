@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionRunner, PreviewModel, ServerState, ThemeMode } from "./types";
-import { fetchState, runServerAction, saveWatchedRoots } from "./lib/api";
+import { fetchState, revealPath, runServerAction, saveWatchedRoots } from "./lib/api";
 import { buildResources } from "./lib/filters";
-import { applyAccentTheme, applyThemeMode, readThemeMode } from "./lib/theme";
+import { applyAccent, applyAccentTheme, applyThemeMode, currentAccent, readThemeMode } from "./lib/theme";
+import { clearState, loadState, saveState } from "./lib/store";
 import { useI18n } from "./i18n/I18nProvider";
 import { Layout } from "./components/Layout";
 import { PageHeader } from "./components/PageHeader";
@@ -14,33 +15,53 @@ import { IconPackagesPage } from "./pages/IconPackagesPage";
 import { MaintenancePage } from "./pages/MaintenancePage";
 import { JournalPage } from "./pages/JournalPage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { AboutPage } from "./pages/AboutPage";
+
+// Vues connues du routeur local ; toute valeur persistee inconnue retombe sur l'accueil.
+const knownViews = new Set(["home", "extensions", "folders", "iconPackages", "maintenance", "journal", "settings"]);
+
+type AccentChoice = { color: string; text: string };
+type Counts = { extensions: number; folders: number; roots: number };
 
 /*
 Application React racine.
-Elle orchestre l'etat serveur, la navigation locale, le theme et les actions Windows
-confirmees. Le serveur reste la source de verite : React ne fait que lire et declencher.
+Elle orchestre l'etat serveur, la navigation locale, le theme, l'accent personnalise
+et les actions Windows confirmees. Les preferences utilisateur sont persistees localement
+(localStorage) pour survivre aux rechargements, en vue d'un futur empaquetage Tauri.
 @returns {JSX.Element} Interface IconBridge.
 */
 export default function App() {
     const { t } = useI18n();
     const [data, setData] = useState<ServerState | null>(null);
-    const [activeView, setActiveView] = useState("home");
-    const [selectedFiles, setSelectedFiles] = useState<Set<string>>(new Set());
-    const [selectedFolders, setSelectedFolders] = useState<Set<string>>(new Set());
+    const [activeView, setActiveViewState] = useState(() => {
+        const stored = loadState("view", "home");
+        return knownViews.has(stored) ? stored : "home";
+    });
+    const [selectedFiles, setSelectedFiles] = useState<Set<string>>(() => new Set(loadState<string[]>("selectedFiles", [])));
+    const [selectedFolders, setSelectedFolders] = useState<Set<string>>(() => new Set(loadState<string[]>("selectedFolders", [])));
     const [preview, setPreview] = useState<PreviewModel | null>(null);
     const [toast, setToast] = useState("");
     const [rootsDraft, setRootsDraft] = useState("");
     const [busy, setBusy] = useState(false);
     const [themeMode, setThemeModeState] = useState<ThemeMode>(readThemeMode);
+    const [accent, setAccent] = useState<AccentChoice>(() => currentAccent());
+    const [trends, setTrends] = useState<{ extensions?: number; folders?: number; roots?: number }>({});
+    const trendsComputed = useRef(false);
 
     /*
     Recharge l'etat expose par Node et initialise les selections lisibles.
+    Respecte un eventuel accent personnalise : on ne laisse pas la valeur serveur l'ecraser.
     @param {boolean} quiet Si vrai, ne reinitialise pas les selections deja faites.
     */
     async function refresh(quiet = false) {
         const nextData = await fetchState();
-        applyAccentTheme(nextData.appearance?.accent);
+
+        // L'accent OS du serveur n'est applique que si l'utilisateur n'a pas defini le sien.
+        const accentOverride = loadState<AccentChoice | null>("accent", null);
+        if (!accentOverride) {
+            applyAccentTheme(nextData.appearance?.accent);
+            setAccent(currentAccent());
+        }
+
         setData(nextData);
         setRootsDraft((nextData.roots || []).map((root) => root.path).join("\n"));
 
@@ -50,9 +71,14 @@ export default function App() {
         }
     }
 
-    // Chargement initial : applique le theme memorise puis lit l'etat serveur.
+    // Chargement initial : theme memorise, accent personnalise eventuel, puis etat serveur.
     useEffect(() => {
         applyThemeMode(readThemeMode());
+        const accentOverride = loadState<AccentChoice | null>("accent", null);
+        if (accentOverride && (accentOverride.color || accentOverride.text)) {
+            applyAccent(accentOverride.color, accentOverride.text);
+        }
+        setAccent(currentAccent());
         refresh().catch((error) => setToast(error.message));
     }, []);
 
@@ -68,7 +94,38 @@ export default function App() {
         return () => window.removeEventListener("focus", onFocus);
     }, [busy]);
 
+    // Persistance des preferences de navigation et de selection.
+    useEffect(() => saveState("view", activeView), [activeView]);
+    useEffect(() => saveState("selectedFiles", Array.from(selectedFiles)), [selectedFiles]);
+    useEffect(() => saveState("selectedFolders", Array.from(selectedFolders)), [selectedFolders]);
+
+    // Tendances : une seule fois par session, on compare aux compteurs de la visite precedente.
+    useEffect(() => {
+        if (!data || trendsComputed.current) {
+            return;
+        }
+
+        trendsComputed.current = true;
+        const previous = loadState<Counts | null>("counts", null);
+        if (previous) {
+            setTrends({
+                extensions: data.counts.extensions - (previous.extensions || 0),
+                folders: data.counts.folders - (previous.folders || 0),
+                roots: data.counts.roots - (previous.roots || 0)
+            });
+        }
+        saveState("counts", { extensions: data.counts.extensions, folders: data.counts.folders, roots: data.counts.roots });
+    }, [data]);
+
     const resources = useMemo(() => data ? buildResources(data, t) : { files: [], folders: [] }, [data, t]);
+
+    /*
+    Change de vue et persiste le choix.
+    @param {string} id Identifiant de la vue.
+    */
+    function setActiveView(id: string) {
+        setActiveViewState(id);
+    }
 
     /*
     Change le mode de theme et l'applique immediatement.
@@ -80,9 +137,52 @@ export default function App() {
     }
 
     /*
+    Definit la couleur d'accent ; le texte de contraste est recalcule automatiquement.
+    @param {string} color Nouvelle couleur d'accent.
+    */
+    function handleAccentColor(color: string) {
+        const next = applyAccent(color);
+        saveState("accent", next);
+        setAccent(next);
+    }
+
+    /*
+    Definit la couleur du texte sur l'accent (choix manuel de contraste).
+    @param {string} text Nouvelle couleur de texte.
+    */
+    function handleAccentText(text: string) {
+        const next = applyAccent(accent.color, text);
+        saveState("accent", next);
+        setAccent(next);
+    }
+
+    /*
+    Reinitialise l'accent sur la couleur du systeme et son texte calcule cote serveur.
+    */
+    function handleAccentReset() {
+        clearState("accent");
+        applyAccentTheme(data?.appearance?.accent);
+        setAccent(currentAccent());
+    }
+
+    /*
+    Ouvre un chemin de configuration dans l'explorateur Windows via le serveur.
+    @param {string} path Chemin a reveler.
+    */
+    async function handleReveal(path: string) {
+        try {
+            const result = await revealPath(path);
+            if (!result.ok) {
+                setToast(t("settings.revealError"));
+            }
+        } catch {
+            setToast(t("settings.revealError"));
+        }
+    }
+
+    /*
     Lance une action serveur en ajoutant la selection quand le script la supporte.
-    Affiche un apercu et/ou un toast, puis rafraichit l'etat. Bloque les boutons pendant
-    l'execution pour eviter les doubles envois.
+    Bloque les boutons pendant l'execution pour eviter les doubles envois.
     @param {string} actionName Action API.
     @param {{selectedOnly?:boolean}} options Options venant du bouton.
     */
@@ -144,16 +244,24 @@ export default function App() {
     function renderPage(state: ServerState) {
         const watcher = state.system.find((item) => item.title === "Watcher dossiers");
 
-        if (activeView === "home") {
-            return <HomePage data={state} watcher={watcher} setActiveView={setActiveView} onRunAction={handleAction} busy={busy} />;
-        }
-
         if (activeView === "extensions") {
             return <ResourcesPage mode="files" resources={resources.files} selectedIds={selectedFiles} setSelectedIds={setSelectedFiles} onRunAction={handleAction} busy={busy} />;
         }
 
         if (activeView === "folders") {
-            return <ResourcesPage mode="folders" resources={resources.folders} selectedIds={selectedFolders} setSelectedIds={setSelectedFolders} onRunAction={handleAction} busy={busy} />;
+            return (
+                <ResourcesPage
+                    mode="folders"
+                    resources={resources.folders}
+                    selectedIds={selectedFolders}
+                    setSelectedIds={setSelectedFolders}
+                    onRunAction={handleAction}
+                    busy={busy}
+                    rootsDraft={rootsDraft}
+                    setRootsDraft={setRootsDraft}
+                    onSaveRoots={handleSaveRoots}
+                />
+            );
         }
 
         if (activeView === "iconPackages") {
@@ -169,13 +277,22 @@ export default function App() {
         }
 
         if (activeView === "settings") {
-            return <SettingsPage data={state} rootsDraft={rootsDraft} setRootsDraft={setRootsDraft} onSaveRoots={handleSaveRoots} onRefresh={() => refresh(true)} themeMode={themeMode} setThemeMode={setThemeMode} busy={busy} />;
+            return (
+                <SettingsPage
+                    data={state}
+                    themeMode={themeMode}
+                    setThemeMode={setThemeMode}
+                    accent={accent}
+                    onAccentColor={handleAccentColor}
+                    onAccentText={handleAccentText}
+                    onAccentReset={handleAccentReset}
+                    onReveal={handleReveal}
+                    busy={busy}
+                />
+            );
         }
 
-        if (activeView === "about") {
-            return <AboutPage data={state} />;
-        }
-
-        return null;
+        // Vue par defaut : tableau de bord.
+        return <HomePage data={state} watcher={watcher} setActiveView={setActiveView} onRunAction={handleAction} busy={busy} trends={trends} />;
     }
 }

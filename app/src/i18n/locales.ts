@@ -39,7 +39,8 @@ export const messages = {
             language: "Langue",
             appearance: "Apparence",
             systemTheme: "Theme systeme",
-            accent: "Accent Windows"
+            accent: "Accent Windows",
+            reset: "Reinitialiser"
         },
         nav: {
             home: "Accueil",
@@ -206,12 +207,22 @@ export const messages = {
         },
         settings: {
             title: "Parametres",
-            subtitle: "Chemins sources, racines surveillees et fichiers de configuration.",
+            subtitle: "Apparence, langue et fichiers de configuration.",
             watchedRoots: "Racines surveillees",
+            watchedRootsHint: "Une racine par ligne. Ces dossiers sont scannes pour appliquer les icones.",
             appearance: "Apparence",
-            accentApplied: "Accent Windows applique au :root",
-            accentFallback: "Fallback IconBridge applique au :root",
+            accentApplied: "Accent Windows applique",
+            accentFallback: "Fallback IconBridge applique",
             accentUnavailable: "Couleur Windows indisponible",
+            accentColor: "Couleur d'accent",
+            accentTextColor: "Couleur du texte",
+            contrastPreview: "Apercu du contraste",
+            contrastRatio: "Contraste {ratio}:1",
+            resetSystemColor: "Couleur systeme",
+            language: "Langue",
+            languageHint: "Par defaut, l'app suit la langue de votre systeme.",
+            viewInExplorer: "Ouvrir dans l'explorateur",
+            revealError: "Ouverture impossible dans l'explorateur.",
             files: "Fichiers"
         },
         about: {
@@ -290,7 +301,8 @@ export const messages = {
             language: "Language",
             appearance: "Appearance",
             systemTheme: "System theme",
-            accent: "Windows accent"
+            accent: "Windows accent",
+            reset: "Reset"
         },
         nav: {
             home: "Home",
@@ -457,12 +469,22 @@ export const messages = {
         },
         settings: {
             title: "Settings",
-            subtitle: "Source paths, watched roots and configuration files.",
+            subtitle: "Appearance, language and configuration files.",
             watchedRoots: "Watched roots",
+            watchedRootsHint: "One root per line. These folders are scanned to apply icons.",
             appearance: "Appearance",
-            accentApplied: "Windows accent applied to :root",
-            accentFallback: "IconBridge fallback applied to :root",
+            accentApplied: "Windows accent applied",
+            accentFallback: "IconBridge fallback applied",
             accentUnavailable: "Windows color unavailable",
+            accentColor: "Accent color",
+            accentTextColor: "Text color",
+            contrastPreview: "Contrast preview",
+            contrastRatio: "Contrast {ratio}:1",
+            resetSystemColor: "System color",
+            language: "Language",
+            languageHint: "By default, the app follows your system language.",
+            viewInExplorer: "Open in Explorer",
+            revealError: "Could not open in Explorer.",
             files: "Files"
         },
         about: {

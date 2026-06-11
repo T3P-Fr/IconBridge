@@ -14,7 +14,22 @@ type HomePageProps = {
     setActiveView: (id: string) => void;
     onRunAction: ActionRunner;
     busy?: boolean;
+    // Variations des compteurs depuis la derniere visite (persistance locale).
+    trends?: { extensions?: number; folders?: number; roots?: number };
 };
+
+/*
+Formate une variation de compteur en libelle de tendance ("+3", "-1") ou rien si nulle.
+@param {number|undefined} delta Variation depuis la derniere visite.
+@returns {string|undefined} Libelle de tendance, ou undefined si pas de changement.
+*/
+function trendLabel(delta?: number): string | undefined {
+    if (!delta) {
+        return undefined;
+    }
+
+    return delta > 0 ? `+${delta}` : String(delta);
+}
 
 /*
 Page d'accueil : tableau de bord de synthese.
@@ -23,7 +38,7 @@ systeme detaille, les racines surveillees et l'activite recente.
 @param {HomePageProps} props Etat serveur, agent, navigation et lanceur d'action.
 @returns {JSX.Element} Tableau de bord.
 */
-export function HomePage({ data, watcher, setActiveView, onRunAction, busy = false }: HomePageProps) {
+export function HomePage({ data, watcher, setActiveView, onRunAction, busy = false, trends = {} }: HomePageProps) {
     const { t } = useI18n();
 
     // L'agent est "actif" si le watcher renvoie une tonalite OK, sinon "a verifier".
@@ -51,9 +66,9 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
 
             {/* Indicateurs principaux. */}
             <section className="stat-grid">
-                <StatCard label={t("nav.extensions")} value={String(data.counts.extensions)} icon="code" color="var(--system-accent)" />
-                <StatCard label={t("nav.folders")} value={String(data.counts.folders)} icon="folder" color="var(--green)" />
-                <StatCard label={t("home.watchedRoots")} value={String(data.counts.roots)} icon="folder-search" color="var(--violet)" />
+                <StatCard label={t("nav.extensions")} value={String(data.counts.extensions)} icon="code" color="var(--system-accent)" trend={trendLabel(trends.extensions)} trendUp={(trends.extensions || 0) >= 0} />
+                <StatCard label={t("nav.folders")} value={String(data.counts.folders)} icon="folder" color="var(--green)" trend={trendLabel(trends.folders)} trendUp={(trends.folders || 0) >= 0} />
+                <StatCard label={t("home.watchedRoots")} value={String(data.counts.roots)} icon="folder-search" color="var(--violet)" trend={trendLabel(trends.roots)} trendUp={(trends.roots || 0) >= 0} />
                 <StatCard
                     label={t("maintenance.rollback")}
                     value={data.rollback ? t("common.ok") : t("common.unavailable")}

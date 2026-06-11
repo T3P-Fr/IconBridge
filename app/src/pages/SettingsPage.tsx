@@ -1,46 +1,45 @@
 import type { ServerState, ThemeMode } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
+import { contrastRatio } from "../lib/theme";
 import { PageHeader } from "../components/PageHeader";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { LanguageSelect } from "../components/LanguageSelect";
+import { Icon } from "../lib/icons";
 
 type SettingsPageProps = {
     data: ServerState;
-    rootsDraft: string;
-    setRootsDraft: (value: string) => void;
-    onSaveRoots: () => void;
-    onRefresh: () => void;
     themeMode: ThemeMode;
     setThemeMode: (mode: ThemeMode) => void;
+    accent: { color: string; text: string };
+    onAccentColor: (color: string) => void;
+    onAccentText: (text: string) => void;
+    onAccentReset: () => void;
+    onReveal: (path: string) => void;
     busy?: boolean;
 };
 
 /*
-Page Parametres : racines surveillees, apparence (theme + accent) et fichiers de config.
-Les racines sont editees librement (une par ligne) puis envoyees au serveur ; l'accent
-et les chemins sont en lecture seule, refletant l'etat reel cote machine.
-@param {SettingsPageProps} props Etat serveur, brouillon de racines, theme et callbacks.
+Page Parametres : apparence (theme + accent personnalisable), langue, fichiers de
+configuration et a propos. Les racines surveillees ont ete deplacees dans la page
+Dossiers, car elles concernent directement l'application des icones de dossiers.
+@param {SettingsPageProps} props Etat serveur, theme, accent et callbacks.
 @returns {JSX.Element} Page de parametres.
 */
-export function SettingsPage({ data, rootsDraft, setRootsDraft, onSaveRoots, onRefresh, themeMode, setThemeMode, busy = false }: SettingsPageProps) {
-    const { t } = useI18n();
-    const accent = data.appearance?.accent;
+export function SettingsPage({ data, themeMode, setThemeMode, accent, onAccentColor, onAccentText, onAccentReset, onReveal, busy = false }: SettingsPageProps) {
+    const { t, resetLanguage } = useI18n();
+    const appearanceAccent = data.appearance?.accent;
 
-    // Statut d'application de l'accent : Windows, fallback, ou indisponible.
-    const accentStatus = !accent
+    // Statut d'application de l'accent systeme (Windows, fallback, ou indisponible).
+    const accentStatus = !appearanceAccent
         ? t("settings.accentUnavailable")
-        : accent.available
+        : appearanceAccent.available
             ? t("settings.accentApplied")
             : t("settings.accentFallback");
 
-    // Jetons d'accent affiches en lecture seule pour transparence du theme.
-    const accentTokens = accent ? [
-        { name: "--system-accent", value: accent.color },
-        { name: "--system-accent-text", value: accent.text },
-        { name: "--system-accent-soft", value: accent.soft },
-        { name: "--system-accent-border", value: accent.border }
-    ].filter((token) => Boolean(token.value)) : [];
+    // Ratio de contraste affiche pour aider au choix d'une paire lisible.
+    const ratio = contrastRatio(accent.color, accent.text);
 
     return (
         <div className="page">
@@ -53,25 +52,59 @@ export function SettingsPage({ data, rootsDraft, setRootsDraft, onSaveRoots, onR
 
             <section className="page-split">
                 <div className="page-split-main">
-                    <Panel title={t("settings.watchedRoots")}>
-                        <textarea
-                            className="roots-textarea"
-                            value={rootsDraft}
-                            onChange={(event) => setRootsDraft(event.target.value)}
-                            rows={6}
-                            spellCheck={false}
-                        />
+                    {/* Apparence : theme + accent personnalisable avec apercu de contraste. */}
+                    <Panel title={t("settings.appearance")}>
+                        <div className="appearance-row">
+                            <span className="tagline-text">{t("theme.label")}</span>
+                            <ThemeToggle mode={themeMode} onChange={setThemeMode} />
+                        </div>
+
+                        {/* Apercu : le texte (couleur de texte) sur fond accent, pour juger la lisibilite. */}
+                        <div className="contrast-preview" style={{ background: accent.color, color: accent.text }}>
+                            <strong className="contrast-sample">{t("common.brand")}</strong>
+                            <span className="contrast-meta">
+                                {ratio > 0 ? t("settings.contrastRatio", { ratio: ratio.toFixed(1) }) : accentStatus}
+                            </span>
+                        </div>
+
+                        {/* Pickers : couleur d'accent et couleur du texte sur l'accent. */}
+                        <div className="color-field">
+                            <label className="color-field-label" htmlFor="accent-color">{t("settings.accentColor")}</label>
+                            <input id="accent-color" className="color-input" type="color" value={accent.color} onChange={(event) => onAccentColor(event.target.value)} />
+                            <code className="color-value">{accent.color}</code>
+                        </div>
+                        <div className="color-field">
+                            <label className="color-field-label" htmlFor="accent-text">{t("settings.accentTextColor")}</label>
+                            <input id="accent-text" className="color-input" type="color" value={accent.text} onChange={(event) => onAccentText(event.target.value)} />
+                            <code className="color-value">{accent.text}</code>
+                        </div>
+
                         <div className="panel-footer">
-                            <Button variant="primary" icon="save" onClick={onSaveRoots} disabled={busy}>{t("common.save")}</Button>
+                            <Button variant="ghost" icon="restore" onClick={onAccentReset}>{t("settings.resetSystemColor")}</Button>
                         </div>
                     </Panel>
 
+                    {/* Langue : suit le systeme par defaut, choix manuel + reset. */}
+                    <Panel title={t("settings.language")}>
+                        <p className="comment-text">{t("settings.languageHint")}</p>
+                        <div className="appearance-row">
+                            <LanguageSelect />
+                            <Button variant="ghost" icon="restore" onClick={resetLanguage}>{t("common.reset")}</Button>
+                        </div>
+                    </Panel>
+
+                    {/* Fichiers de configuration : chemin + ouverture dans l'explorateur. */}
                     <Panel title={t("settings.files")}>
                         <ul className="path-list">
                             {Object.entries(data.configPaths || {}).map(([label, value]) => (
                                 <li className="path-item" key={label}>
-                                    <span className="path-label tagline-text">{label}</span>
-                                    <code className="path-value">{value}</code>
+                                    <div className="path-copy">
+                                        <span className="path-label tagline-text">{label}</span>
+                                        <code className="path-value">{value}</code>
+                                    </div>
+                                    <button className="path-reveal" type="button" onClick={() => onReveal(value)} title={t("settings.viewInExplorer")} aria-label={t("settings.viewInExplorer")} disabled={busy}>
+                                        <Icon name="eye" />
+                                    </button>
                                 </li>
                             ))}
                         </ul>
@@ -79,38 +112,13 @@ export function SettingsPage({ data, rootsDraft, setRootsDraft, onSaveRoots, onR
                 </div>
 
                 <aside className="page-split-aside">
-                    <Panel
-                        title={t("settings.appearance")}
-                        action={<Button variant="ghost" icon="refresh" onClick={onRefresh} disabled={busy}>{t("common.refresh")}</Button>}
-                    >
-                        {/* Choix du theme clair/sombre/auto. */}
-                        <div className="appearance-row">
-                            <span className="tagline-text">{t("theme.label")}</span>
-                            <ThemeToggle mode={themeMode} onChange={setThemeMode} />
+                    {/* A propos : deplace depuis la navigation vers les parametres. */}
+                    <Panel title={t("about.title")}>
+                        <p className="comment-text about-text">{t("about.serverText")}</p>
+                        <div className="about-root">
+                            <span className="tagline-text">{t("about.projectRoot")}</span>
+                            <code className="path-value">{data.projectRoot}</code>
                         </div>
-
-                        {/* Apercu de l'accent systeme et son statut. */}
-                        <div className="accent-preview">
-                            <span className="accent-swatch" />
-                            <div className="accent-copy">
-                                <strong className="heading-text">{t("common.accent")}</strong>
-                                <small className="comment-text">{accentStatus}</small>
-                            </div>
-                        </div>
-
-                        {accentTokens.length > 0 ? (
-                            <ul className="token-list">
-                                {accentTokens.map((token) => (
-                                    <li className="token-item" key={token.name}>
-                                        <code className="token-name">{token.name}</code>
-                                        <span className="token-value">
-                                            <span className="token-dot" style={{ background: token.value }} />
-                                            {token.value}
-                                        </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : null}
                     </Panel>
                 </aside>
             </section>

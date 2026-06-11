@@ -57,6 +57,16 @@ export function I18nProvider({ children }) {
         setLanguageState(safeLanguage);
     }
 
+    /*
+    Reinitialise la langue sur celle de l'utilisateur (navigateur), en oubliant le choix
+    manuel persiste. L'app suit alors a nouveau la langue du systeme.
+    */
+    function resetLanguage() {
+        localStorage.removeItem(storageKey);
+        const browserLanguage = navigator.language?.slice(0, 2).toLowerCase();
+        setLanguageState(messages[browserLanguage] ? browserLanguage : "fr");
+    }
+
     const value = useMemo(() => {
         const currentMessages = messages[language] || messages.fr;
 
@@ -64,6 +74,7 @@ export function I18nProvider({ children }) {
             language,
             languages: supportedLanguages,
             setLanguage,
+            resetLanguage,
             /*
             Traduit une cle avec fallback lisible sur la cle elle-meme.
             @param {string} key Cle i18n.
