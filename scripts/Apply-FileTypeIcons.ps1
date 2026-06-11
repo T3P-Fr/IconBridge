@@ -1,7 +1,7 @@
 param(
     [string]$MappingPath = "C:\Dev\IconBridge\windows-icon-mapping.json",
     [string]$ExtensionListPath = "C:\Dev\IconBridge\config\programming-extensions.txt",
-    [string]$CodeCommandPath = "C:\Program Files\Microsoft VS Code\bin\code.cmd",
+    [string]$CodeCommandPath = "C:\Program Files\Microsoft VS Code\Code.exe",
     [string[]]$Extensions = @(),
     [switch]$Apply,
     [switch]$ResetUserChoice,
@@ -359,6 +359,9 @@ if ($Extensions.Count -eq 0) {
 }
 
 $fileExtensionIconMap = Get-RequestedIconMap -MappingText $mappingText -Extensions $Extensions
+# On ouvre via Code.exe (binaire GUI) et non bin\code.cmd : le .cmd est un script batch
+# que Windows lance dans cmd.exe, ce qui fait clignoter une fenetre de console avant
+# l'ouverture du fichier. Code.exe ouvre directement, sans aucune console.
 $openCommand = "`"$CodeCommandPath`" `"%1`""
 $count = 0
 

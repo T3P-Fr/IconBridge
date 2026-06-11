@@ -472,7 +472,7 @@ async function getExtensionRegistryStatus(extension, expectedProgId, expectedIco
     const normalizedExpectedIcon = (expectedIconPath || "").toLowerCase();
     const hasExpectedProgId = extensionDefault === expectedProgId;
     const hasExpectedIcon = normalizedExpectedIcon.length > 0 && normalizedIcon.includes(normalizedExpectedIcon);
-    const hasOpenCommand = /code\.cmd/i.test(openCommand || "");
+    const hasOpenCommand = /code\.(cmd|exe)/i.test(openCommand || "");
 
     if (userChoiceExists) {
         return {
