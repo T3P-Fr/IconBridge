@@ -28,6 +28,19 @@ const iconBoard = (() => {
 })();
 
 /*
+Echelle de couleurs "ground" definie dans :root (du fond a l'avant-plan).
+On se contente de referencer les variables CSS : la source reste le theme, ici on
+ne fait que les visualiser dans l'ordre du degrade.
+*/
+const groundScale = [
+    { name: "Background", variable: "--color__Background" },
+    { name: "Underground", variable: "--color__Underground" },
+    { name: "Middleground", variable: "--color__Middleground" },
+    { name: "Overground", variable: "--color__Overground" },
+    { name: "Foreground", variable: "--color__Foreground" }
+];
+
+/*
 Donnees de demonstration pour illustrer IconList/IconView (etats et tonalites varies).
 */
 const demoItems: IconItemModel[] = [
@@ -89,6 +102,19 @@ export function DesignSystemPage() {
                 subtitle={t("designSystem.subtitle")}
                 pill={{ label: t("common.local"), tone: "neutral" }}
             />
+
+            {/* Echelle de couleurs "ground" : du fond a l'avant-plan. */}
+            <Panel title="Echelle de couleurs">
+                <div className="color-scale">
+                    {groundScale.map((step) => (
+                        <div className="color-scale-item" key={step.variable}>
+                            <span className="color-scale-swatch" style={{ background: `var(${step.variable})` }} />
+                            <span className="color-scale-name heading-text">{step.name}</span>
+                            <code className="color-scale-var">{step.variable}</code>
+                        </div>
+                    ))}
+                </div>
+            </Panel>
 
             {/* Boutons : toutes les variantes, avec icone, sans label, et etat actif. */}
             <Panel title="Button">

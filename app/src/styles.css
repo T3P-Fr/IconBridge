@@ -4,11 +4,22 @@
     script PS ou le serveur). Tout le reste en derive : le texte de contraste est recalcule
     en JS, soft et border via color-mix. Changer --system-accent suffit a tout adapter.
     */
-    --system-accent: #727b58;      /* SEULE valeur a changer : graine OS injectee (script PS / serveur) */
-    --system-accent-text: #0a0a0b; /* texte lisible sur l'accent (recalcule en JS) */
+    --system-accent: #727b58;
+    /* SEULE valeur a changer : graine OS injectee (script PS / serveur) */
+    --system-accent-text: #0a0a0b;
+    /* texte lisible sur l'accent (recalcule en JS) */
     /* soft et border DERIVES de l'accent : color-mix(in oklab, ...) => teinte translucide. */
-    --system-accent-soft: color-mix(in oklab, var(--system-accent) 16%, transparent);   /* fond teinte discret */
-    --system-accent-border: color-mix(in oklab, var(--system-accent) 28%, transparent); /* bordure teintee */
+    --system-accent-soft: color-mix(in oklab, var(--system-accent) 20%, transparent);
+    /* fond teinte discret */
+    --system-accent-border: color-mix(in oklab, var(--system-accent) 40%, transparent);
+    /* bordure teintee */
+
+    /* .agent NE PAS TOUCHER **/
+    --color__Background: #010101;
+    --color__Underground: color-mix(in oklab, var(--color__Background) 75%, var(--color__Foreground));
+    --color__Middleground: color-mix(in oklab, var(---color__Background) 50%, var(--color__Foreground));
+    --color__Overground: color-mix(in oklab, var(--color__Background) 25%, var(--color__Foreground));
+    --color__Foreground: #efefef;
 
     /* Surfaces : valeurs sombres par defaut, surchargees en clair via @media plus bas. */
     --bg: #050505;
@@ -301,6 +312,11 @@ button {
     color: var(--btn-text-color, var(--btn-color));
     cursor: pointer;
     transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+/* .agent NE PAS TOUCHER **/
+.btn label {
+    cursor: inherit;
 }
 
 /* L'icone suit la couleur du bouton : SVG via currentColor, masque via background. */
@@ -1683,4 +1699,38 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     font-size: 12px;
     color: var(--muted);
     text-transform: uppercase;
+}
+
+/* ----------------------------------------------------------------------------
+   Echelle de couleurs (Design system) : un nuancier du fond a l'avant-plan
+---------------------------------------------------------------------------- */
+.color-scale {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.color-scale-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+/* Une nuance vide (bordure seule, fond transparent) signale une couleur non definie. */
+.color-scale-swatch {
+    height: 76px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line-strong);
+}
+
+.color-scale-name {
+    font-size: 13px;
+}
+
+.color-scale-var {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    word-break: break-all;
 }
