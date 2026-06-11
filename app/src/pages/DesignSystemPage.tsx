@@ -102,7 +102,6 @@ export function DesignSystemPage() {
                 title={t("nav.designSystem")}
                 subtitle={t("designSystem.subtitle")}
                 icon={navMeta.designSystem.icon}
-                iconColor={navMeta.designSystem.color}
                 pill={{ label: t("common.local"), tone: "neutral" }}
             />
 

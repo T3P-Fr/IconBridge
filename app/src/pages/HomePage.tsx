@@ -53,7 +53,6 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
                 title={t("nav.home")}
                 subtitle={t("home.subtitle")}
                 icon={navMeta.home.icon}
-                iconColor={navMeta.home.color}
                 pill={agentPill}
                 actions={(
                     <>

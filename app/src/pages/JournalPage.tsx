@@ -30,7 +30,6 @@ export function JournalPage({ data, onRefresh, busy = false }: JournalPageProps)
                 title={t("journal.title")}
                 subtitle={t("journal.subtitle")}
                 icon={navMeta.journal.icon}
-                iconColor={navMeta.journal.color}
                 pill={{ label: t("journal.entries", { count: entries.length }), tone: "ok" }}
             />
 

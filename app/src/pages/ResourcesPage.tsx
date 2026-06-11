@@ -39,7 +39,6 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                 title={isFiles ? t("resources.extensionsTitle") : t("resources.foldersTitle")}
                 subtitle={isFiles ? t("resources.extensionsSubtitle") : t("resources.foldersSubtitle")}
                 icon={navMeta[isFiles ? "extensions" : "folders"].icon}
-                iconColor={navMeta[isFiles ? "extensions" : "folders"].color}
                 pill={{
                     label: isFiles ? t("resources.mappings", { count: resources.length }) : t("resources.names", { count: resources.length }),
                     tone: "neutral"

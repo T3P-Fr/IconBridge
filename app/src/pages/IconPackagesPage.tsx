@@ -67,7 +67,6 @@ export function IconPackagesPage() {
                 title={t("packages.title")}
                 subtitle={t("packages.subtitle")}
                 icon={navMeta.iconPackages.icon}
-                iconColor={navMeta.iconPackages.color}
                 pill={{ label: t("packages.pill"), tone: "neutral" }}
             />
 

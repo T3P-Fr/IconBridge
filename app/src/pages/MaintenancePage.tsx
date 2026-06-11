@@ -33,7 +33,6 @@ export function MaintenancePage({ data, onRunAction, busy = false }: Maintenance
                 title={t("maintenance.title")}
                 subtitle={t("maintenance.subtitle")}
                 icon={navMeta.maintenance.icon}
-                iconColor={navMeta.maintenance.color}
                 pill={{ label: t("maintenance.mode"), tone: "warning" }}
             />
 

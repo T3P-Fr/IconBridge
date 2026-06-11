@@ -8,25 +8,23 @@ type PageHeaderProps = {
     title: string;
     subtitle?: string;
     icon?: string;
-    iconColor?: string;
     pill?: { label: string; tone?: StatusKind };
     actions?: ReactNode;
 };
 
 /*
-En-tete de page : contexte a gauche (icone coloree + titre, pretitre, sous-titre) et,
-a droite, la pastille de statut puis les actions. L'icone reprend la couleur de la
-rubrique (meme couleur que dans la sidebar) et la taille du titre.
+En-tete de page : contexte a gauche (icone + titre, pretitre, sous-titre) et, a droite,
+la pastille de statut puis les actions. L'icone (blanche) est rendue a la taille du titre.
 @param {PageHeaderProps} props Textes, icone, pastille et actions.
 @returns {JSX.Element} En-tete de page.
 */
-export function PageHeader({ pretitle, title, subtitle, icon, iconColor, pill, actions }: PageHeaderProps) {
+export function PageHeader({ pretitle, title, subtitle, icon, pill, actions }: PageHeaderProps) {
     return (
         <header className="page-header">
             <div className="page-header-copy">
                 {pretitle ? <small className="page-pretitle">{pretitle}</small> : null}
                 <div className="page-title-row">
-                    {icon ? <Glyph glyph={{ type: "symbol", name: icon, color: iconColor }} className="page-title-icon" /> : null}
+                    {icon ? <Glyph glyph={{ type: "symbol", name: icon }} className="page-title-icon" /> : null}
                     <h1 className="page-title">{title}</h1>
                 </div>
                 {subtitle ? <p className="page-subtitle comment-text">{subtitle}</p> : null}

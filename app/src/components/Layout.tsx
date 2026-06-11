@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { Button } from "./Button";
 
@@ -46,21 +46,18 @@ export function Layout({ activeView, setActiveView, children }: LayoutProps) {
 
     /*
     Rend un bouton de navigation traduit, actif si la vue correspond.
-    C'est le meme composant Button que partout (icone via <i>, texte via <label>) ;
-    l'icone prend la couleur de la rubrique au repos, et la couleur de contraste de
-    l'accent quand l'item est actif (on retire alors la surcharge inline).
-    @param {{id:string,labelKey:string,icon:string,color:string}} item Entree de navigation.
+    C'est le meme composant Button que partout (icone via <i>, texte via <label>) :
+    l'icone reste blanche (couleur du texte), accentuee uniquement a l'etat actif.
+    @param {{id:string,labelKey:string,icon:string}} item Entree de navigation.
     @returns {JSX.Element} Bouton de navigation.
     */
-    function renderNavItem(item: { id: string; labelKey: string; icon: string; color: string }) {
-        const isActive = activeView === item.id;
+    function renderNavItem(item: { id: string; labelKey: string; icon: string }) {
         return (
             <Button
                 key={item.id}
                 variant="ghost"
                 icon={item.icon}
-                className={`nav-item ${isActive ? "active" : ""}`.trim()}
-                style={isActive ? undefined : ({ "--btn-icon-color": item.color } as CSSProperties)}
+                className={`nav-item ${activeView === item.id ? "active" : ""}`.trim()}
                 onClick={() => setActiveView(item.id)}
             >
                 {t(item.labelKey)}

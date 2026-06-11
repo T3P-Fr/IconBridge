@@ -49,7 +49,6 @@ export function SettingsPage({ data, themeMode, setThemeMode, accent, onAccentCo
                 title={t("settings.title")}
                 subtitle={t("settings.subtitle")}
                 icon={navMeta.settings.icon}
-                iconColor={navMeta.settings.color}
                 pill={{ label: t("common.local"), tone: "ok" }}
             />
 
