@@ -29,16 +29,22 @@ const iconBoard = (() => {
 })();
 
 /*
-Echelle de couleurs "ground" definie dans :root (du fond a l'avant-plan).
+Echelle de profondeur definie dans :root (du fond a l'avant-plan, 11 paliers).
 On se contente de referencer les variables CSS : la source reste le theme, ici on
-ne fait que les visualiser dans l'ordre du degrade.
+ne fait que les visualiser dans l'ordre du degrade (BG100 -> MG100 -> FG100).
 */
 const groundScale = [
-    { name: "AA · Background", variable: "--color__AA" },
-    { name: "AB", variable: "--color__AB" },
-    { name: "BB · Middleground", variable: "--color__BB" },
-    { name: "BC", variable: "--color__BC" },
-    { name: "CC · Foreground", variable: "--color__CC" }
+    { name: "BG100 · Background", variable: "--color__BG100" },
+    { name: "BG080", variable: "--color__BG080" },
+    { name: "BG060", variable: "--color__BG060" },
+    { name: "BG040", variable: "--color__BG040" },
+    { name: "BG020", variable: "--color__BG020" },
+    { name: "MG100 · Middleground", variable: "--color__MG100" },
+    { name: "FG020", variable: "--color__FG020" },
+    { name: "FG040", variable: "--color__FG040" },
+    { name: "FG060", variable: "--color__FG060" },
+    { name: "FG080", variable: "--color__FG080" },
+    { name: "FG100 · Foreground", variable: "--color__FG100" }
 ];
 
 /*

@@ -79,7 +79,6 @@ export function Layout({ activeView, setActiveView, children }: LayoutProps) {
 
                 <div className="sidebar-footer">
                     {footerNavigation.map(renderNavItem)}
-                    <span className="version">{t("common.version")}</span>
                 </div>
             </aside>
 

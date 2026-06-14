@@ -114,8 +114,9 @@ export function SettingsPage({ data, themeMode, setThemeMode, accent, onAccentCo
                 </div>
 
                 <aside className="page-split-aside">
-                    {/* A propos : deplace depuis la navigation vers les parametres. */}
-                    <Panel title={t("about.title")}>
+                    {/* A propos : deplace depuis la navigation vers les parametres.
+                        La version applicative est posee a droite de l'en-tete (slot action). */}
+                    <Panel title={t("about.title")} action={<span className="version">{t("common.version")}</span>}>
                         <p className="comment-text about-text">{t("about.serverText")}</p>
                         <div className="about-root">
                             <span className="tagline-text">{t("about.projectRoot")}</span>

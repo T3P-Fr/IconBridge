@@ -1,3 +1,22 @@
+/*
+Theme clair : suit automatiquement le reglage systeme via prefers-color-scheme.
+Seules les surfaces neutres basculent ; l'accent OS reste identique et son texte de
+contraste (--system-accent-text) est recalcule en JS pour rester lisible.
+*/
+@media (prefers-color-scheme: light) {
+    :root {
+        --background: var(--light);
+        --foreground: var(--dark);
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: var(--dark);
+        --foreground: var(--light);
+    }
+}
+
 :root {
     /*
     Accent systeme : --system-accent est la SOURCE UNIQUE (graine injectee par l'OS via le
@@ -8,30 +27,64 @@
     --system-accent-text: #0a0a0b;
     --system-accent-border: color-mix(in oklab, var(--system-accent) 40%, transparent);
 
-    /* .agent NE PAS TOUCHER : COLOR DEPTH */
-    --background: #472020;
-    --middleground: #190d9c;
-    --foreground: #0cb9db;
+    --accent-A080: color-mix(in oklab, var(--system-accent) 80%, transparent);
+    --accent-A060: color-mix(in oklab, var(--system-accent) 60%, transparent);
+    --accent-A040: color-mix(in oklab, var(--system-accent) 40%, transparent);
+    --accent-A020: color-mix(in oklab, var(--system-accent) 20%, transparent);
 
-    --color__AA: var(--background, #010101);
-    --color__AB: color-mix(in oklab, var(--color__AA) 50%, var(--color__BB) 50%);
-    --color__BB: var(--middleground, var(--color__AA) 50%, var(--color__CC) 50%);
-    --color__BC: color-mix(in oklab, var(--color__BB) 50%, var(--color__CC) 50%);
-    --color__CC: var(--foreground, white);
+    --offset: -0.15;
+    --button-over: color-mix(in oklab, var(--system-accent) 70%, white 30%);
+
+    --dark: #0c0e11;
+    --light: #e6e8ed;
+    --overlay: color-mix(in oklab, var(--background) 80%, var(--foreground) 20%);
+
+    /*
+    Echelle de profondeur en 11 paliers, du fond (BG100) a l'avant-plan (FG100),
+    articulee autour d'un milieu reel (MG100). Trois graines pilotent tout :
+    --background / --foreground basculent avec le theme, --middleground se deduit
+    par defaut du vrai milieu entre les deux. Les paliers BG0xx / FG0xx ne sont que
+    des melanges progressifs vers ce milieu, symetriques de part et d'autre.
+    (--background / --foreground sont injectes par les blocs de theme plus bas.)
+    */
+    --color__BG100: var(--background, #010101);
+    --color__BG080: color-mix(in oklab, var(--color__BG100) 80%, var(--color__MG100) 20%);
+    --color__BG060: color-mix(in oklab, var(--color__BG100) 60%, var(--color__MG100) 40%);
+    --color__BG040: color-mix(in oklab, var(--color__BG100) 40%, var(--color__MG100) 60%);
+    --color__BG020: color-mix(in oklab, var(--color__BG100) 20%, var(--color__MG100) 80%);
+    --color__MG100: hsl(204, 6%, 49%);
+    --color__FG020: color-mix(in oklab, var(--color__FG100) 20%, var(--color__MG100) 80%);
+    --color__FG040: color-mix(in oklab, var(--color__FG100) 40%, var(--color__MG100) 60%);
+    --color__FG060: color-mix(in oklab, var(--color__FG100) 60%, var(--color__MG100) 40%);
+    --color__FG080: color-mix(in oklab, var(--color__FG100) 80%, var(--color__MG100) 20%);
+    --color__FG100: var(--foreground, white);
+
+    /* Label, button, icone, input... */
+    --label-disabled: var(--color__FG060);
+    --label-default: var(--color__FG100);
+    --label-hover: var(--color__FG080);
+
+    --text-soft: var(--color__FG060);
+    /** Couleur de texte pour les composants secondaires (label, bouton, icone, etc.) */
+    --text-default: var(--color__FG100);
+    /** Couleur de texte par defaut pour les composants (label, bouton, icone, etc.) */
+    --text-strong: var(--color__FG080);
+    /**Couleur de texte pour les mises en avant (label, bouton, icone, etc.) */
+    --text-muted: var(--color__FG060);
     /** ---------------------- end agent */
 
-    /* Surfaces sombres DERIVEES de l'echelle de couleurs (--color__AA fond -> --color__CC avant-plan).
-       On n'utilise que les paliers valides de l'echelle (__AA, __BB, __BC, __CC). */
-    --bg: var(--color__AA);
-    --panel: color-mix(in oklab, var(--color__AA) 92%, var(--color__CC));
-    --panel-soft: color-mix(in oklab, var(--color__AA) 88%, var(--color__CC));
-    --panel-strong: color-mix(in oklab, var(--color__AA) 84%, var(--color__CC));
-    --line: color-mix(in oklab, var(--color__CC) 12%, transparent);
-    --line-strong: color-mix(in oklab, var(--color__CC) 20%, transparent);
-    --text: var(--color__CC);
-    --muted: var(--color__BC);
-    --subtle: var(--color__BB);
-    --sidebar-bg: linear-gradient(180deg, color-mix(in oklab, var(--color__AA) 90%, var(--color__CC)), var(--color__AA));
+    /* Surfaces MAPPEES directement sur les paliers de l'echelle (--color__BG100 fond -> --color__FG100 avant-plan).
+       Reference directe au custom property, sans color-mix : changer l'echelle suffit a tout adapter.
+       Les surfaces s'eloignent du fond par crans BG0xx ; le texte se rapproche de l'avant-plan par crans FG0xx. */
+    --panel: var(--color__BG080);
+    --panel-soft: var(--color__BG060);
+    --panel-strong: var(--color__BG040);
+    --line: var(--color__BG040);
+    --line-strong: var(--color__BG020);
+    --text: var(--color__FG100);
+    --muted: var(--color__FG060);
+    --subtle: var(--color__FG040);
+    --sidebar-bg: color-mix(var(var(--color__BG100) 90%, var(--color__FG100) 10%));
     --blue: #4f7cff;
     --green: #49c66a;
     --yellow: #f1c84c;
@@ -62,19 +115,20 @@
     /* Indique au navigateur que les deux schemas existent (controles natifs, scrollbars). */
     color-scheme: light dark;
     font-family: var(--heading-font);
-}
 
-/*
-Theme clair : suit automatiquement le reglage systeme via prefers-color-scheme.
-Seules les surfaces neutres basculent ; l'accent OS reste identique et son texte de
-contraste (--system-accent-text) est recalcule en JS pour rester lisible.
-*/
-@media (prefers-color-scheme: light) {
-    :root {
-        --background: #000000;
-        --middleground: #7f7f7f;
-        --foreground: #ffffff;
-    }
+    /* DOT PATTERN */
+    --dot-space: 9px;
+    --dot-size: 1px;
+    --dot-color: var(--color__BG060);
+    --pattern-size: calc(var(--dot-space) + var(--dot-size));
+
+    --dot-background: radial-gradient(farthest-corner at top center, transparent 33%, var(--color__BG100) 100%),
+        linear-gradient(90deg, var(--color__BG100) var(--dot-space), transparent var(--dot-size)),
+        linear-gradient(0deg, var(--color__BG100) var(--dot-space), var(--dot-color) var(--dot-size));
+
+    --dot-background-size: 100% 100%,
+        var(--pattern-size) var(--pattern-size),
+        var(--pattern-size) var(--pattern-size);
 }
 
 /*
@@ -84,15 +138,15 @@ ont une specificite superieure au media query, donc elles l'emportent quand l'ut
 choisit explicitement ; en mode "auto", l'attribut est absent et le media query reprend.
 */
 :root[data-theme="light"] {
-    --background: #000000;
-    --middleground: #7f7f7f;
-    --foreground: #ffffff;
+    --background: var(--light);
+    --foreground: var(--dark);
+    --offset: -0.3;
 }
 
 :root[data-theme="dark"] {
-    --background: oklab(45.753% -0.02587 -0.29904);
-    --middleground: #dd00ff;
-    --foreground: oklab(87.202% -0.1071 0.1761);
+    --background: var(--dark);
+    --foreground: var(--light);
+    --offset: 0.3;
 }
 
 * {
@@ -103,7 +157,7 @@ body {
     margin: 0;
     height: 100vh;
     overflow: hidden;
-    background: var(--bg);
+    background: var(--color__BG100);
     color: var(--text);
     accent-color: var(--system-accent);
 }
@@ -125,6 +179,7 @@ body {
     padding: 28px 16px;
     border-right: 1px solid var(--line);
     background: var(--sidebar-bg);
+    /*background-size: var(--sidebar-bg-size, 10px 10px);*/
 }
 
 .brand {
@@ -166,9 +221,8 @@ et l'etat actif (remplissage accent, non cliquable) de .btn.active.
     padding: 0 12px;
 }
 
+/* Version applicative : affichee a droite de l'en-tete du panneau "A propos". */
 .version {
-    display: block;
-    margin: 18px 8px 0;
     color: var(--subtle);
     font-size: 13px;
 }
@@ -177,6 +231,20 @@ et l'etat actif (remplissage accent, non cliquable) de .btn.active.
     min-height: 0;
     height: 100vh;
     overflow-y: auto;
+
+    /*background: var(--dot-background);
+    background-size: var(--dot-background-size);
+    background-attachment: fixed;*/
+}
+
+.workspace:before {
+    content: "";
+    background: var(--dot-background);
+    background-size: var(--dot-background-size);
+    width: 100%;
+    height: 100vh;
+    position: fixed;
+    z-index: -1;
 }
 
 button,
@@ -315,12 +383,13 @@ button {
 
 .btn-primary {
     --btn-color: var(--system-accent-text);
-    background: color-mix(in oklab, var(--system-accent) 90%, transparent);
+    background: var(--system-accent);
+    /*background: color-mix(in oklab, var(--system-accent) 90%, transparent);*/
     font-weight: 600;
 }
 
 .btn-primary:hover {
-    background: var(--system-accent);
+    background: var(--button-over);
 }
 
 .btn-secondary {
