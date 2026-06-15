@@ -1,13 +1,24 @@
 import type { ActionRunner, ServerState } from "../types";
 import { useI18n } from "../i18n/I18nProvider";
-import { systemToItems } from "../lib/adapters";
 import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { ActionCard } from "../components/ActionCard";
 import { Button } from "../components/Button";
 import { Glyph } from "../lib/icons";
-import { IconList } from "../components/IconList";
+import { StatCard } from "../components/StatCard";
+
+/*
+Couleur d'accent d'une carte d'etat selon la tonalite serveur (kind).
+@param {string|undefined} kind Tonalite (ok/warning/danger/...).
+@returns {string} Variable de couleur CSS.
+*/
+function stateColor(kind?: string): string {
+    if (kind === "ok") return "var(--green)";
+    if (kind === "warning") return "var(--orange)";
+    if (kind === "danger") return "var(--red)";
+    return "var(--system-accent)";
+}
 
 type MaintenancePageProps = {
     data: ServerState;
@@ -59,9 +70,17 @@ export function MaintenancePage({ data, onRunAction, busy = false }: Maintenance
                         <ActionCard size="md" icon="trash" title={t("maintenance.uninstallAgent")} description={t("maintenance.uninstallAgentDetail")} onClick={() => onRunAction("uninstall-agent")} disabled={busy} />
                     </Panel>
 
-                    {/* Etat detaille du systeme. */}
-                    <Panel title={t("maintenance.detailedState")}>
-                        <IconList items={systemToItems(data.system)} variant="line" />
+                    {/* Etat detaille du systeme, presente en cartes statistiques. */}
+                    <Panel title={t("maintenance.detailedState")} bodyClassName="stat-grid">
+                        {(data.system || []).map((item) => (
+                            <StatCard
+                                key={item.title}
+                                label={item.title}
+                                value={item.value}
+                                icon={item.icon}
+                                color={stateColor(item.kind)}
+                            />
+                        ))}
                     </Panel>
                 </div>
 

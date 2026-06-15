@@ -25,8 +25,8 @@ export function StatCard({ label, value, trend, trendUp = true, icon, color }: S
                     <Glyph glyph={{ name: icon, color }} size="md" />
                 </span>
                 <span className="stat-copy">
-                    <small className="subheader">{label}</small>
                     <span className="stat-value">{value}</span>
+                    <small className="subheader">{label}</small>
                 </span>
                 {trend ? <span className={`stat-trend ${trendUp ? "up" : "down"}`}>{trend}</span> : null}
             </div>

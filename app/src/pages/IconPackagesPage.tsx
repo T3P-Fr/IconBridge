@@ -70,6 +70,11 @@ export function IconPackagesPage() {
                 pill={{ label: t("packages.pill"), tone: "neutral" }}
             />
 
+            {/* Explication du fonctionnement pour l'utilisateur, avant les actions d'import. */}
+            <Panel title={t("packages.introTitle")}>
+                <p className="comment-text">{t("packages.intro")}</p>
+            </Panel>
+
             <section className="page-split">
                 <div className="page-split-main">
                     {/* Chargement du mapping JSON. */}

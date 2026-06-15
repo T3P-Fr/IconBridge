@@ -302,6 +302,29 @@ export default function App() {
         }
     }
 
+    /*
+    Retire une racine surveillee depuis la table, puis persiste immediatement.
+    @param {string} pathToRemove Chemin de la racine a supprimer.
+    */
+    async function handleRemoveRoot(pathToRemove: string) {
+        setBusy(true);
+        try {
+            const next = rootsDraft
+                .split(/\r?\n/)
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .filter((line) => line.toLowerCase() !== pathToRemove.toLowerCase());
+            setRootsDraft(next.join("\n"));
+            await saveWatchedRoots(next);
+            setToast(t("toast.rootsSaved"));
+            await refresh(true);
+        } catch (error) {
+            setToast(error instanceof Error ? error.message : String(error));
+        } finally {
+            setBusy(false);
+        }
+    }
+
     return (
         <Layout activeView={activeView} setActiveView={setActiveView}>
             {data ? renderPage(data) : (
@@ -340,6 +363,7 @@ export default function App() {
                     setRootsDraft={setRootsDraft}
                     onSaveRoots={handleSaveRoots}
                     onPickFolder={handlePickFolder}
+                    onRemoveRoot={handleRemoveRoot}
                 />
             );
         }

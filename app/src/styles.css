@@ -514,12 +514,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     flex: 1;
 }
 
-.icon-view-check input {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-}
-
 .icon-view-status {
     display: flex;
     align-items: center;
@@ -561,12 +555,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     gap: 14px;
     padding: 16px;
     position: relative;
-}
-
-.icon-view.card .icon-view-check {
-    position: absolute;
-    top: 12px;
-    left: 12px;
 }
 
 .icon-view.card .icon-view-status .status-copy {
@@ -1107,11 +1095,25 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     font-weight: 700;
 }
 
+/* Accordeon de filtres : la liste de chips s'anime a l'ouverture ET a la fermeture.
+   max-height + opacite + padding sont transitionnes ; le padding se replie a zero
+   en etat ferme pour ne pas laisser un liseré visible. */
 .filter-group-keys {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    padding: 4px 10px 12px 34px;
+    padding: 0 10px 0 34px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 240ms ease, opacity 200ms ease, padding 240ms ease;
+}
+
+.filter-group-keys.open {
+    max-height: 600px;
+    opacity: 1;
+    padding-top: 4px;
+    padding-bottom: 12px;
 }
 
 .filter-chip {
@@ -1714,4 +1716,90 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     font-size: 11px;
     color: var(--muted);
     word-break: break-all;
+}
+
+/* ----------------------------------------------------------------------------
+   Selection des items (sans case a cocher)
+   La classe .selected remplace la case : elle rappelle l'etat actif (accent)
+   tout en restant distincte grace au liseré lateral et au fond plus doux.
+---------------------------------------------------------------------------- */
+/* Item cliquable (selectionnable) : curseur et focus clavier visibles. */
+.icon-view[role="button"] {
+    cursor: pointer;
+}
+
+.icon-view[role="button"]:focus-visible {
+    outline: 2px solid var(--system-accent);
+    outline-offset: 2px;
+}
+
+.icon-view.selected {
+    border-color: var(--system-accent);
+    background: var(--panel-strong);
+    box-shadow: inset 3px 0 0 0 var(--system-accent);
+}
+
+.icon-view.selected:hover {
+    border-color: var(--system-accent);
+}
+
+/* En carte, le liseré passe en haut (l'icone est empilee verticalement). */
+.icon-view.card.selected {
+    box-shadow: inset 0 3px 0 0 var(--system-accent);
+}
+
+/* ----------------------------------------------------------------------------
+   Racines surveillees : table avec corbeille rouge en fin de ligne
+---------------------------------------------------------------------------- */
+.roots-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+}
+
+.roots-table .roots-row td {
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 12px;
+    vertical-align: middle;
+}
+
+/* Coins arrondis sur la premiere/derniere cellule de chaque ligne. */
+.roots-table .roots-row td:first-child {
+    border-left: 1px solid var(--line);
+    border-top-left-radius: var(--radius);
+    border-bottom-left-radius: var(--radius);
+}
+
+.roots-table .roots-row td:last-child {
+    border-right: 1px solid var(--line);
+    border-top-right-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+}
+
+.roots-table .roots-path {
+    width: 100%;
+    min-width: 0;
+    word-break: break-all;
+}
+
+.roots-table .roots-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.roots-empty {
+    margin: 8px 0 0;
+}
+
+/* Bouton d'action destructrice (corbeille) : icone rouge, fond neutre. */
+.btn.danger {
+    color: var(--red);
+    border-color: transparent;
+}
+
+.btn.danger:hover {
+    color: var(--red);
+    background: color-mix(in srgb, var(--red) 14%, transparent);
 }

@@ -18,6 +18,7 @@ type ResourcesPageProps = {
     setRootsDraft?: (value: string) => void;
     onSaveRoots?: () => void;
     onPickFolder?: () => void;
+    onRemoveRoot?: (path: string) => void;
     // Choix du programme d'ouverture : fourni uniquement en mode fichiers.
     onChooseProgram?: () => void;
     onResetProgram?: () => void;
@@ -30,10 +31,13 @@ definissent ou les icones de dossiers sont appliquees (relation directe).
 @param {ResourcesPageProps} props Mode, ressources, selection, racines et lanceur d'action.
 @returns {JSX.Element} Page de gestion des ressources.
 */
-export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots, onPickFolder, onChooseProgram, onResetProgram }: ResourcesPageProps) {
+export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, rootsDraft, setRootsDraft, onSaveRoots, onPickFolder, onRemoveRoot, onChooseProgram, onResetProgram }: ResourcesPageProps) {
     const { t } = useI18n();
     const isFiles = mode === "files";
     const showRoots = !isFiles && typeof setRootsDraft === "function" && typeof onSaveRoots === "function";
+
+    // Racines normalisees (une par ligne, lignes vides ignorees) pour l'affichage en table.
+    const roots = (rootsDraft ?? "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
 
     return (
         <div className="page">
@@ -48,23 +52,41 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                 }}
             />
 
-            {/* Racines surveillees (mode dossiers) : definissent les dossiers scannes. */}
+            {/* Racines surveillees (mode dossiers) : definissent les dossiers scannes.
+                Ajout/suppression sont persistes immediatement cote serveur, d'ou l'absence
+                de bouton "Enregistrer" : un seul bouton "Ajouter un dossier" en en-tete. */}
             {showRoots ? (
-                <Panel title={t("settings.watchedRoots")}>
+                <Panel
+                    title={t("settings.watchedRoots")}
+                    action={onPickFolder ? (
+                        <Button variant="secondary" icon="folder-plus" onClick={onPickFolder} disabled={busy}>{t("settings.pickFolder")}</Button>
+                    ) : undefined}
+                >
                     <p className="comment-text">{t("settings.watchedRootsHint")}</p>
-                    <textarea
-                        className="roots-textarea"
-                        value={rootsDraft}
-                        onChange={(event) => setRootsDraft?.(event.target.value)}
-                        rows={4}
-                        spellCheck={false}
-                    />
-                    <div className="panel-footer">
-                        {onPickFolder ? (
-                            <Button variant="secondary" icon="folder-plus" onClick={onPickFolder} disabled={busy}>{t("settings.pickFolder")}</Button>
-                        ) : null}
-                        <Button variant="primary" icon="save" onClick={onSaveRoots} disabled={busy}>{t("common.save")}</Button>
-                    </div>
+                    {roots.length > 0 ? (
+                        <table className="roots-table">
+                            <tbody>
+                                {roots.map((root) => (
+                                    <tr className="roots-row" key={root}>
+                                        <td className="roots-path"><code className="path-value">{root}</code></td>
+                                        <td className="roots-actions">
+                                            {/* Corbeille rouge : retire la racine de la surveillance. */}
+                                            <Button
+                                                variant="ghost"
+                                                className="danger"
+                                                icon="trash"
+                                                aria-label={t("settings.removeRoot")}
+                                                onClick={() => onRemoveRoot?.(root)}
+                                                disabled={busy || !onRemoveRoot}
+                                            />
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : (
+                        <p className="comment-text roots-empty">{t("settings.noRoots")}</p>
+                    )}
                 </Panel>
             ) : null}
 
