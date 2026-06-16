@@ -83,7 +83,7 @@ async function writeWatchedRoots(roots) {
     await appendActivity({
         kind: "settings",
         message: "Racines surveillees mises a jour",
-        detail: `${nextRoots.length} racine(s)`
+        detail: countLabel(nextRoots.length, "racine")
     });
 
     return nextRoots;
@@ -224,6 +224,25 @@ async function readActivityLog() {
 }
 
 /*
+Horodatage lisible date + heure pour le journal (ex. "25/12/2026 - 22:11:55").
+@returns {string} Date et heure locales formatees.
+*/
+function activityTime() {
+    const now = new Date();
+    return `${now.toLocaleDateString("fr-FR")} - ${now.toLocaleTimeString("fr-FR")}`;
+}
+
+/*
+Formate un compte avec son mot au singulier ou pluriel (ex. "1 racine", "3 racines").
+@param {number} count Nombre d'elements.
+@param {string} word Mot au singulier.
+@returns {string} Libelle accorde en nombre.
+*/
+function countLabel(count, word) {
+    return `${count} ${word}${count > 1 ? "s" : ""}`;
+}
+
+/*
 Ajoute une entree au journal sans laisser le fichier grossir indefiniment.
 @param {{kind:string,message:string,detail?:string}} entry Entree metier a conserver.
 @returns {Promise<void>} Termine lorsque le fichier est ecrit.
@@ -233,7 +252,7 @@ async function appendActivity(entry) {
     const nextEntries = [
         {
             ...entry,
-            time: new Date().toLocaleTimeString("fr-FR"),
+            time: activityTime(),
             createdAt: new Date().toISOString()
         },
         ...entries
@@ -1091,9 +1110,9 @@ async function buildState() {
         folders: folderList.map((name) => ({ name, iconUrl: `/icons/${encodeURIComponent(getFolderIconName(name))}` })),
         activityLog: activityLog,
         activity: activityLog.length > 0 ? activityLog.slice(0, 8) : [
-            { kind: "folder", message: "Interface locale initialisee", time: new Date().toLocaleTimeString("fr-FR") },
-            { kind: "code", message: `Mapping charge : ${extensionList.length} extensions programmation`, time: new Date().toLocaleTimeString("fr-FR") },
-            { kind: "alert", message: "Le .ts reste signale comme conflit Windows connu", time: new Date().toLocaleTimeString("fr-FR") }
+            { kind: "folder", message: "Interface locale initialisee", time: activityTime(), createdAt: new Date().toISOString() },
+            { kind: "code", message: `Mapping charge : ${countLabel(extensionList.length, "extension")} de programmation`, time: activityTime(), createdAt: new Date().toISOString() },
+            { kind: "alert", message: "Le .ts reste signale comme conflit Windows connu", time: activityTime(), createdAt: new Date().toISOString() }
         ]
     };
 }
@@ -1249,7 +1268,7 @@ async function runAction(actionName, payload = {}) {
         await appendActivity({
             kind: response.ok ? "folder" : "alert",
             message: response.ok ? "Scan des dossiers termine" : "Scan des dossiers termine avec erreur",
-            detail: `${roots.length} racine(s)`
+            detail: countLabel(roots.length, "racine")
         });
 
         return response;
@@ -1267,7 +1286,7 @@ async function runAction(actionName, payload = {}) {
         await appendActivity({
             kind: response.ok ? "eye" : "alert",
             message: response.message,
-            detail: `${roots.length} racine(s)`
+            detail: countLabel(roots.length, "racine")
         });
 
         return response;
@@ -1317,7 +1336,9 @@ async function runAction(actionName, payload = {}) {
     await appendActivity({
         kind: response.ok ? "code" : "alert",
         message: getActionLabel(actionName, response.ok),
-        detail: selectedExtensions.length > 0 ? selectedExtensions.join(", ") : "Perimetre complet"
+        detail: selectedExtensions.length > 0
+            ? `${countLabel(selectedExtensions.length, "extension")} : ${selectedExtensions.slice(0, 5).join(", ")}${selectedExtensions.length > 5 ? "…" : ""}`
+            : "Perimetre complet"
     });
 
     return response;

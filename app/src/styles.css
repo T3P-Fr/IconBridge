@@ -163,8 +163,13 @@ body {
 }
 
 /* ----------------------------------------------------------------------------
+Eléments générqies réutilisés en différents endroites
+---------------------------------------------------------------------------- */
+
+/* ----------------------------------------------------------------------------
    Coquille applicative : sidebar fixe + zone de travail defilante
 ---------------------------------------------------------------------------- */
+
 .app-shell {
     display: grid;
     grid-template-columns: 224px 1fr;
@@ -172,28 +177,38 @@ body {
     overflow: hidden;
 }
 
+/* ----------------------------------------------------------------------------
+---------------------------------------------------------------------------- */
+
 .sidebar {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 28px 16px;
+    padding: 1rem;
     border-right: 1px solid var(--line);
     background: var(--sidebar-bg);
     /*background-size: var(--sidebar-bg-size, 10px 10px);*/
 }
 
-.brand {
+.sidebar header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     margin-bottom: 34px;
+    flex-direction: column;
+    justify-content: flex-start;
 }
 
 /* Logo en haut a gauche : largeur fluide, hauteur deduite du ratio. */
-.brand-logo {
+.sidebar .logo {
     width: 100%;
     max-width: 160px;
     height: auto;
     display: block;
+}
+
+.sidebar .version {
+    margin: 0;
+    align-self: flex-end;
 }
 
 .nav-list,
@@ -202,9 +217,9 @@ body {
     gap: 8px;
 }
 
-.sidebar-footer {
+.sidebar footer {
     margin-top: auto;
-    padding-top: 22px;
+    padding-top: 0.5rem;
     border-top: 1px solid var(--line);
 }
 
@@ -1802,4 +1817,101 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 .btn.danger:hover {
     color: var(--red);
     background: color-mix(in srgb, var(--red) 14%, transparent);
+}
+
+/* ----------------------------------------------------------------------------
+   Journal : barre d'outils (recherche + tri) et table a 3 colonnes
+---------------------------------------------------------------------------- */
+.journal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.journal-toolbar .search-field {
+    flex: 1;
+}
+
+/* Inversion du tri : on reutilise un seul chevron, retourne en mode ascendant. */
+.journal-toolbar .btn.sort-asc .icon,
+.journal-sort-icon.asc {
+    transform: rotate(180deg);
+}
+
+.journal-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.journal-table th {
+    text-align: left;
+    padding: 6px 12px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--line);
+}
+
+.journal-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.journal-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.journal-table tbody tr:hover td {
+    background: var(--panel-soft);
+}
+
+/* Colonne icone : largeur fixe, centree. */
+.journal-col-icon {
+    width: 44px;
+    text-align: center;
+}
+
+/* Colonne activite : message en gras + detail en dessous. */
+.journal-col-activity {
+    width: 100%;
+}
+
+.journal-col-activity strong {
+    display: block;
+}
+
+.journal-col-activity small {
+    display: block;
+    margin-top: 2px;
+}
+
+/* Colonne date : alignee a droite, sans retour a la ligne. */
+.journal-col-date {
+    text-align: right;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+/* En-tete Date cliquable pour inverser le tri. */
+.journal-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.journal-sort-icon {
+    transition: transform var(--transition-fast);
+}
+
+.journal-empty {
+    margin: 8px 0 0;
 }

@@ -207,7 +207,14 @@ export const messages = {
             title: "Journal",
             subtitle: "Historique local des actions lancées par IconBridge.",
             entries: "{count} entrées",
-            activity: "Activité"
+            activity: "Activité",
+            search: "Rechercher dans le journal…",
+            colActivity: "Activité",
+            colDate: "Date",
+            sortNewest: "Plus récentes d'abord",
+            sortOldest: "Plus anciennes d'abord",
+            empty: "Aucune entrée.",
+            noMatch: "Aucune entrée ne correspond à la recherche."
         },
         settings: {
             title: "Paramètres",
@@ -485,7 +492,14 @@ export const messages = {
             title: "Log",
             subtitle: "Local history of actions launched by IconBridge.",
             entries: "{count} entries",
-            activity: "Activity"
+            activity: "Activity",
+            search: "Search the log…",
+            colActivity: "Activity",
+            colDate: "Date",
+            sortNewest: "Newest first",
+            sortOldest: "Oldest first",
+            empty: "No entries.",
+            noMatch: "No entry matches your search."
         },
         settings: {
             title: "Settings",
@@ -758,7 +772,14 @@ export const messages = {
             title: "Registro",
             subtitle: "Historial local de acciones lanzadas por IconBridge.",
             entries: "{count} entradas",
-            activity: "Actividad"
+            activity: "Actividad",
+            search: "Buscar en el registro…",
+            colActivity: "Actividad",
+            colDate: "Fecha",
+            sortNewest: "Más recientes primero",
+            sortOldest: "Más antiguas primero",
+            empty: "Sin entradas.",
+            noMatch: "Ninguna entrada coincide con la búsqueda."
         },
         settings: {
             title: "Ajustes",
@@ -1005,7 +1026,14 @@ export const messages = {
             title: "Protokoll",
             subtitle: "Lokaler Verlauf der von IconBridge gestarteten Aktionen.",
             entries: "{count} Einträge",
-            activity: "Aktivität"
+            activity: "Aktivität",
+            search: "Protokoll durchsuchen…",
+            colActivity: "Aktivität",
+            colDate: "Datum",
+            sortNewest: "Neueste zuerst",
+            sortOldest: "Älteste zuerst",
+            empty: "Keine Einträge.",
+            noMatch: "Kein Eintrag entspricht der Suche."
         },
         settings: {
             title: "Einstellungen",
