@@ -263,6 +263,16 @@ async function appendActivity(entry) {
 }
 
 /*
+Vide entierement le journal d'activite (remet le fichier a une liste vide).
+@returns {Promise<{ok:boolean,message:string}>} Resultat de l'operation.
+*/
+async function clearActivityLog() {
+    await mkdir(dataDirectory, { recursive: true });
+    await writeFile(activityLogPath, JSON.stringify([], null, 4), "utf8");
+    return { ok: true, message: "Journal vide." };
+}
+
+/*
 Execute une commande PowerShell sans bloquer l'interface sur stdin.
 @param {string[]} args Arguments transmis a pwsh.
 @returns {Promise<{code:number|null, stdout:string, stderr:string}>} Resultat complet de la commande.
@@ -1467,6 +1477,11 @@ const server = createServer(async (request, response) => {
             const payload = await readJsonBody(request);
             const roots = Array.isArray(payload.roots) ? payload.roots : [];
             sendJson(response, 200, { ok: true, roots: await writeWatchedRoots(roots) });
+            return;
+        }
+
+        if (request.method === "POST" && url.pathname === "/api/journal/clear") {
+            sendJson(response, 200, await clearActivityLog());
             return;
         }
 

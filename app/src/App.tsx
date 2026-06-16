@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ActionRunner, PreviewModel, ServerState, ThemeMode } from "./types";
-import { fetchState, pickProgram, pickWatchedFolder, revealPath, runServerAction, saveWatchedRoots, setOpenCommand } from "./lib/api";
+import { clearJournal, fetchState, pickProgram, pickWatchedFolder, revealPath, runServerAction, saveWatchedRoots, setOpenCommand } from "./lib/api";
 import { buildResources } from "./lib/filters";
 import { applyAccent, applyAccentTheme, applyThemeMode, currentAccent, readThemeMode } from "./lib/theme";
 import { clearState, loadState, saveState } from "./lib/store";
@@ -306,6 +306,22 @@ export default function App() {
     Retire une racine surveillee depuis la table, puis persiste immediatement.
     @param {string} pathToRemove Chemin de la racine a supprimer.
     */
+    /*
+    Vide le journal d'activite apres confirmation, puis rafraichit l'etat.
+    */
+    async function handleClearJournal() {
+        setBusy(true);
+        try {
+            const result = await clearJournal();
+            setToast(result.message || t("journal.cleared"));
+            await refresh(true);
+        } catch (error) {
+            setToast(error instanceof Error ? error.message : String(error));
+        } finally {
+            setBusy(false);
+        }
+    }
+
     async function handleRemoveRoot(pathToRemove: string) {
         setBusy(true);
         try {
@@ -377,7 +393,7 @@ export default function App() {
         }
 
         if (activeView === "journal") {
-            return <JournalPage data={state} onRefresh={() => refresh(true)} busy={busy} />;
+            return <JournalPage data={state} onRefresh={() => refresh(true)} onClear={handleClearJournal} busy={busy} />;
         }
 
         if (activeView === "designSystem") {

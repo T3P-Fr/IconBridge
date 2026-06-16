@@ -5,11 +5,13 @@ import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
+import { ConfirmModal } from "../components/ConfirmModal";
 import { Glyph, Icon } from "../lib/icons";
 
 type JournalPageProps = {
     data: ServerState;
     onRefresh: () => void;
+    onClear: () => void;
     busy?: boolean;
 };
 
@@ -38,13 +40,23 @@ de recherche et l'inversion du tri par date. Contrairement a l'accueil, rien n'e
 @param {JournalPageProps} props Etat serveur et rafraichissement.
 @returns {JSX.Element} Page de journal.
 */
-export function JournalPage({ data, onRefresh, busy = false }: JournalPageProps) {
+export function JournalPage({ data, onRefresh, onClear, busy = false }: JournalPageProps) {
     const { t } = useI18n();
     const entries = data.activityLog || [];
 
     // Recherche plein texte (message + detail) et sens du tri par date (recent d'abord par defaut).
     const [query, setQuery] = useState("");
     const [sortDesc, setSortDesc] = useState(true);
+    // Modal de confirmation du vidage du journal.
+    const [confirmClear, setConfirmClear] = useState(false);
+
+    /*
+    Confirme le vidage : declenche l'action serveur puis ferme la modal.
+    */
+    function handleClearConfirmed() {
+        onClear();
+        setConfirmClear(false);
+    }
 
     /*
     Horodatage comparable d'une entree : on s'appuie sur createdAt (ISO) quand il existe.
@@ -78,7 +90,14 @@ export function JournalPage({ data, onRefresh, busy = false }: JournalPageProps)
 
             <Panel
                 title={t("journal.activity")}
-                action={<Button variant="ghost" icon="refresh" onClick={onRefresh} disabled={busy}>{t("common.refresh")}</Button>}
+                action={(
+                    <>
+                        <Button variant="ghost" className="danger" icon="trash" onClick={() => setConfirmClear(true)} disabled={busy || entries.length === 0}>
+                            {t("journal.clear")}
+                        </Button>
+                        <Button variant="ghost" icon="refresh" onClick={onRefresh} disabled={busy}>{t("common.refresh")}</Button>
+                    </>
+                )}
             >
                 {/* Barre d'outils : recherche plein texte + inversion du tri par date. */}
                 <div className="journal-toolbar">
@@ -141,6 +160,18 @@ export function JournalPage({ data, onRefresh, busy = false }: JournalPageProps)
                     <p className="comment-text journal-empty">{query.trim() ? t("journal.noMatch") : t("journal.empty")}</p>
                 )}
             </Panel>
+
+            {/* Modal de confirmation avant le vidage definitif du journal. */}
+            <ConfirmModal
+                open={confirmClear}
+                title={t("journal.clearTitle")}
+                message={t("journal.clearMessage")}
+                confirmLabel={t("journal.clearConfirm")}
+                danger
+                busy={busy}
+                onConfirm={handleClearConfirmed}
+                onCancel={() => setConfirmClear(false)}
+            />
         </div>
     );
 }

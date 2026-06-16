@@ -9,7 +9,9 @@ export const supportedLanguages = [
 
 const common = {
     brand: "IconBridge",
-    version: "v0.1.0"
+    version: "v0.1.0",
+    cancel: "Annuler",
+    confirm: "Confirmer"
 };
 
 export const messages = {
@@ -214,7 +216,12 @@ export const messages = {
             sortNewest: "Plus récentes d'abord",
             sortOldest: "Plus anciennes d'abord",
             empty: "Aucune entrée.",
-            noMatch: "Aucune entrée ne correspond à la recherche."
+            noMatch: "Aucune entrée ne correspond à la recherche.",
+            clear: "Vider",
+            clearTitle: "Vider le journal ?",
+            clearMessage: "Toutes les entrées du journal seront définitivement supprimées. Cette action est irréversible.",
+            clearConfirm: "Vider le journal",
+            cleared: "Journal vidé."
         },
         settings: {
             title: "Paramètres",
@@ -301,6 +308,8 @@ export const messages = {
     en: {
         common: {
             ...common,
+            cancel: "Cancel",
+            confirm: "Confirm",
             loading: "Loading local interface...",
             local: "Local",
             ok: "OK",
@@ -499,7 +508,12 @@ export const messages = {
             sortNewest: "Newest first",
             sortOldest: "Oldest first",
             empty: "No entries.",
-            noMatch: "No entry matches your search."
+            noMatch: "No entry matches your search.",
+            clear: "Clear",
+            clearTitle: "Clear the log?",
+            clearMessage: "All log entries will be permanently deleted. This action cannot be undone.",
+            clearConfirm: "Clear the log",
+            cleared: "Log cleared."
         },
         settings: {
             title: "Settings",
@@ -586,6 +600,8 @@ export const messages = {
     es: {
         common: {
             ...common,
+            cancel: "Cancelar",
+            confirm: "Confirmar",
             loading: "Cargando la interfaz local...",
             local: "Local",
             ok: "OK",
@@ -779,7 +795,12 @@ export const messages = {
             sortNewest: "Más recientes primero",
             sortOldest: "Más antiguas primero",
             empty: "Sin entradas.",
-            noMatch: "Ninguna entrada coincide con la búsqueda."
+            noMatch: "Ninguna entrada coincide con la búsqueda.",
+            clear: "Vaciar",
+            clearTitle: "¿Vaciar el registro?",
+            clearMessage: "Se eliminarán definitivamente todas las entradas del registro. Esta acción no se puede deshacer.",
+            clearConfirm: "Vaciar el registro",
+            cleared: "Registro vaciado."
         },
         settings: {
             title: "Ajustes",
@@ -840,6 +861,8 @@ export const messages = {
     de: {
         common: {
             ...common,
+            cancel: "Abbrechen",
+            confirm: "Bestätigen",
             loading: "Lokale Oberfläche wird geladen...",
             local: "Lokal",
             ok: "OK",
@@ -1033,7 +1056,12 @@ export const messages = {
             sortNewest: "Neueste zuerst",
             sortOldest: "Älteste zuerst",
             empty: "Keine Einträge.",
-            noMatch: "Kein Eintrag entspricht der Suche."
+            noMatch: "Kein Eintrag entspricht der Suche.",
+            clear: "Leeren",
+            clearTitle: "Protokoll leeren?",
+            clearMessage: "Alle Protokolleinträge werden dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden.",
+            clearConfirm: "Protokoll leeren",
+            cleared: "Protokoll geleert."
         },
         settings: {
             title: "Einstellungen",

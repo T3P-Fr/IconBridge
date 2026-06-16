@@ -114,3 +114,17 @@ export async function saveWatchedRoots(roots) {
 
     return response.json();
 }
+
+/*
+Vide entierement le journal d'activite cote serveur.
+@returns {Promise<object>} Resultat de l'operation.
+*/
+export async function clearJournal() {
+    const response = await fetch("/api/journal/clear", { method: "POST" });
+
+    if (!response.ok) {
+        throw new Error("Vidage du journal impossible.");
+    }
+
+    return response.json();
+}

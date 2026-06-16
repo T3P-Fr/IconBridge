@@ -1863,9 +1863,10 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     border-bottom: none;
 }
 
+/*
 .journal-table tbody tr:hover td {
     background: var(--panel-soft);
-}
+}*/
 
 /* Colonne icone : largeur fixe, centree. */
 .journal-col-icon {
@@ -1914,4 +1915,61 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 
 .journal-empty {
     margin: 8px 0 0;
+}
+
+/* ----------------------------------------------------------------------------
+   Modal de confirmation (ConfirmModal)
+---------------------------------------------------------------------------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color__BG100) 70%, transparent);
+    backdrop-filter: blur(2px);
+}
+
+.modal {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 20px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    background: var(--panel);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+}
+
+.modal-title {
+    margin: 0 0 8px;
+}
+
+.modal-message {
+    margin: 0 0 20px;
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+/* Bouton de confirmation destructrice : fond rouge plein. */
+.btn.danger-solid {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+.btn.danger-solid:hover {
+    background: color-mix(in srgb, var(--red) 88%, black);
+    border-color: color-mix(in srgb, var(--red) 88%, black);
 }
