@@ -97,7 +97,9 @@ standard ; la console pwsh reste masquee (windowsHide), seul le dialogue apparai
 */
 async function pickFolderDialog() {
     const command = "$f = (New-Object -ComObject Shell.Application).BrowseForFolder(0, 'IconBridge : choisir un dossier a surveiller', 0); if ($f -and $f.Self) { $f.Self.Path }";
-    const result = await runPowerShell(["-NoProfile", "-Command", command]);
+    // BrowseForFolder (COM Shell) EXIGE un thread STA : on passe par Windows PowerShell -STA
+    // (comme le selecteur de programme). pwsh demarre en MTA par defaut, ce qui faisait echouer le dialogue.
+    const result = await runProcess("powershell.exe", ["-NoProfile", "-STA", "-Command", command]);
     const selectedPath = result.stdout.trim();
 
     if (!selectedPath) {

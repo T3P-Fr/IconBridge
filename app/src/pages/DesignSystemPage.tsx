@@ -189,12 +189,13 @@ export function DesignSystemPage() {
                 </section>
             </Panel>
 
-            {/* InfoCard avec onClick : meme carte, devenue action cliquable. Trois tailles d'empilement. */}
-            <Panel title="InfoCard — action (cliquable)">
+            {/* InfoCard avec onClick : meme carte, devenue action cliquable. Quatre echelles sm/md/lg/xl. */}
+            <Panel title="InfoCard — action (cliquable) & tailles sm / md / lg / xl">
                 <div className="gallery-row">
-                    <InfoCard size="sm" icon="download" title="Importer" description="Depuis un dossier" onClick={() => {}} />
-                    <InfoCard size="md" icon="scan" title="Scanner les icones" description="Analyse le dossier courant" onClick={() => {}} />
-                    <InfoCard size="lg" icon="restore" title="Restaurer" description="Revenir aux icones par defaut" onClick={() => {}} />
+                    <InfoCard size="sm" icon="download" title="SM" description="Compact" onClick={() => {}} />
+                    <InfoCard size="md" icon="scan" title="MD" description="Defaut" onClick={() => {}} />
+                    <InfoCard size="lg" icon="restore" title="LG" description="Grand" onClick={() => {}} />
+                    <InfoCard size="xl" icon="package" title="XL" description="Tres grand" onClick={() => {}} />
                 </div>
             </Panel>
 

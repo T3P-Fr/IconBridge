@@ -520,21 +520,65 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 .info-card-trend.up { color: var(--green); }
 .info-card-trend.down { color: var(--red); }
 
-/* Petit : compact, padding reduit, titre plus discret. */
+/* Tailles : echelle croissante (padding, avatar, icone, titre). La structure ne change pas.
+   md = valeurs par defaut (avatar 44, icone 24, titre 18). */
 .info-card.size-sm {
     padding: 10px 12px;
+    gap: 12px;
+}
+
+.info-card.size-sm .info-card-avatar {
+    width: 36px;
+    height: 36px;
+}
+
+.info-card.size-sm .info-card-avatar .glyph {
+    width: 18px;
+    height: 18px;
 }
 
 .info-card.size-sm .info-card-title {
     font-size: 15px;
 }
 
-/* Grand : avatar empile au-dessus du texte. */
 .info-card.size-lg {
-    flex-direction: column;
-    align-items: flex-start;
+    padding: 20px 22px;
     gap: 16px;
-    padding: 18px;
+}
+
+.info-card.size-lg .info-card-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+}
+
+.info-card.size-lg .info-card-avatar .glyph {
+    width: 28px;
+    height: 28px;
+}
+
+.info-card.size-lg .info-card-title {
+    font-size: 24px;
+}
+
+.info-card.size-xl {
+    padding: 24px 26px;
+    gap: 20px;
+}
+
+.info-card.size-xl .info-card-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 14px;
+}
+
+.info-card.size-xl .info-card-avatar .glyph {
+    width: 34px;
+    height: 34px;
+}
+
+.info-card.size-xl .info-card-title {
+    font-size: 30px;
 }
 
 /* ----------------------------------------------------------------------------
@@ -569,6 +613,8 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 /* Colonne principale : titre en gras + lignes secondaires. */
 .item-list-col-main {
     width: 100%;
+    /* Les longs chemins/messages reviennent a la ligne au lieu d'elargir la table (anti-debordement). */
+    overflow-wrap: anywhere;
 }
 
 .item-list-col-main strong {
@@ -754,6 +800,35 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 /* ----------------------------------------------------------------------------
    Page facon Tabler (agencement admin) en theme sombre
 ---------------------------------------------------------------------------- */
+/* ----------------------------------------------------------------------------
+   Scrollbars fines, aux couleurs de l'app (Firefox via scrollbar-*, WebKit via ::-webkit).
+---------------------------------------------------------------------------- */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--line-strong);
+    border-radius: 999px;
+    /* Bordure transparente : amincit visuellement le pouce et le detache des bords. */
+    border: 3px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--muted);
+}
+
 .page {
     max-width: 1180px;
     margin: 0 auto;
@@ -842,10 +917,11 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     padding: 16px 18px;
 }
 
-/* Deux colonnes : liste principale + panneau lateral. */
+/* Deux colonnes egales (50/50). Les `minmax(0, 1fr)` autorisent le retrecissement :
+   le contenu large (chemins, messages) ne pousse jamais la grille au-dela du conteneur. */
 .page-split {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 16px;
     align-items: start;
 }
@@ -1757,51 +1833,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     font-size: 11px;
     color: var(--muted);
     word-break: break-all;
-}
-
-/* ----------------------------------------------------------------------------
-   Racines surveillees : table avec corbeille rouge en fin de ligne
----------------------------------------------------------------------------- */
-.roots-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 8px;
-}
-
-.roots-table .roots-row td {
-    background: var(--panel);
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    padding: 8px 12px;
-    vertical-align: middle;
-}
-
-/* Coins arrondis sur la premiere/derniere cellule de chaque ligne. */
-.roots-table .roots-row td:first-child {
-    border-left: 1px solid var(--line);
-    border-top-left-radius: var(--radius);
-    border-bottom-left-radius: var(--radius);
-}
-
-.roots-table .roots-row td:last-child {
-    border-right: 1px solid var(--line);
-    border-top-right-radius: var(--radius);
-    border-bottom-right-radius: var(--radius);
-}
-
-.roots-table .roots-path {
-    width: 100%;
-    min-width: 0;
-    word-break: break-all;
-}
-
-.roots-table .roots-actions {
-    text-align: right;
-    white-space: nowrap;
-}
-
-.roots-empty {
-    margin: 8px 0 0;
 }
 
 /* Bouton d'action destructrice (corbeille) : icone rouge, fond neutre. */

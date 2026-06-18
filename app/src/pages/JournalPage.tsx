@@ -86,7 +86,7 @@ export function JournalPage({ data, onRefresh, onClear, busy = false }: JournalP
                 title={t("journal.title")}
                 subtitle={t("journal.subtitle")}
                 icon={navMeta.journal.icon}
-                pill={{ label: t("journal.entries", { count: entries.length }), tone: "ok" }}
+                pill={{ label: t("journal.entries", { count: entries.length }), tone: "neutral" }}
             />
 
             <Panel

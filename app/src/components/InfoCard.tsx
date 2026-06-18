@@ -15,7 +15,8 @@ type InfoCardProps = {
     trend?: string;
     // Sens de la tendance : vert si hausse, rouge si baisse.
     trendUp?: boolean;
-    size?: "sm" | "md" | "lg";
+    // Echelle de la carte (du plus compact au plus imposant). md par defaut.
+    size?: "sm" | "md" | "lg" | "xl";
     // Fournir onClick suffit a transformer la carte d'info en action (rendu <button>).
     onClick?: MouseEventHandler<HTMLButtonElement>;
     disabled?: boolean;

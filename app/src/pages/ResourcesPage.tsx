@@ -4,7 +4,7 @@ import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
-import { DeleteButton } from "../components/DeleteButton";
+import { ItemListContainer } from "../components/ItemListContainer";
 import { ResourcesWorkbench } from "../components/ResourcesWorkbench";
 
 type ResourcesPageProps = {
@@ -64,27 +64,13 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                     ) : undefined}
                 >
                     <p className="comment-text">{t("settings.watchedRootsHint")}</p>
-                    {roots.length > 0 ? (
-                        <table className="roots-table">
-                            <tbody>
-                                {roots.map((root) => (
-                                    <tr className="roots-row" key={root}>
-                                        <td className="roots-path"><code className="path-value">{root}</code></td>
-                                        <td className="roots-actions">
-                                            {/* Corbeille rouge : retire la racine de la surveillance. */}
-                                            <DeleteButton
-                                                aria-label={t("settings.removeRoot")}
-                                                onClick={() => onRemoveRoot?.(root)}
-                                                disabled={busy || !onRemoveRoot}
-                                            />
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : (
-                        <p className="comment-text roots-empty">{t("settings.noRoots")}</p>
-                    )}
+                    {/* Liste en ligne standard : chaque racine = un item, corbeille rouge au bout (onDelete). */}
+                    <ItemListContainer
+                        items={roots.map((root) => ({ id: root, title: root, glyph: { type: "symbol", name: "folder" } }))}
+                        variant="line"
+                        onDelete={(path) => onRemoveRoot?.(path)}
+                        emptyMessage={t("settings.noRoots")}
+                    />
                 </Panel>
             ) : null}
 

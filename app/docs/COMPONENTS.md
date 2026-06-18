@@ -32,8 +32,8 @@
 |---|---|---|---|
 | `Button` | Bouton unique du kit. Sans `children` = bouton-icône carré. | `variant` (primary/secondary/ghost/link), `icon`/`glyph` | Partout |
 | `DeleteButton` | Bouton corbeille rouge (= `Button` `danger` + icône `trash`). Mutualise le motif de suppression. | hérite de `Button` ; pense à `aria-label` si sans libellé | Journal, Ressources (racines), `ItemListContainer` |
-| `InfoCard` | **Carte unique** info **ou** action. Sans `onClick` → `<article>` ; avec `onClick` → `<button>` cliquable. Remplace les ex-`StatCard`/`ActionCard`. | `icon`/`glyph`, `color`, `title`, `description`, `trend`/`trendUp`, `size`, `onClick` | Accueil, Maintenance, Design System |
-| `ItemListContainer` | **Liste unique** de l'app : `variant="line"` (table) ou `"card"` (grille). `selectionnable` conditionne le clic/sélection ; `onDelete` remplace la méta par une corbeille. | `items` (`IconItemModel[]`), `variant`, `selectionnable`, `selectedIds`, `onToggle`, `onDelete` | Accueil, `ResourcesWorkbench`, Design System |
+| `InfoCard` | **Carte unique** info **ou** action. Sans `onClick` → `<article>` ; avec `onClick` → `<button>` cliquable. Remplace les ex-`StatCard`/`ActionCard`. | `icon`/`glyph`, `color`, `title`, `description`, `trend`/`trendUp`, `size` (`sm`/`md`/`lg`/`xl`), `onClick` | Accueil, Maintenance, Design System |
+| `ItemListContainer` | **Liste unique** de l'app : `variant="line"` (table) ou `"card"` (grille). `selectionnable` conditionne le clic/sélection ; `onDelete` remplace la méta par une corbeille. | `items` (`IconItemModel[]`), `variant`, `selectionnable`, `selectedIds`, `onToggle`, `onDelete` | Accueil, `ResourcesWorkbench`, racines surveillées (Ressources), Design System |
 | `Panel` | Carte avec en-tête optionnel (titre + action) et corps libre. | `title`, `action`, `bodyClassName` | Partout |
 | `PageHeader` | En-tête standard de page. | `pretitle`, `title`, `subtitle`, `icon`, `pill`, `actions` | Toutes les pages |
 | `StatusPill` | Pastille de statut colorée. | `label`, `tone` (ok/warning/danger/neutral) | PageHeader, IconPackages, Design System |

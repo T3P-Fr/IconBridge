@@ -49,7 +49,7 @@ export function SettingsPage({ data, themeMode, setThemeMode, accent, onAccentCo
                 title={t("settings.title")}
                 subtitle={t("settings.subtitle")}
                 icon={navMeta.settings.icon}
-                pill={{ label: t("common.local"), tone: "ok" }}
+                pill={{ label: t("common.local"), tone: "neutral" }}
             />
 
             <section className="page-split">

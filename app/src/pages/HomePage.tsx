@@ -65,12 +65,13 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
                 )}
             />
 
-            {/* Indicateurs principaux : InfoCard sans onClick = simple bloc d'info. */}
+            {/* Indicateurs principaux : InfoCard sans onClick = simple bloc d'info (taille lg pour la prominence). */}
             <section className="stat-grid">
-                <InfoCard title={String(data.counts.extensions)} description={t("nav.extensions")} icon="code" color="var(--system-accent)" trend={trendLabel(trends.extensions)} trendUp={(trends.extensions || 0) >= 0} />
-                <InfoCard title={String(data.counts.folders)} description={t("nav.folders")} icon="folder" color="var(--green)" trend={trendLabel(trends.folders)} trendUp={(trends.folders || 0) >= 0} />
-                <InfoCard title={String(data.counts.roots)} description={t("home.watchedRoots")} icon="folder-search" color="var(--violet)" trend={trendLabel(trends.roots)} trendUp={(trends.roots || 0) >= 0} />
+                <InfoCard size="lg" title={String(data.counts.extensions)} description={t("nav.extensions")} icon="code" color="var(--system-accent)" trend={trendLabel(trends.extensions)} trendUp={(trends.extensions || 0) >= 0} />
+                <InfoCard size="lg" title={String(data.counts.folders)} description={t("nav.folders")} icon="folder" color="var(--green)" trend={trendLabel(trends.folders)} trendUp={(trends.folders || 0) >= 0} />
+                <InfoCard size="lg" title={String(data.counts.roots)} description={t("home.watchedRoots")} icon="folder-search" color="var(--violet)" trend={trendLabel(trends.roots)} trendUp={(trends.roots || 0) >= 0} />
                 <InfoCard
+                    size="lg"
                     title={data.rollback ? t("common.ok") : t("common.unavailable")}
                     description={t("maintenance.rollback")}
                     icon="restore"
