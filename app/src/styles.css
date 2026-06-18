@@ -451,58 +451,90 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 }
 
 /* ----------------------------------------------------------------------------
-   ActionCard : seule la taille change l'empilement (CSS only)
+   InfoCard : carte d'information unique (remplace StatCard + ActionCard).
+   Sans onClick => bloc <article> ; avec onClick => <button> cliquable (.is-clickable).
+   La taille (size-*) ne change que l'empilement, jamais le contenu.
 ---------------------------------------------------------------------------- */
-.action-card {
+.info-card {
     display: flex;
-    gap: 12px;
-    padding: 14px;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 18px;
     width: 100%;
     text-align: left;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: var(--radius-lg);
     background: var(--panel);
     color: var(--text);
+}
+
+/* Variante cliquable (action) : curseur, survol et focus visibles. */
+.info-card.is-clickable {
     cursor: pointer;
     transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
-.action-card:hover {
+.info-card.is-clickable:hover {
     border-color: var(--line-strong);
     background: var(--panel-soft);
 }
 
-.action-card-copy {
+/* Avatar : pastille teintee avec --avatar-color (gris neutre par defaut). */
+.info-card-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 10px;
+    color: var(--avatar-color, var(--text));
+    background: color-mix(in srgb, var(--avatar-color, var(--text)) 16%, transparent);
+}
+
+.info-card-copy {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
 }
 
-/* Petit : compact, icone a cote, une seule ligne de texte. */
-.action-card.size-sm {
-    flex-direction: row;
-    align-items: center;
+.info-card-title {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.info-card-desc {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* Tendance optionnelle (usage indicateur) : poussee a droite, verte (hausse) ou rouge (baisse). */
+.info-card-trend {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.info-card-trend.up { color: var(--green); }
+.info-card-trend.down { color: var(--red); }
+
+/* Petit : compact, padding reduit, titre plus discret. */
+.info-card.size-sm {
     padding: 10px 12px;
 }
 
-/* Moyen : icone a cote, texte sur deux niveaux. */
-.action-card.size-md {
-    flex-direction: row;
-    align-items: flex-start;
+.info-card.size-sm .info-card-title {
+    font-size: 15px;
 }
 
-/* Grand : icone empilee au-dessus du texte, centree. */
-.action-card.size-lg {
+/* Grand : avatar empile au-dessus du texte. */
+.info-card.size-lg {
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
     padding: 18px;
-}
-
-.action-card.size-lg .action-card-glyph {
-    width: 40px;
-    height: 40px;
 }
 
 /* ----------------------------------------------------------------------------
@@ -715,7 +747,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     gap: 12px;
 }
 
-.gallery-row .action-card {
+.gallery-row .info-card {
     width: 240px;
 }
 
@@ -810,58 +842,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     padding: 16px 18px;
 }
 
-.stat-card-body {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 18px;
-}
-
-.stat-avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    flex: none;
-    border-radius: 10px;
-    color: var(--avatar-color, var(--text));
-    background: color-mix(in srgb, var(--avatar-color, var(--text)) 16%, transparent);
-}
-
-.stat-copy {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
-.subheader {
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--subtle);
-}
-
-.stat-value {
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.1;
-}
-
-.stat-trend {
-    margin-left: auto;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.stat-trend.up {
-    color: var(--green);
-}
-
-.stat-trend.down {
-    color: var(--red);
-}
-
 /* Deux colonnes : liste principale + panneau lateral. */
 .page-split {
     display: grid;
@@ -912,7 +892,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
    Etats desactives : actions indisponibles pendant l'execution d'un script
 ---------------------------------------------------------------------------- */
 .btn:disabled,
-.action-card:disabled {
+.info-card:disabled {
     opacity: 0.5;
     cursor: not-allowed;
 }
@@ -989,7 +969,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     margin-top: 14px;
 }
 
-/* Corps en grille pour les listes d'ActionCard (accueil, maintenance). */
+/* Corps en grille pour les listes d'InfoCard (accueil, maintenance). */
 .quick-actions,
 .maintenance-grid {
     display: grid;
@@ -1101,7 +1081,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 }
 
 /* ----------------------------------------------------------------------------
-   FilterAccordion : familles repliables et pastilles de sous-filtres
+   ResourcesFilterAccordion : familles repliables et pastilles de sous-filtres
 ---------------------------------------------------------------------------- */
 .filter-accordion {
     display: grid;

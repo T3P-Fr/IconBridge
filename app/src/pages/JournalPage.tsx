@@ -5,6 +5,7 @@ import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
+import { DeleteButton } from "../components/DeleteButton";
 import { ConfirmModal } from "../components/ConfirmModal";
 import { Glyph, Icon } from "../lib/icons";
 
@@ -92,9 +93,9 @@ export function JournalPage({ data, onRefresh, onClear, busy = false }: JournalP
                 title={t("journal.activity")}
                 action={(
                     <>
-                        <Button variant="ghost" className="danger" icon="trash" onClick={() => setConfirmClear(true)} disabled={busy || entries.length === 0}>
+                        <DeleteButton onClick={() => setConfirmClear(true)} disabled={busy || entries.length === 0}>
                             {t("journal.clear")}
-                        </Button>
+                        </DeleteButton>
                         <Button variant="ghost" icon="refresh" onClick={onRefresh} disabled={busy}>{t("common.refresh")}</Button>
                     </>
                 )}

@@ -22,7 +22,7 @@ type GlyphProps = { glyph?: GlyphModel; size?: "sm" | "md" | "lg"; className?: s
 /*
 Rendu d'icone mutualise du kit Design.
 Il accepte les trois types d'icone (symbole Tabler, image, masque colorisable)
-pour que Button, ActionCard et IconView partagent exactement le meme visuel.
+pour que Button, InfoCard et ItemListContainer partagent exactement le meme visuel.
 @param {GlyphProps} props Icone normalisee, taille et classe optionnelles.
 @returns {JSX.Element} Icone rendue selon son type.
 */

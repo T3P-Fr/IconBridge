@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent } from "react";
 import type { IconItemModel } from "../types";
 import { Glyph } from "../lib/icons";
-import { Button } from "./Button";
+import { DeleteButton } from "./DeleteButton";
 
 type ItemListContainerProps = {
     items: IconItemModel[];
@@ -89,9 +89,7 @@ export function ItemListContainer({
     function renderMeta(item: IconItemModel) {
         if (onDelete) {
             return (
-                <Button
-                    className="danger"
-                    icon="trash"
+                <DeleteButton
                     aria-label={`Supprimer : ${item.title}`}
                     onClick={(event) => { event.stopPropagation(); onDelete(item.id); }}
                 />

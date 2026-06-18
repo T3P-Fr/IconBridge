@@ -6,9 +6,9 @@ import { useI18n } from "../i18n/I18nProvider";
 import { Icon } from "../lib/icons";
 import { Button } from "./Button";
 import { ItemListContainer } from "./ItemListContainer";
-import { FilterAccordion } from "./FilterAccordion";
+import { ResourcesFilterAccordion } from "./ResourcesFilterAccordion";
 
-type ResourceWorkbenchProps = {
+type ResourcesWorkbenchProps = {
     mode: "files" | "folders";
     resources: ResourceModel[];
     selectedIds: Set<string>;
@@ -25,10 +25,10 @@ Atelier de ressources : recherche, filtres (accordeon ou champ avance), selectio
 bascule liste/cartes et actions (apercu, application, export).
 Le meme atelier sert aux extensions et aux dossiers : seules les actions et quelques
 libelles changent selon `mode`.
-@param {ResourceWorkbenchProps} props Mode, ressources, selection et lanceur d'action.
+@param {ResourcesWorkbenchProps} props Mode, ressources, selection et lanceur d'action.
 @returns {JSX.Element} Atelier complet.
 */
-export function ResourceWorkbench({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, onChooseProgram, onResetProgram }: ResourceWorkbenchProps) {
+export function ResourcesWorkbench({ mode, resources, selectedIds, setSelectedIds, onRunAction, busy = false, onChooseProgram, onResetProgram }: ResourcesWorkbenchProps) {
     const { t } = useI18n();
     const [query, setQuery] = useState("");
     const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
@@ -172,7 +172,7 @@ export function ResourceWorkbench({ mode, resources, selectedIds, setSelectedIds
                     rows={3}
                 />
             ) : (
-                <FilterAccordion
+                <ResourcesFilterAccordion
                     counts={counts}
                     openGroups={openGroups}
                     selectedKeys={selectedFilterKeys}

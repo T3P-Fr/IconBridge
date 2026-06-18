@@ -3,10 +3,9 @@ import { useI18n } from "../i18n/I18nProvider";
 import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
-import { ActionCard } from "../components/ActionCard";
+import { InfoCard } from "../components/InfoCard";
 import { Button } from "../components/Button";
 import { Glyph } from "../lib/icons";
-import { StatCard } from "../components/StatCard";
 
 /*
 Couleur d'accent d'une carte d'etat selon la tonalite serveur (kind).
@@ -62,21 +61,21 @@ export function MaintenancePage({ data, onRunAction, busy = false }: Maintenance
                 <div className="page-split-main">
                     {/* Operations principales. */}
                     <Panel title={t("maintenance.title")} bodyClassName="maintenance-grid">
-                        <ActionCard size="md" icon="eye" title={t("maintenance.previewExtensions")} description={t("maintenance.previewExtensionsDetail")} onClick={() => onRunAction("preview-icons")} disabled={busy} />
-                        <ActionCard size="md" icon="check" title={t("maintenance.applyExtensions")} description={t("maintenance.applyExtensionsDetail")} onClick={() => onRunAction("apply-icons", { selectedOnly: true })} disabled={busy} />
-                        <ActionCard size="md" icon="folder-search" title={t("maintenance.previewFolders")} description={t("maintenance.previewFoldersDetail")} onClick={() => onRunAction("preview-folders")} disabled={busy} />
-                        <ActionCard size="md" icon="scan" title={t("maintenance.applyFolders")} description={t("maintenance.applyFoldersDetail")} onClick={() => onRunAction("scan-folders")} disabled={busy} />
-                        <ActionCard size="md" icon="refresh" title={t("maintenance.repairCache")} description={t("maintenance.repairCacheDetail")} onClick={() => onRunAction("repair-cache")} disabled={busy} />
-                        <ActionCard size="md" icon="trash" title={t("maintenance.uninstallAgent")} description={t("maintenance.uninstallAgentDetail")} onClick={() => onRunAction("uninstall-agent")} disabled={busy} />
+                        <InfoCard icon="eye" title={t("maintenance.previewExtensions")} description={t("maintenance.previewExtensionsDetail")} onClick={() => onRunAction("preview-icons")} disabled={busy} />
+                        <InfoCard icon="check" title={t("maintenance.applyExtensions")} description={t("maintenance.applyExtensionsDetail")} onClick={() => onRunAction("apply-icons", { selectedOnly: true })} disabled={busy} />
+                        <InfoCard icon="folder-search" title={t("maintenance.previewFolders")} description={t("maintenance.previewFoldersDetail")} onClick={() => onRunAction("preview-folders")} disabled={busy} />
+                        <InfoCard icon="scan" title={t("maintenance.applyFolders")} description={t("maintenance.applyFoldersDetail")} onClick={() => onRunAction("scan-folders")} disabled={busy} />
+                        <InfoCard icon="refresh" title={t("maintenance.repairCache")} description={t("maintenance.repairCacheDetail")} onClick={() => onRunAction("repair-cache")} disabled={busy} />
+                        <InfoCard icon="trash" title={t("maintenance.uninstallAgent")} description={t("maintenance.uninstallAgentDetail")} onClick={() => onRunAction("uninstall-agent")} disabled={busy} />
                     </Panel>
 
-                    {/* Etat detaille du systeme, presente en cartes statistiques. */}
+                    {/* Etat detaille du systeme : InfoCard sans onClick = indicateurs. */}
                     <Panel title={t("maintenance.detailedState")} bodyClassName="stat-grid">
                         {(data.system || []).map((item) => (
-                            <StatCard
+                            <InfoCard
                                 key={item.title}
-                                label={item.title}
-                                value={item.value}
+                                title={item.value}
+                                description={item.title}
                                 icon={item.icon}
                                 color={stateColor(item.kind)}
                             />

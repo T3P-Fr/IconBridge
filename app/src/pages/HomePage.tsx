@@ -4,8 +4,7 @@ import { systemToItems, rootsToItems, activityToItems } from "../lib/adapters";
 import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
-import { StatCard } from "../components/StatCard";
-import { ActionCard } from "../components/ActionCard";
+import { InfoCard } from "../components/InfoCard";
 import { Button } from "../components/Button";
 import { ItemListContainer } from "../components/ItemListContainer";
 
@@ -66,25 +65,25 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
                 )}
             />
 
-            {/* Indicateurs principaux. */}
+            {/* Indicateurs principaux : InfoCard sans onClick = simple bloc d'info. */}
             <section className="stat-grid">
-                <StatCard label={t("nav.extensions")} value={String(data.counts.extensions)} icon="code" color="var(--system-accent)" trend={trendLabel(trends.extensions)} trendUp={(trends.extensions || 0) >= 0} />
-                <StatCard label={t("nav.folders")} value={String(data.counts.folders)} icon="folder" color="var(--green)" trend={trendLabel(trends.folders)} trendUp={(trends.folders || 0) >= 0} />
-                <StatCard label={t("home.watchedRoots")} value={String(data.counts.roots)} icon="folder-search" color="var(--violet)" trend={trendLabel(trends.roots)} trendUp={(trends.roots || 0) >= 0} />
-                <StatCard
-                    label={t("maintenance.rollback")}
-                    value={data.rollback ? t("common.ok") : t("common.unavailable")}
+                <InfoCard title={String(data.counts.extensions)} description={t("nav.extensions")} icon="code" color="var(--system-accent)" trend={trendLabel(trends.extensions)} trendUp={(trends.extensions || 0) >= 0} />
+                <InfoCard title={String(data.counts.folders)} description={t("nav.folders")} icon="folder" color="var(--green)" trend={trendLabel(trends.folders)} trendUp={(trends.folders || 0) >= 0} />
+                <InfoCard title={String(data.counts.roots)} description={t("home.watchedRoots")} icon="folder-search" color="var(--violet)" trend={trendLabel(trends.roots)} trendUp={(trends.roots || 0) >= 0} />
+                <InfoCard
+                    title={data.rollback ? t("common.ok") : t("common.unavailable")}
+                    description={t("maintenance.rollback")}
                     icon="restore"
                     color={data.rollback ? "var(--green)" : "var(--yellow)"}
                 />
             </section>
 
-            {/* Actions rapides : apercu / application pour extensions et dossiers. */}
+            {/* Actions rapides : InfoCard avec onClick = carte-action cliquable. */}
             <Panel title={t("home.quickActions")} bodyClassName="quick-actions">
-                <ActionCard size="md" icon="eye" title={t("home.previewExtensions")} description={t("maintenance.previewExtensionsDetail")} onClick={() => onRunAction("preview-icons")} disabled={busy} />
-                <ActionCard size="md" icon="check" title={t("home.applySelection")} description={t("maintenance.applyExtensionsDetail")} onClick={() => onRunAction("apply-icons", { selectedOnly: true })} disabled={busy} />
-                <ActionCard size="md" icon="folder-search" title={t("home.previewFolders")} description={t("maintenance.previewFoldersDetail")} onClick={() => onRunAction("preview-folders")} disabled={busy} />
-                <ActionCard size="md" icon="scan" title={t("home.scanFolders")} description={t("maintenance.applyFoldersDetail")} onClick={() => onRunAction("scan-folders")} disabled={busy} />
+                <InfoCard icon="eye" title={t("home.previewExtensions")} description={t("maintenance.previewExtensionsDetail")} onClick={() => onRunAction("preview-icons")} disabled={busy} />
+                <InfoCard icon="check" title={t("home.applySelection")} description={t("maintenance.applyExtensionsDetail")} onClick={() => onRunAction("apply-icons", { selectedOnly: true })} disabled={busy} />
+                <InfoCard icon="folder-search" title={t("home.previewFolders")} description={t("maintenance.previewFoldersDetail")} onClick={() => onRunAction("preview-folders")} disabled={busy} />
+                <InfoCard icon="scan" title={t("home.scanFolders")} description={t("maintenance.applyFoldersDetail")} onClick={() => onRunAction("scan-folders")} disabled={busy} />
             </Panel>
 
             <section className="page-split">

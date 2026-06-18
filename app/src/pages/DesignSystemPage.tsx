@@ -5,9 +5,8 @@ import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
-import { ActionCard } from "../components/ActionCard";
-import { StatCard } from "../components/StatCard";
 import { StatusPill } from "../components/StatusPill";
+import { InfoCard } from "../components/InfoCard";
 import { ItemListContainer } from "../components/ItemListContainer";
 import { TaskFrame } from "../components/TaskFrame";
 import { Glyph } from "../lib/icons";
@@ -180,22 +179,22 @@ export function DesignSystemPage() {
                 </div>
             </Panel>
 
-            {/* StatCard : indicateurs synthetiques. */}
-            <Panel title="StatCard">
+            {/* InfoCard sans onClick : carte d'information (indicateurs), avec tendance optionnelle. */}
+            <Panel title="InfoCard — information (indicateurs)">
                 <section className="stat-grid">
-                    <StatCard label="Extensions" value="54" trend="+3" icon="code" color="var(--system-accent)" />
-                    <StatCard label="Dossiers" value="52" trend="+1" icon="folder" color="var(--green)" />
-                    <StatCard label="En attente" value="5" trend="-2" trendUp={false} icon="history" color="var(--yellow)" />
-                    <StatCard label="Erreurs" value="1" icon="alert" color="var(--red)" />
+                    <InfoCard title="54" description="Extensions" trend="+3" icon="code" color="var(--system-accent)" />
+                    <InfoCard title="52" description="Dossiers" trend="+1" icon="folder" color="var(--green)" />
+                    <InfoCard title="5" description="En attente" trend="-2" trendUp={false} icon="history" color="var(--yellow)" />
+                    <InfoCard title="1" description="Erreurs" icon="alert" color="var(--red)" />
                 </section>
             </Panel>
 
-            {/* ActionCard : trois tailles d'empilement. */}
-            <Panel title="ActionCard">
+            {/* InfoCard avec onClick : meme carte, devenue action cliquable. Trois tailles d'empilement. */}
+            <Panel title="InfoCard — action (cliquable)">
                 <div className="gallery-row">
-                    <ActionCard size="sm" icon="download" title="Importer" description="Depuis un dossier" />
-                    <ActionCard size="md" icon="scan" title="Scanner les icones" description="Analyse le dossier courant" />
-                    <ActionCard size="lg" icon="restore" title="Restaurer" description="Revenir aux icones par defaut" />
+                    <InfoCard size="sm" icon="download" title="Importer" description="Depuis un dossier" onClick={() => {}} />
+                    <InfoCard size="md" icon="scan" title="Scanner les icones" description="Analyse le dossier courant" onClick={() => {}} />
+                    <InfoCard size="lg" icon="restore" title="Restaurer" description="Revenir aux icones par defaut" onClick={() => {}} />
                 </div>
             </Panel>
 

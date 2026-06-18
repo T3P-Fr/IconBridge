@@ -4,7 +4,8 @@ import { PageHeader } from "../components/PageHeader";
 import { navMeta } from "../components/Layout";
 import { Panel } from "../components/Panel";
 import { Button } from "../components/Button";
-import { ResourceWorkbench } from "../components/ResourceWorkbench";
+import { DeleteButton } from "../components/DeleteButton";
+import { ResourcesWorkbench } from "../components/ResourcesWorkbench";
 
 type ResourcesPageProps = {
     mode: "files" | "folders";
@@ -71,10 +72,7 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                                         <td className="roots-path"><code className="path-value">{root}</code></td>
                                         <td className="roots-actions">
                                             {/* Corbeille rouge : retire la racine de la surveillance. */}
-                                            <Button
-                                                variant="ghost"
-                                                className="danger"
-                                                icon="trash"
+                                            <DeleteButton
                                                 aria-label={t("settings.removeRoot")}
                                                 onClick={() => onRemoveRoot?.(root)}
                                                 disabled={busy || !onRemoveRoot}
@@ -90,7 +88,7 @@ export function ResourcesPage({ mode, resources, selectedIds, setSelectedIds, on
                 </Panel>
             ) : null}
 
-            <ResourceWorkbench
+            <ResourcesWorkbench
                 mode={mode}
                 resources={resources}
                 selectedIds={selectedIds}

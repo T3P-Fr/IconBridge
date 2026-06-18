@@ -2,7 +2,7 @@ import { filterGroups, filterLabelKeys } from "../lib/filters";
 import { Icon } from "../lib/icons";
 import { useI18n } from "../i18n/I18nProvider";
 
-type FilterAccordionProps = {
+type ResourcesFilterAccordionProps = {
     counts: Map<string, number>;
     openGroups: Set<string>;
     selectedKeys: Set<string>;
@@ -11,14 +11,14 @@ type FilterAccordionProps = {
 };
 
 /*
-Accordeon de filtres par famille (developpement, bureautique, etc.).
+Accordeon de filtres par famille (developpement, bureautique, etc.) propre a la page Ressources.
 Chaque famille se replie ; ses sous-filtres non vides apparaissent en pastilles
 cliquables affichant le nombre de ressources concernees. Une famille sans ressource
 visible est masquee pour ne pas encombrer l'interface.
-@param {FilterAccordionProps} props Compteurs, etat d'ouverture et selection.
+@param {ResourcesFilterAccordionProps} props Compteurs, etat d'ouverture et selection.
 @returns {JSX.Element} Accordeon de filtres.
 */
-export function FilterAccordion({ counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }: FilterAccordionProps) {
+export function ResourcesFilterAccordion({ counts, openGroups, selectedKeys, onToggleGroup, onToggleKey }: ResourcesFilterAccordionProps) {
     const { t } = useI18n();
 
     return (
