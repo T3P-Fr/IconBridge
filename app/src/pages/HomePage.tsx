@@ -7,7 +7,7 @@ import { Panel } from "../components/Panel";
 import { StatCard } from "../components/StatCard";
 import { ActionCard } from "../components/ActionCard";
 import { Button } from "../components/Button";
-import { IconList } from "../components/IconList";
+import { ItemListContainer } from "../components/ItemListContainer";
 
 type HomePageProps = {
     data: ServerState;
@@ -90,11 +90,11 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
             <section className="page-split">
                 <div className="page-split-main">
                     <Panel title={t("home.systemState")}>
-                        <IconList items={systemToItems(data.system)} variant="line" />
+                        <ItemListContainer items={systemToItems(data.system)} variant="line" />
                     </Panel>
 
                     <Panel title={t("home.watchedRoots")}>
-                        <IconList items={rootsToItems(data.roots, t)} variant="line" />
+                        <ItemListContainer items={rootsToItems(data.roots, t)} variant="line" />
                     </Panel>
                 </div>
 
@@ -103,7 +103,7 @@ export function HomePage({ data, watcher, setActiveView, onRunAction, busy = fal
                         title={t("home.recentActivity")}
                         action={<Button variant="link" onClick={() => setActiveView("journal")}>{t("home.openJournal")}</Button>}
                     >
-                        <IconList items={activityToItems(data.activity)} variant="line" emptyMessage={t("journal.activity")} />
+                        <ItemListContainer items={activityToItems(data.activity)} variant="line" emptyMessage={t("journal.activity")} />
                     </Panel>
                 </aside>
             </section>

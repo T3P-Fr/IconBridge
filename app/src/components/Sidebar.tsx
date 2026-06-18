@@ -39,18 +39,19 @@ export function Sidebar({ activeView, setActiveView }: SidebarProps) {
 
     return (
         <aside className="sidebar" aria-label="main nav">
-            <div className="brand">
+            <header className="brand">
                 {/* Logo complet (icone + texte) servi depuis public/. */}
-                <img className="brand-logo" src="/Logo_IconBridge.png" alt="IconBridge" />
-            </div>
+                <img className="logo" src="/Logo_IconBridge.png" alt="IconBridge" />
+                <p className="version">{t("common.version")}</p>
+            </header>
 
-            <nav className="nav-list">
+            <nav>
                 {navigation.map(renderNavItem)}
             </nav>
 
-            <div className="sidebar-footer">
+            <footer>
                 {footerNavigation.map(renderNavItem)}
-            </div>
-        </aside>
+            </footer>
+        </aside >
     );
 }

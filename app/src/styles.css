@@ -94,7 +94,7 @@ contraste (--system-accent-text) est recalcule en JS pour rester lisible.
 
     --radius: 8px;
     --radius-lg: 16px;
-    --transition-fast: 140ms ease;
+    --transition-fast: 250ms ease-out;
 
     /*
     Typographie centralisee du kit Design.
@@ -384,7 +384,7 @@ button {
 
 /* L'icone suit la couleur du bouton : SVG via currentColor, masque via background. */
 .btn .glyph {
-    color: var(--btn-icon-color, var(--btn-color));
+    color: var(var(--btn-color), currentColor);
 }
 
 .btn .glyph.mask {
@@ -447,6 +447,7 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
     border-color: var(--system-accent);
     background: var(--system-accent);
     pointer-events: none;
+    transition: none;
 }
 
 /* ----------------------------------------------------------------------------
@@ -505,104 +506,149 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 }
 
 /* ----------------------------------------------------------------------------
-   IconView : meme structure, rendu card ou line via la classe
+   ItemListContainer : liste unique de l'app, deux rendus depuis le meme modele.
+   - "line" : table (.item-list-table) au style valide dans le panneau Activite.
+   - "card" : grille de cartes (.item-list-cards / .item-list-card).
+   La selection est scopee a .is-selectable / .is-selected, posees par le composant.
 ---------------------------------------------------------------------------- */
-.icon-view {
-    display: flex;
-    gap: 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--panel);
-    transition: border-color var(--transition-fast), background var(--transition-fast);
+
+/* Variante ligne : table icone | contenu | meta (date/statut/corbeille) a droite. */
+.item-list-table {
+    width: 100%;
+    border-collapse: collapse;
 }
 
-.icon-view:hover {
-    border-color: var(--line-strong);
+.item-list-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+
+.item-list-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Colonne icone : largeur fixe, centree. */
+.item-list-col-icon {
+    width: 44px;
+    text-align: center;
+}
+
+/* Colonne principale : titre en gras + lignes secondaires. */
+.item-list-col-main {
+    width: 100%;
+}
+
+.item-list-col-main strong {
+    display: block;
+}
+
+.item-list-col-main small {
+    display: block;
+    margin-top: 2px;
+}
+
+/* Colonne meta : alignee a droite, sans retour a la ligne. */
+.item-list-col-meta {
+    text-align: right;
+    white-space: nowrap;
+    color: var(--muted);
+}
+
+.item-list-col-meta .item-list-status {
+    display: inline-flex;
+}
+
+/* Selection des lignes : active uniquement quand .is-selectable est pose. */
+.item-list-table tr.is-selectable {
+    cursor: pointer;
+}
+
+.item-list-table tr.is-selectable:hover td {
     background: var(--panel-soft);
 }
 
-.icon-view-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-    flex: 1;
+.item-list-table tr.is-selected td {
+    background: color-mix(in oklab, var(--system-accent) 14%, transparent);
 }
 
-.icon-view-status {
+.item-list-table tr.is-selectable:focus-visible {
+    outline: 2px solid var(--system-accent);
+    outline-offset: -2px;
+}
+
+/* Statut colore (libelle + icone de tonalite), partage par les deux variantes. */
+.item-list-status {
     display: flex;
     align-items: center;
     gap: 8px;
     color: var(--status-color, var(--muted));
 }
 
-/* Icone de statut (apres le libelle) : circle-check / alert-circle / alert. */
-.status-icon {
-    flex: none;
-}
-
-.status-copy {
+.item-list-status-copy {
     display: flex;
     flex-direction: column;
     text-align: right;
 }
 
 /* Le libelle de statut reprend la couleur de son icone (--status-color). */
-.icon-view-status .status-copy strong {
+.item-list-status-copy strong {
     color: var(--status-color, var(--muted));
 }
 
-/* Variante ligne : tout sur une rangee, statut a droite. */
-.icon-view.line {
-    flex-direction: row;
-    align-items: center;
-    padding: 12px 14px;
+/* Icone de statut (apres le libelle) : circle-check / alert-circle / alert. */
+.item-list-status-icon {
+    flex: none;
 }
 
-.icon-view.line .icon-view-status {
-    margin-left: auto;
-}
-
-/* Variante carte : icone large en haut, statut reduit au point en coin. */
-.icon-view.card {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 16px;
-    position: relative;
-}
-
-.icon-view.card .icon-view-status .status-copy {
-    display: none;
-}
-
-.icon-view.card .icon-view-status {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-}
-
-/* ----------------------------------------------------------------------------
-   IconList : pile en mode ligne, grille en mode carte
----------------------------------------------------------------------------- */
-.icon-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
-.icon-list.line {
+/* Variante carte : grille de cartes, meta en pied de carte. */
+.item-list-cards {
     display: grid;
-    gap: 8px;
-}
-
-.icon-list.card {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 12px;
 }
 
-.icon-list-empty {
+.item-list-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel);
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+/* Pied de carte : meta (date/statut/corbeille) poussee en bas, alignee a droite. */
+.item-list-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: auto;
+    min-height: 32px;
+}
+
+.item-list-card.is-selectable {
+    cursor: pointer;
+}
+
+.item-list-card.is-selectable:hover {
+    border-color: var(--line-strong);
+    background: var(--panel-soft);
+}
+
+.item-list-card.is-selected {
+    border-color: var(--system-accent);
+    background: color-mix(in oklab, var(--system-accent) 12%, transparent);
+}
+
+.item-list-card.is-selectable:focus-visible {
+    outline: 2px solid var(--system-accent);
+    outline-offset: 2px;
+}
+
+/* Message de liste vide. */
+.item-list-empty {
     margin: 0;
     padding: 16px;
     text-align: center;
@@ -1734,36 +1780,6 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 }
 
 /* ----------------------------------------------------------------------------
-   Selection des items (sans case a cocher)
-   La classe .selected remplace la case : elle rappelle l'etat actif (accent)
-   tout en restant distincte grace au liseré lateral et au fond plus doux.
----------------------------------------------------------------------------- */
-/* Item cliquable (selectionnable) : curseur et focus clavier visibles. */
-.icon-view[role="button"] {
-    cursor: pointer;
-}
-
-.icon-view[role="button"]:focus-visible {
-    outline: 2px solid var(--system-accent);
-    outline-offset: 2px;
-}
-
-.icon-view.selected {
-    border-color: var(--system-accent);
-    background: var(--panel-strong);
-    box-shadow: inset 3px 0 0 0 var(--system-accent);
-}
-
-.icon-view.selected:hover {
-    border-color: var(--system-accent);
-}
-
-/* En carte, le liseré passe en haut (l'icone est empilee verticalement). */
-.icon-view.card.selected {
-    box-shadow: inset 0 3px 0 0 var(--system-accent);
-}
-
-/* ----------------------------------------------------------------------------
    Racines surveillees : table avec corbeille rouge en fin de ligne
 ---------------------------------------------------------------------------- */
 .roots-table {
@@ -1811,6 +1827,8 @@ Accent plein (fond + texte/icone en --system-accent-text via --btn-color) et non
 /* Bouton d'action destructrice (corbeille) : icone rouge, fond neutre. */
 .btn.danger {
     color: var(--red);
+    /* Teinte aussi l'icone : .glyph lit --glyph-color en priorite sur --text. */
+    --glyph-color: var(--red);
     border-color: transparent;
 }
 

@@ -8,7 +8,7 @@ import { Button } from "../components/Button";
 import { ActionCard } from "../components/ActionCard";
 import { StatCard } from "../components/StatCard";
 import { StatusPill } from "../components/StatusPill";
-import { IconList } from "../components/IconList";
+import { ItemListContainer } from "../components/ItemListContainer";
 import { TaskFrame } from "../components/TaskFrame";
 import { Glyph } from "../lib/icons";
 import { tablerIcons } from "../components/svg";
@@ -80,6 +80,17 @@ const demoItems: IconItemModel[] = [
 ];
 
 /*
+Entrees de demonstration pour les panneaux Activite (copie du Journal).
+La date est portee par `meta` (colonne de droite), comme le panneau Activite valide.
+*/
+const demoActivity: IconItemModel[] = [
+    { id: "act-extensions", title: "54 extensions associées", tagline: "Aperçu des associations d'extensions", meta: "17 juin 10:04", glyph: { type: "symbol", name: "code" } },
+    { id: "act-folder", title: "Dossier scanné", tagline: "C:\\Dev\\IconBridge", meta: "17 juin 09:48", glyph: { type: "symbol", name: "folder" } },
+    { id: "act-alert", title: "Accès protégé ignoré", tagline: "Nécessite une élévation", meta: "16 juin 18:30", glyph: { type: "symbol", name: "alert", color: "var(--yellow)" } },
+    { id: "act-restore", title: "Icônes restaurées", tagline: "Retour aux icônes par défaut", meta: "16 juin 17:12", glyph: { type: "symbol", name: "restore" } }
+];
+
+/*
 Page Design system : galerie vivante des composants reels du kit.
 Elle sert de reference visuelle (boutons, pastilles, cartes, listes, cadre, icones)
 en attendant, et reutilise exactement les memes composants que le reste de l'app.
@@ -89,6 +100,12 @@ export function DesignSystemPage() {
     const { t } = useI18n();
     const [variant, setVariant] = useState<"line" | "card">("line");
     const [selected, setSelected] = useState<Set<string>>(new Set(["ds-folder"]));
+    // Demo de la prop `selectionnable` : quand false, les lignes ne sont plus cliquables.
+    const [selectionnable, setSelectionnable] = useState(true);
+    // Bascule cartes/lignes partagee par les deux panneaux Activite.
+    const [activityVariant, setActivityVariant] = useState<"line" | "card">("line");
+    // Copie locale et modifiable des entrees, pour demontrer la suppression par la corbeille.
+    const [deletableActivity, setDeletableActivity] = useState<IconItemModel[]>(demoActivity);
 
     /*
     Bascule la selection d'un item de la liste de demonstration.
@@ -100,6 +117,22 @@ export function DesignSystemPage() {
         checked ? next.add(id) : next.delete(id);
         setSelected(next);
     }
+
+    /*
+    Retire l'entree cliquee de la copie de demonstration (corbeille rouge).
+    @param {string} id Identifiant de l'item a supprimer.
+    */
+    function deleteActivity(id: string) {
+        setDeletableActivity((list) => list.filter((item) => item.id !== id));
+    }
+
+    // Bascule lignes/cartes mutualisee par les deux panneaux Activite (meme etat).
+    const activitySwitch = (
+        <span className="view-switch">
+            <Button variant="ghost" icon="list" aria-label="Vue lignes" className={activityVariant === "line" ? "active" : ""} onClick={() => setActivityVariant("line")} />
+            <Button variant="ghost" icon="grid" aria-label="Vue cartes" className={activityVariant === "card" ? "active" : ""} onClick={() => setActivityVariant("card")} />
+        </span>
+    );
 
     return (
         <div className="page">
@@ -166,13 +199,14 @@ export function DesignSystemPage() {
                 </div>
             </Panel>
 
-            {/* TaskFrame + IconList : cadre complet avec bascule liste/cartes et selection. */}
+            {/* TaskFrame + ItemListContainer : cadre complet avec bascule liste/cartes et selection.
+                Le bouton "Mode selection" demontre la prop `selectionnable` (lignes cliquables ou non). */}
             <TaskFrame
-                heading="TaskFrame + IconList"
-                tagline="Cadre de tache englobant une liste d'icones, avec actions d'en-tete et barre d'actions."
+                heading="TaskFrame + ItemListContainer"
+                tagline="Cadre de tache englobant la liste unique, avec actions d'en-tete et barre d'actions."
                 headerActions={(
                     <span className="view-switch">
-                        <Button variant="ghost" icon="list" aria-label="Vue liste" className={variant === "line" ? "active" : ""} onClick={() => setVariant("line")} />
+                        <Button variant="ghost" icon="list" aria-label="Vue lignes" className={variant === "line" ? "active" : ""} onClick={() => setVariant("line")} />
                         <Button variant="ghost" icon="grid" aria-label="Vue cartes" className={variant === "card" ? "active" : ""} onClick={() => setVariant("card")} />
                     </span>
                 )}
@@ -180,12 +214,29 @@ export function DesignSystemPage() {
                     <>
                         <Button variant="secondary" icon="plus">Ajouter</Button>
                         <Button variant="ghost" icon="filter">Filtrer</Button>
-                        <Button variant="ghost" icon="check">Tout selectionner</Button>
+                        <Button variant="ghost" icon="check" className={selectionnable ? "active" : ""} onClick={() => setSelectionnable((value) => !value)}>
+                            Mode sélection
+                        </Button>
                     </>
                 )}
             >
-                <IconList items={demoItems} variant={variant} selectedIds={selected} onToggle={toggle} />
+                <ItemListContainer items={demoItems} variant={variant} selectionnable={selectionnable} selectedIds={selected} onToggle={toggle} />
             </TaskFrame>
+
+            {/* Activite : copie du panneau du Journal, avec bascule cartes / lignes (lecture seule). */}
+            <Panel title="Activité" action={activitySwitch}>
+                <ItemListContainer items={demoActivity} variant={activityVariant} />
+            </Panel>
+
+            {/* Activite (variante suppression) : la Date cede la place a une corbeille rouge. */}
+            <Panel title="Activité — suppression de l'entrée" action={activitySwitch}>
+                <ItemListContainer
+                    items={deletableActivity}
+                    variant={activityVariant}
+                    onDelete={deleteActivity}
+                    emptyMessage="Toutes les entrées de démonstration ont été supprimées (rechargez pour réinitialiser)."
+                />
+            </Panel>
 
             {/* Planche d'icones Tabler : rendues via le Glyph partage. */}
             <Panel title={`Icones (${iconBoard.length})`}>

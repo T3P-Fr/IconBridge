@@ -8,7 +8,7 @@ Le proxy garde le serveur Node comme source de verite pour les scripts Windows.
 export default defineConfig({
     plugins: [react()],
     server: {
-        host: "127.0.0.1",
+        host: true,
         port: 5173,
         proxy: {
             "/api": "http://127.0.0.1:4173",

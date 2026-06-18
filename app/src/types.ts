@@ -49,6 +49,8 @@ export type IconItemModel = {
     title: string;
     tagline?: string;
     comment?: string;
+    // Texte aligne a droite (ex. date/heure d'activite), affiche dans la colonne meta de la liste.
+    meta?: string;
     glyph?: GlyphModel;
     status?: StatusModel;
     selectable?: boolean;

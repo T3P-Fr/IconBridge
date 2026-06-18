@@ -116,9 +116,9 @@ function activityIcon(kind?: string): string {
 }
 
 /*
-Convertit le journal d'activite en items de liste (sans statut, l'heure en commentaire).
+Convertit le journal d'activite en items de liste (l'heure devient la meta de droite, comme le panneau Activite).
 @param {ActivityEntryModel[]} entries Entrees activity[] ou activityLog[].
-@returns {IconItemModel[]} Items pour IconList.
+@returns {IconItemModel[]} Items pour ItemListContainer.
 */
 export function activityToItems(entries: ActivityEntryModel[]): IconItemModel[] {
     return (entries || []).map((entry, index) => ({
@@ -126,7 +126,7 @@ export function activityToItems(entries: ActivityEntryModel[]): IconItemModel[] 
         id: `${entry.createdAt || entry.time || "log"}-${index}`,
         title: entry.message,
         tagline: entry.detail,
-        comment: entry.time,
+        meta: entry.time,
         glyph: { type: "symbol", name: activityIcon(entry.kind), color: entry.kind === "alert" ? "var(--yellow)" : undefined }
     }));
 }

@@ -22,7 +22,7 @@ export function StatCard({ label, value, trend, trendUp = true, icon, color }: S
         <article className="card stat-card">
             <div className="stat-card-body">
                 <span className="stat-avatar" style={{ "--avatar-color": color } as CSSProperties}>
-                    <Glyph glyph={{ name: icon, color }} size="md" />
+                    <Glyph glyph={{ name: icon, color }} size="lg" />
                 </span>
                 <span className="stat-copy">
                     <span className="stat-value">{value}</span>

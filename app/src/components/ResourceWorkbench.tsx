@@ -5,7 +5,7 @@ import { resourcesToItems } from "../lib/adapters";
 import { useI18n } from "../i18n/I18nProvider";
 import { Icon } from "../lib/icons";
 import { Button } from "./Button";
-import { IconList } from "./IconList";
+import { ItemListContainer } from "./ItemListContainer";
 import { FilterAccordion } from "./FilterAccordion";
 
 type ResourceWorkbenchProps = {
@@ -201,9 +201,10 @@ export function ResourceWorkbench({ mode, resources, selectedIds, setSelectedIds
             </div>
 
             <div className="workbench-list">
-                <IconList
+                <ItemListContainer
                     items={items}
                     variant={viewMode}
+                    selectionnable
                     selectedIds={selectedIds}
                     onToggle={toggleSelection}
                     emptyMessage={t("resources.empty")}

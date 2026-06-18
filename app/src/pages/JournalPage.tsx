@@ -41,7 +41,7 @@ de recherche et l'inversion du tri par date. Contrairement a l'accueil, rien n'e
 @returns {JSX.Element} Page de journal.
 */
 export function JournalPage({ data, onRefresh, onClear, busy = false }: JournalPageProps) {
-    const { t } = useI18n();
+    const { t, formatDate } = useI18n();
     const entries = data.activityLog || [];
 
     // Recherche plein texte (message + detail) et sens du tri par date (recent d'abord par defaut).
@@ -123,19 +123,6 @@ export function JournalPage({ data, onRefresh, onClear, busy = false }: JournalP
 
                 {visible.length > 0 ? (
                     <table className="journal-table">
-                        <thead>
-                            <tr>
-                                <th className="journal-col-icon" aria-label={t("common.icon")} />
-                                <th className="journal-col-activity">{t("journal.colActivity")}</th>
-                                {/* En-tete Date cliquable : bascule aussi le sens du tri. */}
-                                <th className="journal-col-date">
-                                    <button type="button" className="journal-sort" onClick={() => setSortDesc((value) => !value)}>
-                                        {t("journal.colDate")}
-                                        <Icon name="chevron-down" className={`journal-sort-icon ${sortDesc ? "" : "asc"}`.trim()} />
-                                    </button>
-                                </th>
-                            </tr>
-                        </thead>
                         <tbody>
                             {visible.map((entry, index) => (
                                 <tr key={`${entry.createdAt || entry.time || "log"}-${index}`}>
@@ -150,7 +137,9 @@ export function JournalPage({ data, onRefresh, onClear, busy = false }: JournalP
                                         {entry.detail ? <small className="comment-text">{entry.detail}</small> : null}
                                     </td>
                                     <td className="journal-col-date">
-                                        <span className="tagline-text">{entry.time || entry.createdAt}</span>
+                                        {/* Date formatee selon la langue active (temps reel) ; repli sur
+                                            l'horodatage texte serveur pour les anciennes entrees sans createdAt. */}
+                                        <span className="tagline-text">{entry.createdAt ? formatDate(entry.createdAt) : entry.time}</span>
                                     </td>
                                 </tr>
                             ))}
